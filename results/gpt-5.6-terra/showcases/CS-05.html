@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modell-Benchmark: Speed, Score und RAM</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --grid: #dbe3ef;
+      --axis: #52627a;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --orange: #f97316;
+      --pareto: #16a34a;
+      --shadow: 0 12px 35px rgb(15 23 42 / 12%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #eff6ff, var(--bg) 46%, #f0fdf4);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(100%, 1060px);
+      padding: clamp(18px, 4vw, 34px);
+      background: rgb(255 255 255 / 92%);
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3vw, 2rem);
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 8px 0 20px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid #e7edf5;
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 390px;
+    }
+
+    .grid line {
+      stroke: var(--grid);
+      stroke-width: 1;
+      stroke-dasharray: 3 5;
+    }
+
+    .axis line,
+    .axis path {
+      stroke: var(--axis);
+      stroke-width: 1.25;
+    }
+
+    .tick-label {
+      fill: var(--muted);
+      font-size: 13px;
+    }
+
+    .axis-label {
+      fill: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .bubble {
+      fill: var(--blue);
+      fill-opacity: 0.76;
+      stroke: #fff;
+      stroke-width: 2.5;
+      cursor: pointer;
+      transition: fill 160ms ease, fill-opacity 160ms ease, stroke-width 160ms ease;
+    }
+
+    .bubble:hover,
+    .bubble:focus {
+      fill: var(--orange);
+      fill-opacity: 0.94;
+      stroke: var(--orange);
+      stroke-width: 5;
+      outline: none;
+    }
+
+    .pareto-ring {
+      fill: none;
+      stroke: var(--pareto);
+      stroke-width: 3;
+      stroke-dasharray: 5 4;
+      pointer-events: none;
+    }
+
+    .point-label {
+      fill: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 22px;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-bubble,
+    .legend-pareto {
+      display: inline-block;
+      flex: 0 0 auto;
+    }
+
+    .legend-bubble {
+      width: 15px;
+      height: 15px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 1px #b8c5d8;
+    }
+
+    .legend-pareto {
+      width: 17px;
+      height: 17px;
+      border: 3px dashed var(--pareto);
+      border-radius: 50%;
+    }
+
+    .note {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .tooltip {
+      position: fixed;
+      z-index: 10;
+      display: none;
+      min-width: 176px;
+      padding: 11px 13px;
+      color: #fff;
+      background: #172033;
+      border-radius: 9px;
+      box-shadow: 0 8px 24px rgb(15 23 42 / 24%);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      pointer-events: none;
+    }
+
+    .tooltip strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .tooltip .pareto-text {
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 12px; }
+      main { border-radius: 14px; }
+      svg { min-height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Modell-Benchmark</h1>
+    <p class="subtitle">X-Achse: Geschwindigkeit in Tokens/s · Y-Achse: Score · Blasengröße: RAM-Verbrauch</p>
+
+    <div class="chart-wrap">
+      <svg id="chart" viewBox="0 0 960 560" role="img" aria-labelledby="chart-title chart-description">
+        <title id="chart-title">Scatter- und Bubble-Diagramm für vier Modelle</title>
+        <desc id="chart-description">Das Diagramm zeigt Tokens pro Sekunde auf der horizontalen Achse, Score auf der vertikalen Achse und den RAM-Verbrauch über die Blasengröße.</desc>
+      </svg>
+    </div>
+
+    <div class="legend" aria-label="Legende">
+      <span class="legend-item"><span class="legend-bubble"></span>Modell, Größe entspricht RAM</span>
+      <span class="legend-item"><span class="legend-pareto"></span>Pareto-optimal bei Speed und Score</span>
+    </div>
+
+    <p class="note">Ein Modell gilt als Pareto-optimal, wenn kein anderes Modell sowohl mindestens so schnell als auch mindestens so gut bewertet ist und in mindestens einem Kriterium besser abschneidet.</p>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <script>
+    (() => {
+      const data = [
+        { model: "A", tok_s: 111, ram: 22, score: 90.7 },
+        { model: "B", tok_s: 118, ram: 34, score: 90.8 },
+        { model: "C", tok_s: 68, ram: 74, score: 93.3 },
+        { model: "D", tok_s: 15, ram: 21, score: 94.3 }
+      ];
+
+      const svg = document.getElementById("chart");
+      const tooltip = document.getElementById("tooltip");
+      const NS = "http://www.w3.org/2000/svg";
+
+      const width = 960;
+      const height = 560;
+      const margin = { top: 42, right: 52, bottom: 82, left: 88 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+
+      const xDomain = [0, 130];
+      const yDomain = [90, 95];
+      const ramDomain = [20, 75];
+
+      const xScale = value =>
+        margin.left + ((value - xDomain[0]) / (xDomain[1] - xDomain[0])) * plotWidth;
+
+      const yScale = value =>
+        margin.top + ((yDomain[1] - value) / (yDomain[1] - yDomain[0])) * plotHeight;
+
+      const radiusScale = value =>
+        13 + ((value - ramDomain[0]) / (ramDomain[1] - ramDomain[0])) * 22;
+
+      const paretoModels = data.filter(candidate =>
+        !data.some(other =>
+          other !== candidate &&
+          other.tok_s >= candidate.tok_s &&
+          other.score >= candidate.score &&
+          (other.tok_s > candidate.tok_s || other.score > candidate.score)
+        )
+      );
+
+      const makeSvgElement = (name, attributes = {}) => {
+        const element = document.createElementNS(NS, name);
+        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+        return element;
+      };
+
+      const addText = (parent, content, attributes = {}) => {
+        const text = makeSvgElement("text", attributes);
+        text.textContent = content;
+        parent.appendChild(text);
+        return text;
+      };
+
+      const grid = makeSvgElement("g", { class: "grid", "aria-hidden": "true" });
+      const axes = makeSvgElement("g", { class: "axis", "aria-hidden": "true" });
+      const labels = makeSvgElement("g", { "aria-hidden": "true" });
+      const points = makeSvgElement("g");
+      svg.append(grid, axes, labels, points);
+
+      const xTicks = [0, 20, 40, 60, 80, 100, 120];
+      const yTicks = [90, 91, 92, 93, 94, 95];
+
+      xTicks.forEach(value => {
+        const x = xScale(value);
+        grid.appendChild(makeSvgElement("line", {
+          x1: x, y1: margin.top, x2: x, y2: height - margin.bottom
+        }));
+        axes.appendChild(makeSvgElement("line", {
+          x1: x, y1: height - margin.bottom, x2: x, y2: height - margin.bottom + 6
+        }));
+        addText(labels, String(value), {
+          x, y: height - margin.bottom + 26, "text-anchor": "middle", class: "tick-label"
+        });
+      });
+
+      yTicks.forEach(value => {
+        const y = yScale(value);
+        grid.appendChild(makeSvgElement("line", {
+          x1: margin.left, y1: y, x2: width - margin.right, y2: y
+        }));
+        axes.appendChild(makeSvgElement("line", {
+          x1: margin.left - 6, y1: y, x2: margin.left, y2: y
+        }));
+        addText(labels, String(value), {
+          x: margin.left - 13, y: y + 4.5, "text-anchor": "end", class: "tick-label"
+        });
+      });
+
+      axes.appendChild(makeSvgElement("line", {
+        x1: margin.left, y1: height - margin.bottom,
+        x2: width - margin.right, y2: height - margin.bottom
+      }));
+
+      axes.appendChild(makeSvgElement("line", {
+        x1: margin.left, y1: margin.top,
+        x2: margin.left, y2: height - margin.bottom
+      }));
+
+      addText(labels, "Speed (Tokens/s)", {
+        x: margin.left + plotWidth / 2,
+        y: height - 22,
+        "text-anchor": "middle",
+        class: "axis-label"
+      });
+
+      addText(labels, "Score", {
+        x: 25,
+        y: margin.top + plotHeight / 2,
+        "text-anchor": "middle",
+        transform: `rotate(-90 25 ${margin.top + plotHeight / 2})`,
+        class: "axis-label"
+      });
+
+      const showTooltip = (event, item, isPareto) => {
+        tooltip.innerHTML = `
+          <strong>Modell ${item.model}</strong>
+          <div>Speed: ${item.tok_s} Tokens/s</div>
+          <div>Score: ${item.score.toFixed(1)}</div>
+          <div>RAM: ${item.ram} GB</div>
+          ${isPareto ? '<div class="pareto-text">✓ Pareto-optimal</div>' : ""}
+        `;
+        tooltip.style.display = "block";
+        tooltip.setAttribute("aria-hidden", "false");
+        moveTooltip(event);
+      };
+
+      const moveTooltip = event => {
+        const offset = 16;
+        const maxX = window.innerWidth - tooltip.offsetWidth - 10;
+        const maxY = window.innerHeight - tooltip.offsetHeight - 10;
+        tooltip.style.left = `${Math.max(10, Math.min(event.clientX + offset, maxX))}px`;
+        tooltip.style.top = `${Math.max(10, Math.min(event.clientY + offset, maxY))}px`;
+      };
+
+      const hideTooltip = () => {
+        tooltip.style.display = "none";
+        tooltip.setAttribute("aria-hidden", "true");
+      };
+
+      data.forEach(item => {
+        const x = xScale(item.tok_s);
+        const y = yScale(item.score);
+        const r = radiusScale(item.ram);
+        const isPareto = paretoModels.includes(item);
+
+        if (isPareto) {
+          points.appendChild(makeSvgElement("circle", {
+            cx: x, cy: y, r: r + 6, class: "pareto-ring"
+          }));
+        }
+
+        const bubble = makeSvgElement("circle", {
+          cx: x,
+          cy: y,
+          r,
+          class: "bubble",
+          tabindex: "0",
+          role: "button",
+          "aria-label": `Modell ${item.model}: ${item.tok_s} Tokens pro Sekunde, Score ${item.score}, ${item.ram} GB RAM${isPareto ? ", Pareto-optimal" : ""}`
+        });
+
+        bubble.addEventListener("pointerenter", event => showTooltip(event, item, isPareto));
+        bubble.addEventListener("pointermove", moveTooltip);
+        bubble.addEventListener("pointerleave", hideTooltip);
+        bubble.addEventListener("focus", () => {
+          const box = bubble.getBoundingClientRect();
+          showTooltip(
+            { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 },
+            item,
+            isPareto
+          );
+        });
+        bubble.addEventListener("blur", hideTooltip);
+
+        points.appendChild(bubble);
+
+        addText(points, item.model, {
+          x,
+          y: y + 5,
+          "text-anchor": "middle",
+          class: "point-label"
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

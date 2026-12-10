@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NACHTSTRECKE — 16-Step Synthwave Sequencer</title>
+<style>
+  :root {
+    --bg: #07010f;
+    --panel: rgba(10, 4, 22, 0.78);
+    --magenta: #ff2bd6;
+    --cyan: #39f3ff;
+    --ink: #f4e9ff;
+    --dim: #9a86b2;
+    --line: rgba(255, 43, 214, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background:
+      radial-gradient(1200px 500px at 50% -10%, rgba(255, 43, 214, 0.18), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", "Avenir Next", "Trebuchet MS", sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px 40px;
+  }
+
+  body::before {
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      rgba(0, 0, 0, 0.18) 2px 3px
+    );
+    mix-blend-mode: multiply;
+  }
+
+  .deck {
+    position: relative;
+    width: min(980px, 100%);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow:
+      0 0 0 1px rgba(57, 243, 255, 0.08),
+      0 30px 80px rgba(0, 0, 0, 0.45),
+      inset 0 0 80px rgba(57, 243, 255, 0.04);
+    padding: 22px 22px 18px;
+    backdrop-filter: blur(6px);
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    margin: 0;
+    font-weight: 760;
+    letter-spacing: 0.18em;
+    font-size: clamp(22px, 4vw, 34px);
+    line-height: 1;
+  }
+
+  h1 span { color: var(--cyan); }
+
+  .sub {
+    margin: 8px 0 0;
+    color: var(--dim);
+    letter-spacing: 0.16em;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+
+  .readout {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.14em;
+  }
+
+  .readout strong {
+    display: block;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--magenta);
+  }
+
+  .readout span {
+    color: var(--dim);
+    font-size: 11px;
+  }
+
+  #scope {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 7;
+    border-radius: 12px;
+    background: #07010f;
+    box-shadow: inset 0 0 0 1px rgba(57, 243, 255, 0.25);
+  }
+
+  .lanes {
+    margin-top: 14px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .lane {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lane-name {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--dim);
+  }
+
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .cell {
+    height: 16px;
+    border-radius: 2px;
+    background: #160c22;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+
+  .cell.downbeat { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18); }
+  .cell.hit.kick { background: #7a2038; }
+  .cell.hit.snare { background: #7a5a12; }
+  .cell.hit.bass { background: #7a1868; }
+  .cell.hit.arp { background: #0e6270; }
+
+  .cell.now {
+    box-shadow: 0 0 10px var(--cyan);
+    filter: brightness(1.85);
+  }
+
+  .transport {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 28px;
+  }
+
+  button {
+    appearance: none;
+    border: 1px solid var(--magenta);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    letter-spacing: 0.22em;
+    font-size: 14px;
+    padding: 12px 28px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-width: 148px;
+  }
+
+  button:hover { background: rgba(255, 43, 214, 0.16); }
+  button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+  button.is-playing {
+    background: var(--magenta);
+    color: #1a0012;
+    box-shadow: 0 0 24px rgba(255, 43, 214, 0.45);
+  }
+
+  .bpm {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--dim);
+    letter-spacing: 0.16em;
+    font-size: 12px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: min(240px, 46vw);
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--magenta), var(--cyan));
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    border: 0;
+    box-shadow: 0 0 12px var(--cyan);
+    cursor: pointer;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    border: 0;
+    box-shadow: 0 0 12px var(--cyan);
+    cursor: pointer;
+  }
+
+  #bpmRead {
+    min-width: 3ch;
+    color: var(--cyan);
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    letter-spacing: 0.08em;
+  }
+
+  footer {
+    margin-top: 14px;
+    color: var(--dim);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 640px) {
+    .deck { padding: 16px 12px 14px; }
+    .lane { grid-template-columns: 48px 1fr; }
+    .lane-name { letter-spacing: 0.08em; font-size: 10px; }
+    .cell { height: 14px; }
+  }
+</style>
+</head>
+<body>
+  <main class="deck">
+    <header>
+      <div>
+        <h1>NACHT<span>STRECKE</span></h1>
+        <p class="sub">Prozeduraler 16-Step-Synthwave-Sequenzer</p>
+      </div>
+      <div class="readout">
+        <strong id="stepRead">01</strong>
+        <span>STEP / 16</span>
+      </div>
+    </header>
+
+    <canvas id="scope" width="960" height="420" aria-label="Echtzeit-Oszilloskop"></canvas>
+    <div class="lanes" id="lanes"></div>
+
+    <div class="transport">
+      <button type="button" id="play" aria-pressed="false">PLAY</button>
+      <label class="bpm" for="bpm">BPM
+        <input id="bpm" type="range" min="90" max="140" value="118" step="1">
+        <span id="bpmRead">118</span>
+      </label>
+    </div>
+    <footer>Web Audio · Bass · Arpeggio · Kick · Snare · keine Samples</footer>
+  </main>
+
+<script>
+(() => {
+  const STEPS = 16;
+  const kick  = [1, 0, 0, 0,  0.72, 0, 0, 0,  1, 0, 0, 0,  0.72, 0, 0, 0];
+  const snare = [0, 0, 0, 0,  1, 0, 0, 0,     0, 0, 0, 0,  1, 0, 0, 0.42];
+  const bass  = [33, 0, 33, 40, 29, 0, 33, 36, 36, 0, 31, 40, 31, 0, 38, 31];
+  const arp   = [69, 72, 76, 81, 65, 69, 72, 77, 64, 67, 72, 76, 62, 67, 71, 74];
+
+  const playBtn = document.getElementById("play");
+  const bpmInput = document.getElementById("bpm");
+  const bpmRead = document.getElementById("bpmRead");
+  const stepRead = document.getElementById("stepRead");
+  const laneRoot = document.getElementById("lanes");
+  const canvas = document.getElementById("scope");
+  const gfx = canvas.getContext("2d");
+
+  const cells = [
+    ["KICK", kick, "kick"],
+    ["SNARE", snare, "snare"],
+    ["BASS", bass, "bass"],
+    ["ARP", arp, "arp"]
+  ].map(([label, data, cls]) => {
+    const row = document.createElement("div");
+    row.className = "lane";
+    const name = document.createElement("div");
+    name.className = "lane-name";
+    name.textContent = label;
+    const box = document.createElement("div");
+    box.className = "cells";
+    const rowCells = [];
+    for (let i = 0; i < STEPS; i++) {
+      const cell = document.createElement("div");
+      cell.className = "cell " + cls + (data[i] > 0 ? " hit" : "") + (i % 4 === 0 ? " downbeat" : "");
+      box.appendChild(cell);
+      rowCells.push(cell);
+    }
+    row.append(name, box);
+    laneRoot.appendChild(row);
+    return rowCells;
+  });
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const rand = mulberry32(0x51EC);
+  const stars = Array.from({ length: 56 }, () => ({
+    x: rand(),
+    y: rand() * 0.42,
+    r: rand() * 1.3 + 0.3,
+    p: rand() * Math.PI * 2
+  }));
+
+  let viewW = 0;
+  let viewH = 0;
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = rect.width;
+    viewH = rect.height;
+    if (viewW < 2 || viewH < 2) return;
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    gfx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener("resize", resize);
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let ctx = null;
+  let master, comp, analyser, delay, wave;
+  let noiseBuf = null;
+  let playing = false;
+  let runId = 0;
+  let timer = 0;
+  let nextNoteTime = 0;
+  let currentStep = 0;
+  let lit = -1;
+
+  function bpm() { return Number(bpmInput.value); }
+  function mtof(note) { return 440 * Math.pow(2, (note - 69) / 12); }
+  function dottedEighth() { return (60 / bpm()) * 0.75; }
+
+  function driveCurve(amount) {
+    const n = 512;
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i / (n - 1)) * 2 - 1;
+      out[i] = Math.tanh(x * amount);
+    }
+    return out;
+  }
+
+  function ensureAudio() {
+    if (ctx) return;
+    ctx = new AudioCtx({ latencyHint: "interactive" });
+
+    master = ctx.createGain();
+    master.gain.value = 0.8;
+
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = driveCurve(1.3);
+    shaper.oversample = "2x";
+
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 16;
+    comp.ratio.value = 3.2;
+    comp.attack.value = 0.004;
+    comp.release.value = 0.18;
+
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.52;
+
+    master.connect(shaper);
+    shaper.connect(comp);
+    comp.connect(analyser);
+    analyser.connect(ctx.destination);
+
+    delay = ctx.createDelay(1.2);
+    delay.delayTime.value = dottedEighth();
+    const fb = ctx.createGain();
+    fb.gain.value = 0.34;
+    const dFilt = ctx.createBiquadFilter();
+    dFilt.type = "lowpass";
+    dFilt.frequency.value = 2400;
+    const dAmp = ctx.createGain();
+    dAmp.gain.value = 0.3;
+    delay.connect(dFilt);
+    dFilt.connect(fb);
+    fb.connect(delay);
+    dFilt.connect(dAmp);
+    dAmp.connect(master);
+
+    const len = Math.floor(ctx.sampleRate * 0.5);
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    wave = new Uint8Array(analyser.fftSize);
+  }
+
+  function envGain(time, peak, attack, release) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak), time + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + release);
+    return g;
+  }
+
+  function burst(time, dur, peak, hpFreq) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = hpFreq;
+    const g = envGain(time, peak, 0.002, dur);
+    src.connect(hp).connect(g).connect(master);
+    const offset = Math.random() * 0.2;
+    src.start(time, offset);
+    src.stop(time + dur + 0.02);
+  }
+
+  function playKick(time, vel) {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(176, time);
+    osc.frequency.exponentialRampToValueAtTime(44, time + 0.09);
+    const g = envGain(time, 0.92 * vel, 0.002, 0.32);
+    osc.connect(g).connect(master);
+    osc.start(time);
+    osc.stop(time + 0.34);
+    burst(time, 0.016, 0.2 * vel, 1400);
+  }
+
+  function playSnare(time, vel) {
+    const tone = ctx.createOscillator();
+    tone.type = "triangle";
+    tone.frequency.setValueAtTime(198, time);
+    tone.frequency.exponentialRampToValueAtTime(142, time + 0.08);
+    const tg = envGain(time, 0.2 * vel, 0.002, 0.11);
+    tone.connect(tg).connect(master);
+    tone.start(time);
+    tone.stop(time + 0.13);
+
+    const snaps = [0, 0.01, 0.022];
+    for (let i = 0; i < snaps.length; i++) {
+      burst(time + snaps[i], 0.08, (0.26 - i * 0.05) * vel, 1700);
+    }
+  }
+
+  function playBass(freq, time) {
+    const dur = 0.18;
+    const vca = envGain(time, 0.58, 0.006, dur);
+
+    const sub = ctx.createOscillator();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(freq, time);
+    const subG = ctx.createGain();
+    subG.gain.value = 0.75;
+
+    const saw = ctx.createOscillator();
+    saw.type = "sawtooth";
+    saw.frequency.setValueAtTime(freq * 1.5, time);
+    saw.frequency.exponentialRampToValueAtTime(freq, time + 0.04);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.setValueAtTime(8, time);
+    filter.frequency.setValueAtTime(170, time);
+    filter.frequency.exponentialRampToValueAtTime(1400, time + 0.02);
+    filter.frequency.exponentialRampToValueAtTime(220, time + dur);
+    const sawG = ctx.createGain();
+    sawG.gain.value = 0.26;
+
+    sub.connect(subG).connect(vca);
+    saw.connect(sawG).connect(filter).connect(vca);
+    vca.connect(master);
+    sub.start(time);
+    saw.start(time);
+    sub.stop(time + dur + 0.02);
+    saw.stop(time + dur + 0.02);
+  }
+
+  function playArp(freq, time) {
+    const osc = ctx.createOscillator();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(freq, time);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 4.5;
+    filter.frequency.setValueAtTime(Math.min(6200, freq * 6), time);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.5), time + 0.1);
+    const g = envGain(time, 0.12, 0.003, 0.1);
+    osc.connect(filter).connect(g);
+    g.connect(master);
+    g.connect(delay);
+    osc.start(time);
+    osc.stop(time + 0.12);
+  }
+
+  function clearPlayhead() {
+    if (lit < 0) return;
+    for (const row of cells) row[lit].classList.remove("now");
+    lit = -1;
+  }
+
+  function armPlayhead(step, time, id) {
+    const wait = Math.max(0, (time - ctx.currentTime) * 1000);
+    window.setTimeout(() => {
+      if (id !== runId || !playing) return;
+      clearPlayhead();
+      for (const row of cells) row[step].classList.add("now");
+      lit = step;
+      stepRead.textContent = String(step + 1).padStart(2, "0");
+    }, wait);
+  }
+
+  function fire(step, time, id) {
+    if (kick[step]) playKick(time, kick[step]);
+    if (snare[step]) playSnare(time, snare[step]);
+    if (bass[step]) playBass(mtof(bass[step]), time);
+    if (arp[step]) playArp(mtof(arp[step]), time);
+    armPlayhead(step, time, id);
+  }
+
+  function tick(id) {
+    if (!playing || id !== runId) return;
+    if (ctx.currentTime - nextNoteTime > 0.12) nextNoteTime = ctx.currentTime + 0.02;
+    const horizon = ctx.currentTime + 0.12;
+    while (nextNoteTime < horizon) {
+      fire(currentStep, nextNoteTime, id);
+      nextNoteTime += (60 / bpm()) / 4;
+      currentStep = (currentStep + 1) % STEPS;
+    }
+    timer = window.setTimeout(() => tick(id), 25);
+  }
+
+  function start() {
+    ensureAudio();
+    const id = ++runId;
+    playing = true;
+    playBtn.textContent = "STOP";
+    playBtn.classList.add("is-playing");
+    playBtn.setAttribute("aria-pressed", "true");
+    const go = () => {
+      if (!playing || id !== runId) return;
+      currentStep = 0;
+      nextNoteTime = ctx.currentTime + 0.05;
+      delay.delayTime.setValueAtTime(dottedEighth(), ctx.currentTime);
+      tick(id);
+    };
+    if (ctx.state === "suspended") ctx.resume().then(go);
+    else go();
+  }
+
+  function stop() {
+    playing = false;
+    runId += 1;
+    window.clearTimeout(timer);
+    playBtn.textContent = "PLAY";
+    playBtn.classList.remove("is-playing");
+    playBtn.setAttribute("aria-pressed", "false");
+    clearPlayhead();
+    stepRead.textContent = "01";
+  }
+
+  playBtn.addEventListener("click", () => { playing ? stop() : start(); });
+
+  bpmInput.addEventListener("input", () => {
+    bpmRead.textContent = bpmInput.value;
+    if (ctx && delay) delay.delayTime.setTargetAtTime(dottedEighth(), ctx.currentTime, 0.04);
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (event.code !== "Space" || event.target.tagName === "INPUT") return;
+    event.preventDefault();
+    playing ? stop() : start();
+  });
+
+  function drawSky() {
+    const sky = gfx.createLinearGradient(0, 0, 0, viewH);
+    sky.addColorStop(0, "#140426");
+    sky.addColorStop(0.42, "#3a1458");
+    sky.addColorStop(0.62, "#ff3d7a");
+    sky.addColorStop(1, "#140610");
+    gfx.fillStyle = sky;
+    gfx.fillRect(0, 0, viewW, viewH);
+  }
+
+  function drawStars(t) {
+    gfx.fillStyle = "#fff";
+    for (const s of stars) {
+      gfx.globalAlpha = 0.25 + Math.abs(Math.sin(t * 0.002 + s.p)) * 0.75;
+      gfx.fillRect(s.x * viewW, s.y * viewH, s.r, s.r);
+    }
+    gfx.globalAlpha = 1;
+  }
+
+  function drawSun() {
+    const cx = viewW * 0.5;
+    const cy = viewH * 0.58;
+    const r = Math.min(viewW, viewH) * 0.22;
+    const grad = gfx.createLinearGradient(cx, cy - r, cx, cy + r * 0.2);
+    grad.addColorStop(0, "#fff4c2");
+    grad.addColorStop(0.45, "#ff8a3d");
+    grad.addColorStop(1, "#ff2f86");
+    gfx.save();
+    gfx.beginPath();
+    gfx.arc(cx, cy, r, 0, Math.PI * 2);
+    gfx.clip();
+    gfx.fillStyle = grad;
+    gfx.fillRect(cx - r, cy - r, r * 2, r * 0.76);
+    let y = cy - r + r * 0.76;
+    const gaps = [3, 5, 8, 12, 16];
+    for (let i = 0; i < gaps.length; i++) {
+      y += gaps[i];
+      const h = 3 + i * 1.5;
+      gfx.fillRect(cx - r, y, r * 2, h);
+      y += h;
+    }
+    gfx.restore();
+  }
+
+  function drawGrid(t) {
+    const horizon = viewH * 0.58;
+    const vanish = viewW * 0.5;
+    const speed = (playing ? 1 : 0.16) * (bpm() / 118);
+    const shift = (t * 0.00032 * speed) % 1;
+    gfx.save();
+    gfx.beginPath();
+    gfx.rect(0, horizon, viewW, Math.max(0, viewH - horizon));
+    gfx.clip();
+    gfx.lineWidth = 1;
+    gfx.strokeStyle = "rgba(255, 43, 214, 0.55)";
+    for (let i = 0; i < 16; i++) {
+      const z = (i + shift) / 16;
+      const y = horizon + Math.pow(z, 1.65) * (viewH - horizon);
+      gfx.globalAlpha = 0.2 + z * 0.8;
+      gfx.beginPath();
+      gfx.moveTo(0, y);
+      gfx.lineTo(viewW, y);
+      gfx.stroke();
+    }
+    gfx.globalAlpha = 0.65;
+    for (let i = -12; i <= 12; i++) {
+      gfx.beginPath();
+      gfx.moveTo(vanish, horizon);
+      gfx.lineTo(vanish + i * (viewW / 8), viewH);
+      gfx.stroke();
+    }
+    gfx.restore();
+    gfx.globalAlpha = 1;
+  }
+
+  function drawScope() {
+    const mid = viewH * 0.46;
+    gfx.strokeStyle = "rgba(57, 243, 255, 0.16)";
+    gfx.lineWidth = 1;
+    gfx.beginPath();
+    gfx.moveTo(18, mid);
+    gfx.lineTo(viewW - 18, mid);
+    gfx.stroke();
+
+    gfx.fillStyle = "rgba(244, 233, 255, 0.72)";
+    gfx.font = "12px ui-monospace, Consolas, monospace";
+
+    if (!wave || !analyser) {
+      gfx.fillText("OSC  STANDBY", 18, 26);
+      return;
+    }
+
+    analyser.getByteTimeDomainData(wave);
+    const path = new Path2D();
+    const stepX = viewW / (wave.length - 1);
+    for (let i = 0; i < wave.length; i += 2) {
+      const v = (wave[i] - 128) / 128;
+      const x = i * stepX;
+      const y = mid + v * viewH * 0.3;
+      if (i === 0) path.moveTo(x, y);
+      else path.lineTo(x, y);
+    }
+
+    gfx.save();
+    gfx.shadowColor = "#39f3ff";
+    gfx.shadowBlur = 16;
+    gfx.strokeStyle = "rgba(198, 253, 255, 0.95)";
+    gfx.lineWidth = 2;
+    gfx.lineJoin = "round";
+    gfx.lineCap = "round";
+    gfx.stroke(path);
+    gfx.shadowBlur = 0;
+    gfx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    gfx.lineWidth = 1;
+    gfx.stroke(path);
+    gfx.restore();
+    gfx.fillText(playing ? "OSC  LIVE" : "OSC  TAIL", 18, 26);
+  }
+
+  function drawHud() {
+    gfx.strokeStyle = "rgba(57, 243, 255, 0.85)";
+    gfx.lineWidth = 1.5;
+    const m = 10;
+    const a = 16;
+    gfx.beginPath();
+    gfx.moveTo(m, m + a); gfx.lineTo(m, m); gfx.lineTo(m + a, m);
+    gfx.moveTo(viewW - m - a, m); gfx.lineTo(viewW - m, m); gfx.lineTo(viewW - m, m + a);
+    gfx.moveTo(m, viewH - m - a); gfx.lineTo(m, viewH - m); gfx.lineTo(m + a, viewH - m);
+    gfx.moveTo(viewW - m - a, viewH - m); gfx.lineTo(viewW - m, viewH - m); gfx.lineTo(viewW - m, viewH - m - a);
+    gfx.stroke();
+  }
+
+  function frame(t) {
+    requestAnimationFrame(frame);
+    const cw = canvas.clientWidth;
+    const ch = canvas.clientHeight;
+    if (cw > 2 && (Math.abs(cw - viewW) > 0.5 || Math.abs(ch - viewH) > 0.5)) resize();
+    if (viewW < 2 || viewH < 2) return;
+    drawSky();
+    drawStars(t);
+    drawSun();
+    drawGrid(t);
+    const shade = gfx.createLinearGradient(0, viewH * 0.5, 0, viewH);
+    shade.addColorStop(0, "rgba(0,0,0,0)");
+    shade.addColorStop(1, "rgba(0,0,0,0.38)");
+    gfx.fillStyle = shade;
+    gfx.fillRect(0, 0, viewW, viewH);
+    drawScope();
+    drawHud();
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

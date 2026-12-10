@@ -1,0 +1,15 @@
+**Launch: Lokales LLM-Benchmark-Portal**
+
+Das Portal vergleicht Sprachmodelle, die auf eigener Hardware laufen. Es führt Benchmarks reproduzierbar aus und speichert die Ergebnisse zusammen mit den Parametern, unter denen sie entstanden sind: Modellversion, Quantisierung, Kontextlänge, Sampling-Einstellungen und Hardware.
+
+Der Betrieb erfolgt vollständig lokal. Prompts, Modellausgaben und Messdaten verlassen das Netzwerk nicht. Die Anbindung an lokale Inferenz-Server läuft über eine einheitliche Schnittstelle, sodass Modelle ohne Anpassung am Testcode verglichen werden können.
+
+Ergebnisse erscheinen als Tabellen und Zeitreihen: Durchsatz in Token pro Sekunde, Latenz bis zum ersten Token, Speicherbedarf und Qualitätswerte auf definierten Testsätzen. Jeder Lauf speichert seine vollständige Konfiguration, damit sich Abweichungen zwischen zwei Messungen nachvollziehen lassen.
+
+Version 1.0 unterstützt Textgenerierung und Instruktionsbefolgung. Bekannte Einschränkungen: Messungen auf Consumer-GPUs sind nur innerhalb derselben Hardwareklasse direkt vergleichbar. Qualitätsbewertungen durch ein Auswerter-Modell weisen eine systematische Unschärfe auf, die im Bericht ausgewiesen wird.
+
+Der Quellcode ist öffentlich verfügbar. Issues und Beiträge sind willkommen.
+
+---
+
+*Annahme: Du hast keine Produktdetails genannt, daher beschreibt der Text typische Eigenschaften eines solchen Portals. Den Lizenzhinweis und die unterstützten Funktionen bitte an den tatsächlichen Stand anpassen.*

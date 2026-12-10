@@ -1,0 +1,484 @@
+<svg viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg">
+  <title>Nächtliche KI-Forschungswerkstatt</title>
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#03051a"/>
+      <stop offset="0.5" stop-color="#121e4d"/>
+      <stop offset="0.82" stop-color="#47337a"/>
+      <stop offset="1" stop-color="#c9627f"/>
+    </linearGradient>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b111f"/>
+      <stop offset="1" stop-color="#1c2744"/>
+    </linearGradient>
+    <linearGradient id="deskGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#46322a"/>
+      <stop offset="1" stop-color="#1b120e"/>
+    </linearGradient>
+    <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0f5fb"/>
+      <stop offset="0.5" stop-color="#9aa9be"/>
+      <stop offset="1" stop-color="#4b586b"/>
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d2c4a"/>
+      <stop offset="1" stop-color="#050e1c"/>
+    </linearGradient>
+    <linearGradient id="coneGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#5ff3ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#5ff3ff" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="lampCone" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#ffc874" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#ffc874" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="moonBeam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bcd0ff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#bcd0ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7ff9ff" stop-opacity="0.85"/>
+      <stop offset="0.45" stop-color="#2fc8ff" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#2fc8ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowWarm" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd593" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f4f1de" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#f4f1de" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="holoFill" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#b9ffff" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#1aa7ff" stop-opacity="0.12"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.7"/>
+    </radialGradient>
+    <filter id="blurSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="blurTight" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5"/>
+    </filter>
+    <pattern id="bldgFront" width="48" height="40" patternUnits="userSpaceOnUse">
+      <rect width="48" height="40" fill="#0a1022"/>
+      <rect x="6" y="6" width="6" height="8" fill="#ffd27a" opacity="0.85"/>
+      <rect x="20" y="6" width="6" height="8" fill="#8fe9ff" opacity="0.6"/>
+      <rect x="34" y="6" width="6" height="8" fill="#1a2540"/>
+      <rect x="6" y="22" width="6" height="8" fill="#1a2540"/>
+      <rect x="20" y="22" width="6" height="8" fill="#ffd27a" opacity="0.7"/>
+      <rect x="34" y="22" width="6" height="8" fill="#ffb35c" opacity="0.8"/>
+    </pattern>
+    <pattern id="bldgBack" width="40" height="36" patternUnits="userSpaceOnUse">
+      <rect width="40" height="36" fill="#16213f"/>
+      <rect x="8" y="8" width="4" height="6" fill="#ffd27a" opacity="0.35"/>
+      <rect x="24" y="20" width="4" height="6" fill="#8fe9ff" opacity="0.3"/>
+    </pattern>
+    <clipPath id="glassClip">
+      <rect x="140" y="70" width="920" height="380"/>
+    </clipPath>
+  </defs>
+
+  <!-- ================= HINTERGRUND ================= -->
+  <g id="background">
+    <rect width="1200" height="750" fill="url(#wallGrad)"/>
+    <rect width="1200" height="28" fill="#070b15"/>
+    <rect y="28" width="1200" height="3" fill="#2a3856"/>
+    <!-- Wandpaneele -->
+    <path d="M0 520 H1200 M0 540 H1200" stroke="#26334f" stroke-width="2" opacity="0.6"/>
+
+    <!-- Pinnwand links -->
+    <rect x="14" y="110" width="82" height="220" rx="4" fill="#6b4a33" stroke="#3a281c" stroke-width="3"/>
+    <rect x="24" y="124" width="30" height="36" fill="#e9e4c8" transform="rotate(-4 39 142)"/>
+    <rect x="58" y="136" width="28" height="28" fill="#9fe7ff" transform="rotate(5 72 150)"/>
+    <rect x="26" y="180" width="34" height="40" fill="#ffd9a0" transform="rotate(3 43 200)"/>
+    <rect x="62" y="190" width="26" height="46" fill="#f4b6d0" transform="rotate(-3 75 213)"/>
+    <rect x="30" y="248" width="52" height="50" fill="#e9e4c8"/>
+    <path d="M36 262 H76 M36 272 H66 M36 282 H72" stroke="#44546e" stroke-width="2"/>
+    <circle cx="39" cy="126" r="3" fill="#e0405a"/>
+    <circle cx="72" cy="138" r="3" fill="#3aa0ff"/>
+    <circle cx="43" cy="182" r="3" fill="#e0405a"/>
+    <circle cx="75" cy="192" r="3" fill="#ffd23a"/>
+    <path d="M39 126 C 60 170, 50 160, 72 138 S 60 190, 43 182" stroke="#d94c4c" stroke-width="1.2" fill="none"/>
+
+    <!-- Server-Rack rechts -->
+    <rect x="1112" y="100" width="76" height="380" rx="4" fill="#0e1524" stroke="#2a3856" stroke-width="3"/>
+    <rect x="1120" y="110" width="60" height="26" rx="2" fill="#16203a"/>
+    <rect x="1120" y="142" width="60" height="26" rx="2" fill="#16203a"/>
+    <rect x="1120" y="174" width="60" height="26" rx="2" fill="#16203a"/>
+    <rect x="1120" y="206" width="60" height="26" rx="2" fill="#16203a"/>
+    <rect x="1120" y="238" width="60" height="26" rx="2" fill="#16203a"/>
+    <rect x="1120" y="270" width="60" height="26" rx="2" fill="#16203a"/>
+    <rect x="1120" y="302" width="60" height="26" rx="2" fill="#16203a"/>
+    <g fill="#3dffa0">
+      <circle cx="1130" cy="123" r="2.5"/>
+      <circle cx="1130" cy="187" r="2.5"/>
+      <circle cx="1130" cy="251" r="2.5"/>
+      <circle cx="1130" cy="315" r="2.5"/>
+    </g>
+    <g fill="#ffb35c">
+      <circle cx="1140" cy="155" r="2.5"/>
+      <circle cx="1140" cy="219" r="2.5"/>
+      <circle cx="1140" cy="283" r="2.5">
+        <animate attributeName="opacity" values="1;0.2;1" dur="1.6s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+    <path d="M1150 118 H1174 M1150 150 H1174 M1150 182 H1174 M1150 214 H1174 M1150 246 H1174 M1150 278 H1174 M1150 310 H1174" stroke="#2c3a58" stroke-width="3"/>
+    <rect x="1120" y="350" width="60" height="120" rx="2" fill="#0a101c" stroke="#26334f"/>
+    <path d="M1130 360 V460 M1145 360 V460 M1160 360 V460 M1172 360 V460" stroke="#1d2a44" stroke-width="2"/>
+
+    <!-- Himmel im Fenster -->
+    <rect x="140" y="70" width="920" height="380" fill="url(#skyGrad)"/>
+    <g clip-path="url(#glassClip)">
+      <!-- Sterne -->
+      <g fill="#ffffff">
+        <circle cx="170" cy="95" r="1.4"/><circle cx="215" cy="130" r="1"/>
+        <circle cx="260" cy="88" r="1.6"/><circle cx="310" cy="160" r="1"/>
+        <circle cx="355" cy="110" r="1.2"/><circle cx="405" cy="82" r="1"/>
+        <circle cx="440" cy="190" r="1.3"/><circle cx="490" cy="120" r="1.8"/>
+        <circle cx="530" cy="92" r="1"/><circle cx="575" cy="170" r="1.2"/>
+        <circle cx="625" cy="105" r="1.5"/><circle cx="670" cy="140" r="1"/>
+        <circle cx="710" cy="85" r="1.2"/><circle cx="760" cy="180" r="1"/>
+        <circle cx="800" cy="115" r="1.6"/><circle cx="845" cy="95" r="1"/>
+        <circle cx="880" cy="200" r="1.3"/><circle cx="990" cy="95" r="1.2"/>
+        <circle cx="1025" cy="165" r="1.5"/><circle cx="1040" cy="120" r="1"/>
+        <circle cx="195" cy="210" r="1"/><circle cx="335" cy="230" r="1.2"/>
+        <circle cx="610" cy="225" r="1"/><circle cx="740" cy="240" r="1.2"/>
+        <circle cx="965" cy="230" r="1"/><circle cx="420" cy="250" r="1"/>
+      </g>
+      <circle cx="490" cy="120" r="6" fill="#bfe3ff" opacity="0.25" filter="url(#blurTight)"/>
+      <circle cx="800" cy="115" r="6" fill="#ffe9c0" opacity="0.25" filter="url(#blurTight)"/>
+      <!-- Sternschnuppe -->
+      <path d="M255 105 L335 138" stroke="#ffffff" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+      <path d="M300 124 L335 138" stroke="#ffffff" stroke-width="2.5" opacity="0.9" stroke-linecap="round"/>
+
+      <!-- Mond -->
+      <circle cx="930" cy="150" r="95" fill="url(#moonGlow)"/>
+      <circle cx="930" cy="150" r="32" fill="#f4f1de"/>
+      <circle cx="918" cy="140" r="6" fill="#d9d4bd"/>
+      <circle cx="940" cy="162" r="8" fill="#d9d4bd"/>
+      <circle cx="945" cy="136" r="3.5" fill="#d9d4bd"/>
+      <circle cx="920" cy="166" r="3" fill="#d9d4bd"/>
+
+      <!-- Skyline hinten -->
+      <g fill="url(#bldgBack)">
+        <rect x="150" y="360" width="70" height="90"/>
+        <rect x="220" y="320" width="55" height="130"/>
+        <rect x="275" y="380" width="60" height="70"/>
+        <rect x="335" y="300" width="50" height="150"/>
+        <rect x="385" y="350" width="70" height="100"/>
+        <rect x="455" y="330" width="60" height="120"/>
+        <rect x="515" y="370" width="50" height="80"/>
+        <rect x="565" y="310" width="65" height="140"/>
+        <rect x="630" y="355" width="70" height="95"/>
+        <rect x="700" y="290" width="55" height="160"/>
+        <rect x="755" y="340" width="75" height="110"/>
+        <rect x="830" y="320" width="60" height="130"/>
+        <rect x="890" y="370" width="70" height="80"/>
+        <rect x="960" y="330" width="60" height="120"/>
+        <rect x="1020" y="360" width="40" height="90"/>
+      </g>
+      <!-- Funkturm -->
+      <polygon points="846,450 852,262 858,450" fill="#0f1830"/>
+      <path d="M838 400 H866 M842 350 H862 M846 305 H858" stroke="#0f1830" stroke-width="2"/>
+      <ellipse cx="852" cy="300" rx="9" ry="5" fill="#0f1830"/>
+      <circle cx="852" cy="258" r="3" fill="#ff4455">
+        <animate attributeName="opacity" values="1;0.1;1" dur="2s" repeatCount="indefinite"/>
+      </circle>
+
+      <!-- Skyline vorne -->
+      <g fill="url(#bldgFront)">
+        <rect x="150" y="400" width="45" height="50"/>
+        <rect x="195" y="370" width="60" height="80"/>
+        <rect x="255" y="420" width="40" height="30"/>
+        <rect x="295" y="340" width="55" height="110"/>
+        <rect x="350" y="395" width="65" height="55"/>
+        <rect x="415" y="380" width="50" height="70"/>
+        <rect x="465" y="410" width="70" height="40"/>
+        <rect x="535" y="350" width="45" height="100"/>
+        <rect x="580" y="400" width="80" height="50"/>
+        <rect x="660" y="370" width="50" height="80"/>
+        <rect x="710" y="415" width="60" height="35"/>
+        <rect x="770" y="355" width="55" height="95"/>
+        <rect x="825" y="395" width="70" height="55"/>
+        <rect x="895" y="405" width="60" height="45"/>
+        <rect x="955" y="375" width="50" height="75"/>
+        <rect x="1005" y="410" width="55" height="40"/>
+      </g>
+      <path d="M322 340 V312" stroke="#0a1022" stroke-width="2"/>
+      <circle cx="322" cy="309" r="2.5" fill="#ff4455"/>
+      <!-- Horizont-Dunst -->
+      <rect x="140" y="400" width="920" height="50" fill="#c9627f" opacity="0.12"/>
+      <!-- Flugzeuglicht -->
+      <circle cx="700" cy="205" r="2" fill="#ff5566">
+        <animate attributeName="cx" values="640;780" dur="14s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <!-- Fensterrahmen -->
+    <path d="M108 38 H1092 V482 H108 Z M140 70 V450 H1060 V70 Z" fill="#141c2e" fill-rule="evenodd" stroke="#2a3856" stroke-width="2"/>
+    <rect x="441" y="70" width="10" height="380" fill="#141c2e"/>
+    <rect x="748" y="70" width="10" height="380" fill="#141c2e"/>
+    <rect x="140" y="148" width="920" height="8" fill="#141c2e"/>
+    <path d="M443 70 V450 M750 70 V450 M140 150 H1060" stroke="#3a4b70" stroke-width="1" opacity="0.7"/>
+    <rect x="96" y="482" width="1008" height="16" rx="3" fill="#222d45"/>
+    <rect x="96" y="482" width="1008" height="3" fill="#4a5c85" opacity="0.7"/>
+  </g>
+
+  <!-- ================= MITTELGRUND ================= -->
+  <g id="midground">
+    <!-- Schreibtisch-Platte -->
+    <polygon points="0,560 1200,560 1200,750 0,750" fill="url(#deskGrad)"/>
+    <rect x="0" y="558" width="1200" height="5" fill="#7a5841"/>
+    <rect x="0" y="563" width="1200" height="2" fill="#000000" opacity="0.4"/>
+    <g stroke="#6b4c3a" stroke-width="1" fill="none" opacity="0.35">
+      <path d="M0 600 C 300 590, 700 612, 1200 598"/>
+      <path d="M0 650 C 300 640, 800 662, 1200 646"/>
+      <path d="M0 700 C 400 692, 800 710, 1200 698"/>
+    </g>
+
+    <!-- Workstation: Monitor -->
+    <rect x="355" y="532" width="20" height="30" fill="#1a2233"/>
+    <ellipse cx="365" cy="566" rx="62" ry="8" fill="#1a2233" stroke="#3a4b70"/>
+    <rect x="215" y="350" width="300" height="185" rx="10" fill="#0e131f" stroke="#3a4b70" stroke-width="2"/>
+    <rect x="225" y="360" width="280" height="165" rx="4" fill="url(#screenGrad)"/>
+    <rect x="225" y="360" width="280" height="14" fill="#12385a"/>
+    <circle cx="234" cy="367" r="2.5" fill="#ff5f56"/>
+    <circle cx="243" cy="367" r="2.5" fill="#ffbd2e"/>
+    <circle cx="252" cy="367" r="2.5" fill="#27c93f"/>
+    <!-- Code-Zeilen -->
+    <g>
+      <rect x="235" y="384" width="60" height="4" rx="2" fill="#7ff9ff"/>
+      <rect x="245" y="394" width="90" height="4" rx="2" fill="#ff9ec7"/>
+      <rect x="245" y="404" width="70" height="4" rx="2" fill="#a6e22e"/>
+      <rect x="255" y="414" width="100" height="4" rx="2" fill="#7ff9ff" opacity="0.7"/>
+      <rect x="255" y="424" width="50" height="4" rx="2" fill="#ffd27a"/>
+      <rect x="245" y="434" width="80" height="4" rx="2" fill="#ff9ec7"/>
+      <rect x="235" y="444" width="40" height="4" rx="2" fill="#7ff9ff"/>
+    </g>
+    <!-- Graph -->
+    <rect x="372" y="384" width="123" height="62" fill="#07182b" stroke="#1d4a74"/>
+    <path d="M378 390 V440 H490" stroke="#3a6a96" stroke-width="1" fill="none"/>
+    <polyline points="378,392 392,398 405,410 418,414 432,424 446,428 460,434 476,436 490,438" fill="none" stroke="#ff9ec7" stroke-width="1.8"/>
+    <polyline points="378,438 392,430 405,420 418,414 432,406 446,402 460,398 476,395 490,393" fill="none" stroke="#7ff9ff" stroke-width="1.8"/>
+    <!-- Neuronales Netz -->
+    <path d="M250 468 L297 462 M250 468 L297 477 M250 468 L297 492 M250 468 L297 507
+             M250 486 L297 462 M250 486 L297 477 M250 486 L297 492 M250 486 L297 507
+             M250 504 L297 462 M250 504 L297 477 M250 504 L297 492 M250 504 L297 507
+             M297 462 L344 477 M297 477 L344 477 M297 492 L344 477 M297 507 L344 477
+             M297 462 L344 497 M297 477 L344 497 M297 492 L344 497 M297 507 L344 497" stroke="#4aa8d8" stroke-width="0.7" opacity="0.7" fill="none"/>
+    <g fill="#7ff9ff">
+      <circle cx="250" cy="468" r="3.5"/><circle cx="250" cy="486" r="3.5"/><circle cx="250" cy="504" r="3.5"/>
+      <circle cx="297" cy="462" r="3.5"/><circle cx="297" cy="477" r="3.5"/><circle cx="297" cy="492" r="3.5"/><circle cx="297" cy="507" r="3.5"/>
+    </g>
+    <circle cx="344" cy="477" r="4" fill="#ff9ec7"/>
+    <circle cx="344" cy="497" r="4" fill="#ffd27a"/>
+    <!-- Balkendiagramm -->
+    <g fill="#2fc8ff">
+      <rect x="380" y="502" width="9" height="12"/>
+      <rect x="394" y="494" width="9" height="20"/>
+      <rect x="408" y="498" width="9" height="16"/>
+      <rect x="422" y="484" width="9" height="30"/>
+      <rect x="436" y="488" width="9" height="26"/>
+      <rect x="450" y="476" width="9" height="38" fill="#7ff9ff"/>
+      <rect x="464" y="480" width="9" height="34"/>
+      <rect x="478" y="468" width="9" height="46" fill="#7ff9ff"/>
+    </g>
+    <path d="M372 514 H495" stroke="#3a6a96"/>
+
+    <!-- Hologramm-Sockel -->
+    <ellipse cx="650" cy="574" rx="80" ry="15" fill="#141c2c" stroke="#3a4b70" stroke-width="1.5"/>
+    <rect x="610" y="560" width="80" height="14" fill="#1a2438"/>
+    <ellipse cx="650" cy="558" rx="60" ry="10" fill="#0e2a3a" stroke="#5ff3ff" stroke-width="1.5"/>
+    <ellipse cx="650" cy="558" rx="36" ry="5.5" fill="none" stroke="#5ff3ff" stroke-width="1" opacity="0.7"/>
+    <!-- Lichtkegel -->
+    <polygon points="602,556 698,556 740,335 560,335" fill="url(#coneGrad)"/>
+    <!-- Holografischer Kern -->
+    <g id="holoCore">
+      <polygon points="650,258 713,294 713,366 650,402 587,366 587,294" fill="url(#holoFill)" stroke="#8ffcff" stroke-width="1.8"/>
+      <polygon points="650,292 683,311 683,349 650,368 617,349 617,311" fill="#0a3550" fill-opacity="0.5" stroke="#8ffcff" stroke-width="1.2"/>
+      <path d="M650 258 L650 292 M713 294 L683 311 M713 366 L683 349 M650 402 L650 368 M587 366 L617 349 M587 294 L617 311
+              M650 330 L650 292 M650 330 L683 311 M650 330 L683 349 M650 330 L650 368 M650 330 L617 349 M650 330 L617 311" stroke="#b9ffff" stroke-width="1" fill="none" opacity="0.85"/>
+      <circle cx="650" cy="330" r="9" fill="#e8ffff"/>
+      <circle cx="650" cy="330" r="16" fill="none" stroke="#8ffcff" stroke-width="1" opacity="0.8">
+        <animate attributeName="r" values="12;24;12" dur="3s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.9;0.1;0.9" dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <g fill="#e8ffff">
+        <circle cx="650" cy="258" r="3.5"/><circle cx="713" cy="294" r="3.5"/><circle cx="713" cy="366" r="3.5"/>
+        <circle cx="650" cy="402" r="3.5"/><circle cx="587" cy="366" r="3.5"/><circle cx="587" cy="294" r="3.5"/>
+      </g>
+      <!-- Ringe -->
+      <ellipse cx="650" cy="330" rx="100" ry="24" fill="none" stroke="#5ff3ff" stroke-width="1.4" opacity="0.8" transform="rotate(-18 650 330)"/>
+      <ellipse cx="650" cy="330" rx="100" ry="24" fill="none" stroke="#5ff3ff" stroke-width="1" opacity="0.5" transform="rotate(24 650 330)"/>
+      <circle r="5" fill="#ffffff">
+        <animateMotion dur="6s" repeatCount="indefinite" path="M550 330 a100 24 0 1 0 200 0 a100 24 0 1 0 -200 0"/>
+      </circle>
+    </g>
+    <!-- Datenpartikel -->
+    <g fill="#8ffcff">
+      <rect x="556" y="270" width="6" height="2" opacity="0.8"/>
+      <rect x="742" y="300" width="8" height="2" opacity="0.6"/>
+      <rect x="566" y="420" width="5" height="2" opacity="0.7"/>
+      <rect x="736" y="410" width="7" height="2" opacity="0.8"/>
+      <circle cx="610" cy="236" r="1.6"/><circle cx="700" cy="240" r="1.4"/>
+      <circle cx="540" cy="350" r="1.5"/><circle cx="765" cy="352" r="1.5"/>
+    </g>
+
+    <!-- Labor-Roboter -->
+    <g id="robot">
+      <!-- Kettenlaufwerk -->
+      <rect x="818" y="546" width="124" height="24" rx="12" fill="#232c3d" stroke="#5a6a85" stroke-width="1.5"/>
+      <circle cx="840" cy="558" r="9" fill="#0d121c" stroke="#7a8aa5"/>
+      <circle cx="880" cy="558" r="9" fill="#0d121c" stroke="#7a8aa5"/>
+      <circle cx="920" cy="558" r="9" fill="#0d121c" stroke="#7a8aa5"/>
+      <circle cx="840" cy="558" r="3" fill="#7a8aa5"/>
+      <circle cx="880" cy="558" r="3" fill="#7a8aa5"/>
+      <circle cx="920" cy="558" r="3" fill="#7a8aa5"/>
+      <!-- Rechter Arm (hinten) -->
+      <path d="M930 482 L962 520 L976 492" stroke="#1a2230" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M930 482 L962 520 L976 492" stroke="#8c9bb0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="962" cy="520" r="7" fill="#3a4558" stroke="#c9d4e4"/>
+      <rect x="970" y="458" width="12" height="36" rx="6" fill="#7ff9ff" fill-opacity="0.35" stroke="#e8ffff" stroke-width="1.2"/>
+      <rect x="972" y="475" width="8" height="17" rx="4" fill="#5ff3ff" opacity="0.9"/>
+      <!-- Torso -->
+      <rect x="833" y="460" width="94" height="92" rx="18" fill="url(#metalGrad)" stroke="#2a3446" stroke-width="2"/>
+      <rect x="850" y="478" width="60" height="38" rx="6" fill="#0b1a2b" stroke="#5ff3ff" stroke-width="1.2"/>
+      <polyline points="856,498 866,498 871,488 878,508 885,494 890,498 904,498" fill="none" stroke="#7ff9ff" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="850" cy="530" r="3.5" fill="#3dffa0"/>
+      <circle cx="864" cy="530" r="3.5" fill="#ffb35c"/>
+      <circle cx="878" cy="530" r="3.5" fill="#5ff3ff"/>
+      <path d="M896 526 H914 M896 534 H914" stroke="#4b586b" stroke-width="2"/>
+      <!-- Hals und Kopf -->
+      <rect x="868" y="446" width="24" height="16" fill="#3a4558"/>
+      <path d="M868 452 H892 M868 457 H892" stroke="#1a2230" stroke-width="1.5"/>
+      <rect x="845" y="385" width="70" height="62" rx="16" fill="url(#metalGrad)" stroke="#2a3446" stroke-width="2"/>
+      <rect x="855" y="401" width="50" height="26" rx="12" fill="#06121f" stroke="#1d4a74"/>
+      <circle cx="871" cy="414" r="5" fill="#7ff9ff"/>
+      <circle cx="889" cy="414" r="5" fill="#7ff9ff"/>
+      <circle cx="871" cy="414" r="9" fill="#7ff9ff" opacity="0.4" filter="url(#blurTight)"/>
+      <circle cx="889" cy="414" r="9" fill="#7ff9ff" opacity="0.4" filter="url(#blurTight)"/>
+      <circle cx="843" cy="416" r="7" fill="#3a4558" stroke="#c9d4e4"/>
+      <circle cx="917" cy="416" r="7" fill="#3a4558" stroke="#c9d4e4"/>
+      <path d="M880 385 V366" stroke="#8c9bb0" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="880" cy="362" r="5" fill="#ff9a3c">
+        <animate attributeName="opacity" values="1;0.3;1" dur="1.2s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Linker Arm (greift zum Hologramm) -->
+      <path d="M830 482 L790 516 L750 470" stroke="#1a2230" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M830 482 L790 516 L750 470" stroke="#9aa9be" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="830" cy="482" r="10" fill="#4b586b" stroke="#c9d4e4"/>
+      <circle cx="790" cy="516" r="8" fill="#3a4558" stroke="#c9d4e4"/>
+      <path d="M745 478 L738 462 M755 476 L752 458" stroke="#c9d4e4" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <circle cx="745" cy="452" r="7" fill="#7ff9ff" opacity="0.9"/>
+      <circle cx="745" cy="452" r="14" fill="url(#glowCyan)"/>
+    </g>
+  </g>
+
+  <!-- ================= VORDERGRUND ================= -->
+  <g id="foreground">
+    <!-- Kabel -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M365 566 C 420 630, 520 628, 592 572" stroke="#06090f" stroke-width="6"/>
+      <path d="M708 572 C 750 636, 790 630, 822 566" stroke="#06090f" stroke-width="6"/>
+      <path d="M402 614 C 396 592, 382 582, 372 566" stroke="#06090f" stroke-width="5"/>
+      <path d="M942 566 C 1000 650, 1100 604, 1200 660" stroke="#06090f" stroke-width="6"/>
+      <path d="M365 566 C 420 630, 520 628, 592 572" stroke="#5ff3ff" stroke-width="1.5" stroke-dasharray="6 10" opacity="0.9">
+        <animate attributeName="stroke-dashoffset" values="0;-32" dur="1.4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M708 572 C 750 636, 790 630, 822 566" stroke="#ffb35c" stroke-width="1.5" stroke-dasharray="6 10" opacity="0.9">
+        <animate attributeName="stroke-dashoffset" values="0;32" dur="1.4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M942 566 C 1000 650, 1100 604, 1200 660" stroke="#3dffa0" stroke-width="1.2" stroke-dasharray="3 14" opacity="0.7"/>
+    </g>
+
+    <!-- Tastatur -->
+    <polygon points="270,610 520,610 542,656 248,656" fill="#121a28" stroke="#2f3b52" stroke-width="1.5"/>
+    <g stroke="#2c4468" stroke-width="8" fill="none" stroke-dasharray="11 3">
+      <path d="M278 618 H512"/>
+      <path d="M274 631 H520" stroke-width="8.5"/>
+      <path d="M268 644 H526" stroke-width="9"/>
+    </g>
+    <path d="M300 649 H490" stroke="#2c4468" stroke-width="3" opacity="0.0"/>
+    <ellipse cx="578" cy="640" rx="14" ry="20" fill="#151d2b" stroke="#2f3b52"/>
+    <path d="M578 620 V636" stroke="#2f3b52"/>
+
+    <!-- Tasse mit Dampf -->
+    <rect x="660" y="614" width="36" height="38" rx="6" fill="#d9d4c7" stroke="#8d887a"/>
+    <path d="M696 622 C 712 622, 712 642, 696 642" fill="none" stroke="#d9d4c7" stroke-width="5"/>
+    <ellipse cx="678" cy="614" rx="18" ry="4" fill="#3a2418"/>
+    <path d="M672 604 C 666 594, 680 588, 674 578 M684 606 C 678 596, 692 590, 686 580" stroke="#ffffff" stroke-width="1.8" fill="none" opacity="0.35" stroke-linecap="round"/>
+
+    <!-- Tischlampe -->
+    <ellipse cx="150" cy="660" rx="42" ry="9" fill="#10151f" stroke="#3a4b70"/>
+    <rect x="140" y="650" width="20" height="10" fill="#1a2233"/>
+    <path d="M150 652 L125 580 L175 533" fill="none" stroke="#10151f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 652 L125 580 L175 533" fill="none" stroke="#8a97aa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="125" cy="580" r="6" fill="#3a4558" stroke="#c9d4e4"/>
+    <polygon points="158,520 196,534 184,556 150,540" fill="#2a3446" stroke="#c9d4e4" stroke-width="1.2" transform="rotate(8 175 538)"/>
+    <ellipse cx="177" cy="548" rx="9" ry="5" fill="#ffe2a8"/>
+
+    <!-- Notizbuch und Stift -->
+    <polygon points="20,632 100,626 112,660 14,668" fill="#e9e4c8" stroke="#8d887a"/>
+    <path d="M30 640 L94 635 M32 648 L96 643 M34 656 L90 652" stroke="#44546e" stroke-width="1.2"/>
+    <path d="M58 628 L128 618" stroke="#ffb35c" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="128" cy="618" r="2" fill="#333"/>
+
+    <!-- Reagenzglas-Ständer -->
+    <rect x="990" y="636" width="124" height="12" rx="3" fill="#2a3446" stroke="#5a6a85"/>
+    <g stroke="#e8ffff" stroke-width="1" fill-opacity="0.3">
+      <rect x="1000" y="596" width="13" height="44" rx="6" fill="#7ff9ff"/>
+      <rect x="1022" y="596" width="13" height="44" rx="6" fill="#ff9ec7"/>
+      <rect x="1044" y="596" width="13" height="44" rx="6" fill="#a6e22e"/>
+      <rect x="1066" y="596" width="13" height="44" rx="6" fill="#ffd27a"/>
+      <rect x="1088" y="596" width="13" height="44" rx="6" fill="#7ff9ff"/>
+    </g>
+    <g stroke="none">
+      <rect x="1002" y="618" width="9" height="20" rx="4" fill="#5ff3ff" opacity="0.9"/>
+      <rect x="1024" y="610" width="9" height="28" rx="4" fill="#ff7fb0" opacity="0.9"/>
+      <rect x="1046" y="622" width="9" height="16" rx="4" fill="#a6e22e" opacity="0.9"/>
+      <rect x="1068" y="614" width="9" height="24" rx="4" fill="#ffc050" opacity="0.9"/>
+      <rect x="1090" y="626" width="9" height="12" rx="4" fill="#5ff3ff" opacity="0.9"/>
+    </g>
+
+    <!-- Pflanze -->
+    <polygon points="1118,660 1178,660 1170,720 1126,720" fill="#7a3d2a" stroke="#4a2418" stroke-width="2"/>
+    <rect x="1114" y="652" width="68" height="12" rx="3" fill="#8f4a33"/>
+    <path d="M1148 654 C 1120 620, 1110 590, 1124 566 C 1140 590, 1148 620, 1148 654 Z" fill="#2c7a4b"/>
+    <path d="M1148 654 C 1170 616, 1190 596, 1186 562 C 1164 586, 1150 620, 1148 654 Z" fill="#1f5f3a"/>
+    <path d="M1148 654 C 1140 626, 1152 596, 1148 574 C 1160 596, 1158 626, 1148 654 Z" fill="#3a9a5f"/>
+    <path d="M1148 654 L1124 566" stroke="#7fd69f" stroke-width="1" opacity="0.6"/>
+  </g>
+
+  <!-- ================= LICHTSTIMMUNG ================= -->
+  <g id="lighting">
+    <!-- Mondlicht auf dem Tisch -->
+    <polygon points="300,565 800,565 960,750 100,750" fill="url(#moonBeam)"/>
+    <!-- Hologramm-Glanz -->
+    <circle cx="650" cy="330" r="230" fill="url(#glowCyan)" opacity="0.5"/>
+    <ellipse cx="650" cy="575" rx="210" ry="30" fill="#5ff3ff" opacity="0.22" filter="url(#blurSoft)"/>
+    <!-- Monitor-Licht -->
+    <ellipse cx="365" cy="610" rx="220" ry="46" fill="#2fa0ff" opacity="0.16" filter="url(#blurSoft)"/>
+    <rect x="225" y="360" width="280" height="165" fill="#7ff9ff" opacity="0.05"/>
+    <!-- Roboter-Augenglühen -->
+    <ellipse cx="880" cy="414" rx="30" ry="14" fill="#7ff9ff" opacity="0.18" filter="url(#blurSoft)"/>
+    <!-- Lampenlicht -->
+    <polygon points="178,552 206,558 310,656 118,664" fill="url(#lampCone)"/>
+    <circle cx="178" cy="552" r="60" fill="url(#glowWarm)" opacity="0.6"/>
+    <!-- Reflexionen im Glas -->
+    <polygon points="170,70 250,70 160,450 140,450 140,160" fill="#ffffff" opacity="0.04"/>
+    <polygon points="480,70 540,70 430,450 380,450" fill="#ffffff" opacity="0.035"/>
+    <polygon points="790,70 860,70 750,450 700,450" fill="#ffffff" opacity="0.03"/>
+    <!-- Staubpartikel im Licht -->
+    <g fill="#ffffff" opacity="0.5">
+      <circle cx="560" cy="470" r="1.2"/><circle cx="620" cy="500" r="1"/>
+      <circle cx="700" cy="480" r="1.3"/><circle cx="780" cy="510" r="1"/>
+      <circle cx="260" cy="560" r="1"/><circle cx="210" cy="590" r="1.2"/>
+    </g>
+    <!-- Vignette -->
+    <rect width="1200" height="750" fill="url(#vignette)"/>
+  </g>
+</svg>

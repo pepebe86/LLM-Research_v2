@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Speed vs. Score</title>
+<style>
+  :root {
+    --ink: #292524;
+    --muted: #78716c;
+    --paper: #f3efe8;
+    --card: #fffdf9;
+    --pareto: #9a3412;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.45;
+  }
+  main {
+    max-width: 980px;
+    margin: 28px auto;
+    padding: 22px 22px 14px;
+    background: var(--card);
+    border: 1px solid #e6dfd4;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(41, 37, 36, 0.05);
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .lede {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 72ch;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  svg text { font-family: inherit; }
+  .bubble { cursor: pointer; }
+  .bubble .fill { vector-effect: non-scaling-stroke; }
+  .bubble.is-hot .fill,
+  .bubble:focus-visible .fill {
+    stroke: #1c1917;
+    stroke-width: 3.5px;
+    fill-opacity: 1;
+  }
+  .bubble:focus { outline: none; }
+  .tip {
+    position: fixed;
+    z-index: 20;
+    min-width: 188px;
+    padding: 10px 12px 11px;
+    background: #1c1917;
+    color: #faf7f2;
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .tip[hidden] { display: none; }
+  .tip .name { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .tip .row { display: flex; justify-content: space-between; gap: 18px; padding: 1px 0; }
+  .tip .row b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tip .flag {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 12px;
+    color: #fdba74;
+  }
+  .tip .flag.bad { color: #d6d3d1; }
+  .note { margin: 6px 2px 0; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="chartTitle">Speed vs. Score</h1>
+  <p class="lede" id="chartDesc">X = Speed (tok/s), Y = Score, Blasenfläche proportional zum RAM. Hervorgehoben ist das Pareto-Optimum: kein anderes Modell ist zugleich schneller und besser im Score.</p>
+  <svg id="chart" width="920" height="580" viewBox="0 0 920 580" role="group" aria-labelledby="chartTitle chartDesc"></svg>
+  <p class="note">Zeiger oder Tastaturfokus zeigt die Werte. Auf Touchgeräten tippen, zum Schließen daneben tippen oder Escape. Die Y-Achse ist gezoomt und beginnt nicht bei 0.</p>
+  <noscript>JavaScript wird für das Diagramm gebraucht. A: 111 tok/s, RAM 22, Score 90.7 (dominiert von B). B: 118, 34, 90.8. C: 68, 74, 93.3. D: 15, 21, 94.3. Pareto-optimal bei max. Speed und Score: B, C und D.</noscript>
+</main>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script>
+"use strict";
+
+var DATA = [
+  { model: "A", tok_s: 111, ram: 22, score: 90.7 },
+  { model: "B", tok_s: 118, ram: 34, score: 90.8 },
+  { model: "C", tok_s: 68, ram: 74, score: 93.3 },
+  { model: "D", tok_s: 15, ram: 21, score: 94.3 }
+];
+
+var FILL = { A: "#a8a29e", B: "#0f766e", C: "#c2410c", D: "#1d4ed8" };
+var PARETO = "#9a3412";
+var W = 920, H = 580;
+var M = { l: 74, r: 176, t: 24, b: 62 };
+var plotW = W - M.l - M.r;
+var plotH = H - M.t - M.b;
+var xMin = 0, xMax = 140, yMin = 89.5, yMax = 95.2;
+var rMin = 11, rMax = 36, ramMin = 21, ramMax = 74;
+
+var svg = document.getElementById("chart");
+var tip = document.getElementById("tip");
+var NS = "http://www.w3.org/2000/svg";
+
+function el(name, attrs) {
+  var node = document.createElementNS(NS, name);
+  if (attrs) {
+    Object.keys(attrs).forEach(function (key) {
+      node.setAttribute(key, attrs[key]);
+    });
+  }
+  return node;
+}
+
+function dominates(q, p) {
+  return q !== p && q.tok_s >= p.tok_s && q.score >= p.score && (q.tok_s > p.tok_s || q.score > p.score);
+}
+
+DATA.forEach(function (d) {
+  d.dominatedBy = DATA.filter(function (q) { return dominates(q, d); });
+  d.pareto = d.dominatedBy.length === 0;
+});
+
+function xOf(v) { return M.l + ((v - xMin) / (xMax - xMin)) * plotW; }
+function yOf(v) { return M.t + (1 - (v - yMin) / (yMax - yMin)) * plotH; }
+function radius(ram) {
+  var t = (ram - ramMin) / (ramMax - ramMin);
+  return Math.sqrt(rMin * rMin + t * (rMax * rMax - rMin * rMin));
+}
+function fmt(n) { return String(n).indexOf(".") === -1 ? String(n) : n.toFixed(1); }
+
+DATA.forEach(function (d) {
+  d.px = xOf(d.tok_s);
+  d.py = yOf(d.score);
+  d.r = radius(d.ram);
+});
+
+var defs = el("defs");
+var filter = el("filter", { id: "bubbleShadow", x: "-50%", y: "-50%", width: "200%", height: "200%" });
+filter.appendChild(el("feDropShadow", {
+  dx: "0", dy: "1", stdDeviation: "1.4", "flood-color": "#292524", "flood-opacity": "0.16"
+}));
+defs.appendChild(filter);
+svg.appendChild(defs);
+
+svg.appendChild(el("rect", {
+  x: M.l, y: M.t, width: plotW, height: plotH, fill: "#fbf9f6"
+}));
+
+[0, 20, 40, 60, 80, 100, 120, 140].forEach(function (tick) {
+  var x = xOf(tick);
+  svg.appendChild(el("line", {
+    x1: x, x2: x, y1: M.t, y2: M.t + plotH,
+    stroke: "#efeae3", "stroke-width": "1", "shape-rendering": "crispEdges"
+  }));
+});
+[90, 91, 92, 93, 94, 95].forEach(function (tick) {
+  var y = yOf(tick);
+  svg.appendChild(el("line", {
+    x1: M.l, x2: M.l + plotW, y1: y, y2: y,
+    stroke: "#efeae3", "stroke-width": "1", "shape-rendering": "crispEdges"
+  }));
+});
+
+function spine(x1, y1, x2, y2, color, width) {
+  svg.appendChild(el("line", {
+    x1: x1, y1: y1, x2: x2, y2: y2,
+    stroke: color, "stroke-width": width, "shape-rendering": "crispEdges"
+  }));
+}
+spine(M.l, M.t, M.l + plotW, M.t, "#e4ddd3", 1);
+spine(M.l + plotW, M.t, M.l + plotW, M.t + plotH, "#e4ddd3", 1);
+spine(M.l, M.t, M.l, M.t + plotH, "#44403c", 1.25);
+spine(M.l, M.t + plotH, M.l + plotW, M.t + plotH, "#44403c", 1.25);
+
+var front = DATA.filter(function (d) { return d.pareto; }).sort(function (a, b) { return a.tok_s - b.tok_s; });
+svg.appendChild(el("polyline", {
+  fill: "none",
+  stroke: PARETO,
+  "stroke-width": "1.75",
+  "stroke-dasharray": "5 4",
+  "stroke-linejoin": "round",
+  "stroke-linecap": "round",
+  "pointer-events": "none",
+  points: front.map(function (d) { return d.px + "," + d.py; }).join(" ")
+}));
+
+if (front.length >= 2) {
+  var frontLabel = el("text", {
+    x: (front[0].px + front[1].px) / 2,
+    y: (front[0].py + front[1].py) / 2 - 58,
+    "text-anchor": "middle",
+    fill: PARETO,
+    "font-size": "12",
+    "font-weight": "700",
+    "pointer-events": "none"
+  });
+  frontLabel.textContent = "Pareto-Optimum";
+  svg.appendChild(frontLabel);
+}
+
+var zoomNote = el("text", {
+  x: M.l + 8, y: M.t + 16, fill: "#a8a29e", "font-size": "11", "pointer-events": "none"
+});
+zoomNote.textContent = "Y-Achse gezoomt";
+svg.appendChild(zoomNote);
+
+var layer = el("g");
+svg.appendChild(layer);
+DATA.slice().sort(function (a, b) { return b.ram - a.ram; }).forEach(function (d) {
+  var g = el("g", { class: "bubble" });
+  g.setAttribute("transform", "translate(" + d.px + " " + d.py + ")");
+  g.setAttribute("tabindex", "0");
+  g.setAttribute("role", "graphics-symbol");
+  g.setAttribute("focusable", "true");
+  var status = d.pareto
+    ? "Pareto-optimal"
+    : "dominiert von " + d.dominatedBy.map(function (q) { return q.model; }).join(", ");
+  g.setAttribute("aria-label", "Modell " + d.model + ", Speed " + d.tok_s + " tok pro Sekunde, Score " + d.score + ", RAM " + d.ram + ", " + status);
+  g.appendChild(el("circle", {
+    class: "fill",
+    cx: "0", cy: "0", r: d.r,
+    fill: FILL[d.model],
+    "fill-opacity": d.pareto ? "1" : "0.55",
+    stroke: d.pareto ? PARETO : "#fffdf9",
+    "stroke-width": d.pareto ? "3" : "1.5",
+    filter: "url(#bubbleShadow)"
+  }));
+  d.g = g;
+  layer.appendChild(g);
+});
+
+function addText(x, y, text, attrs) {
+  var node = el("text", attrs);
+  node.setAttribute("x", x);
+  node.setAttribute("y", y);
+  node.setAttribute("pointer-events", "none");
+  node.textContent = text;
+  svg.appendChild(node);
+  return node;
+}
+
+DATA.forEach(function (d) {
+  var x, y, anchor;
+  if (d.model === "C") {
+    x = d.px + d.r + 12; y = d.py; anchor = "start";
+  } else if (d.model === "A") {
+    x = d.px; y = d.py + d.r + 16; anchor = "middle";
+  } else {
+    x = d.px; y = d.py - d.r - 16; anchor = "middle";
+  }
+  addText(x, y, d.model, {
+    "text-anchor": anchor,
+    "dominant-baseline": "middle",
+    fill: "#292524",
+    "font-size": "13",
+    "font-weight": "700",
+    "paint-order": "stroke",
+    stroke: "#fffdf9",
+    "stroke-width": "4"
+  });
+  if (!d.pareto) {
+    addText(x, y + 15, "dominiert", {
+      "text-anchor": anchor,
+      "dominant-baseline": "middle",
+      fill: "#a8a29e",
+      "font-size": "11",
+      "paint-order": "stroke",
+      stroke: "#fffdf9",
+      "stroke-width": "3"
+    });
+  }
+});
+
+[90, 91, 92, 93, 94, 95].forEach(function (tick) {
+  var y = yOf(tick);
+  addText(M.l - 8, y, tick.toFixed(1), {
+    "text-anchor": "end",
+    "dominant-baseline": "middle",
+    fill: "#57534e",
+    "font-size": "12"
+  });
+  spine(M.l - 5, y, M.l, y, "#44403c", 1);
+});
+
+[0, 20, 40, 60, 80, 100, 120, 140].forEach(function (tick) {
+  var x = xOf(tick);
+  addText(x, M.t + plotH + 18, String(tick), {
+    "text-anchor": "middle",
+    fill: "#57534e",
+    "font-size": "12"
+  });
+  spine(x, M.t + plotH, x, M.t + plotH + 5, "#44403c", 1);
+});
+
+addText(M.l + plotW / 2, H - 14, "Speed (tok/s)", {
+  "text-anchor": "middle", fill: "#292524", "font-size": "13", "font-weight": "700"
+});
+addText(18, M.t + plotH / 2, "Score", {
+  "text-anchor": "middle",
+  fill: "#292524",
+  "font-size": "13",
+  "font-weight": "700",
+  transform: "rotate(-90 18 " + (M.t + plotH / 2) + ")"
+});
+
+var legend = el("g", { "aria-hidden": "true" });
+svg.appendChild(legend);
+var lx = M.l + plotW + 22;
+function legendText(x, y, text, size, weight) {
+  var node = el("text", {
+    x: x, y: y,
+    fill: "#292524",
+    "font-size": size || "12",
+    "font-weight": weight || "600",
+    "dominant-baseline": "middle",
+    "pointer-events": "none"
+  });
+  node.textContent = text;
+  legend.appendChild(node);
+}
+legendText(lx, 18, "Legende", "13", "700");
+legend.appendChild(el("circle", {
+  cx: lx + 11, cy: 50, r: 11, fill: "#0f766e", stroke: PARETO, "stroke-width": "3"
+}));
+legendText(lx + 32, 50, "Pareto-Optimum");
+legend.appendChild(el("line", {
+  x1: lx, x2: lx + 24, y1: 82, y2: 82,
+  stroke: PARETO, "stroke-width": "1.75", "stroke-dasharray": "5 4"
+}));
+legendText(lx + 32, 82, "Pareto-Linie");
+legend.appendChild(el("circle", {
+  cx: lx + 11, cy: 114, r: 8,
+  fill: "#a8a29e", "fill-opacity": "0.55", stroke: "#fffdf9", "stroke-width": "1.5"
+}));
+legendText(lx + 32, 114, "dominiert");
+legendText(lx, 158, "Blasengröße = RAM", "12", "700");
+
+var cy = 186;
+[21, 34, 74].forEach(function (ram) {
+  var r = radius(ram);
+  cy += r;
+  legend.appendChild(el("circle", {
+    cx: lx + 36, cy: cy, r: r,
+    fill: "#d6d3d1", stroke: "#fffdf9", "stroke-width": "1.5"
+  }));
+  legendText(lx + 36 + r + 12, cy, String(ram), "12", "700");
+  cy += r + 14;
+});
+
+var pinned = null;
+var active = null;
+
+function setHot(d) {
+  if (active && active !== d) {
+    active.g.setAttribute("transform", "translate(" + active.px + " " + active.py + ")");
+    active.g.classList.remove("is-hot");
+  }
+  active = d || null;
+  if (!d) return;
+  d.g.setAttribute("transform", "translate(" + d.px + " " + d.py + ") scale(1.06)");
+  d.g.classList.add("is-hot");
+}
+
+function fillTip(d) {
+  tip.replaceChildren();
+  var name = document.createElement("div");
+  name.className = "name";
+  name.textContent = "Modell " + d.model;
+  tip.appendChild(name);
+  [["Speed", fmt(d.tok_s) + " tok/s"], ["Score", fmt(d.score)], ["RAM", fmt(d.ram)]].forEach(function (row) {
+    var line = document.createElement("div");
+    line.className = "row";
+    var k = document.createElement("span");
+    k.textContent = row[0];
+    var v = document.createElement("b");
+    v.textContent = row[1];
+    line.appendChild(k);
+    line.appendChild(v);
+    tip.appendChild(line);
+  });
+  var flag = document.createElement("div");
+  flag.className = "flag" + (d.pareto ? "" : " bad");
+  flag.textContent = d.pareto
+    ? "Pareto-optimal"
+    : "Dominiert von " + d.dominatedBy.map(function (q) { return q.model; }).join(", ");
+  tip.appendChild(flag);
+}
+
+function placeTip(clientX, clientY) {
+  tip.hidden = false;
+  tip.style.left = "0px";
+  tip.style.top = "0px";
+  var rect = tip.getBoundingClientRect();
+  var x = clientX + 16;
+  var y = clientY + 16;
+  if (x + rect.width > window.innerWidth - 8) x = clientX - rect.width - 16;
+  if (y + rect.height > window.innerHeight - 8) y = clientY - rect.height - 16;
+  tip.style.left = Math.max(8, x) + "px";
+  tip.style.top = Math.max(8, y) + "px";
+}
+
+function show(d, clientX, clientY) {
+  setHot(d);
+  fillTip(d);
+  placeTip(clientX, clientY);
+}
+
+function hide() {
+  if (pinned) return;
+  setHot(null);
+  tip.hidden = true;
+}
+
+function svgPoint(event) {
+  var point = svg.createSVGPoint();
+  point.x = event.clientX;
+  point.y = event.clientY;
+  return point.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+function hitTest(event) {
+  var p = svgPoint(event);
+  var best = null;
+  var bestDist = Infinity;
+  DATA.forEach(function (d) {
+    var dist = Math.hypot(p.x - d.px, p.y - d.py);
+    if (dist <= d.r + 8 && dist < bestDist) {
+      best = d;
+      bestDist = dist;
+    }
+  });
+  return best;
+}
+
+svg.addEventListener("pointermove", function (event) {
+  if (pinned) return;
+  var hit = hitTest(event);
+  if (hit) show(hit, event.clientX, event.clientY);
+  else hide();
+});
+
+svg.addEventListener("pointerleave", function () {
+  if (!pinned) hide();
+});
+
+svg.addEventListener("pointerdown", function (event) {
+  if (event.pointerType === "mouse") return;
+  var hit = hitTest(event);
+  if (!hit) {
+    pinned = null;
+    setHot(null);
+    tip.hidden = true;
+    return;
+  }
+  pinned = hit;
+  show(hit, event.clientX, event.clientY);
+});
+
+DATA.forEach(function (d) {
+  d.g.addEventListener("focus", function () {
+    pinned = null;
+    var rect = d.g.getBoundingClientRect();
+    show(d, rect.left + rect.width / 2, rect.top + rect.height / 2);
+  });
+  d.g.addEventListener("blur", function () { hide(); });
+  d.g.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      pinned = null;
+      hide();
+      d.g.blur();
+    }
+  });
+});
+
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") {
+    pinned = null;
+    setHot(null);
+    tip.hidden = true;
+  }
+});
+</script>
+</body>
+</html>

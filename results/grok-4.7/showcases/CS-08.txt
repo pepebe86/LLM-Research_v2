@@ -1,0 +1,9 @@
+Wer Modelle lokal betreibt, braucht Zahlen, die sich auf die eigene Maschine beziehen. Dieses Portal veröffentlicht Benchmarks für lokale LLMs unter dokumentierten Bedingungen: Hardware, Backend, Quantisierung, Kontextlänge, Batchgröße und Softwarestand werden mit jedem Lauf gespeichert.
+
+Gemessen werden Betriebsgrößen und Qualität getrennt. Time-to-first-Token, Tokens pro Sekunde, Spitzen-RAM und, wo die Plattform es hergibt, Energieverbrauch beschreiben das Systemverhalten. Qualitätswerte stammen aus festen Aufgabensätzen mit bekannten Referenzantworten. Dieselben Prompts laufen auf jedem Modell. Ein Ergebnis ohne Protokoll gilt nicht.
+
+Vergleiche sind nur gültig, wenn sich genau eine Variable ändert. Eine Rangliste ohne Hardwareprofil wird nicht ausgegeben. Wiederholungsläufe zeigen die Streuung; Einzelmessungen werden nicht als stabile Kennzahl behandelt.
+
+Methodik und Datensätze sind offen einsehbar. Wer einen Lauf anzweifelt, kann Prompt, Seed, Temperatur und Decode-Parameter nachlesen und den Versuch lokal wiederholen. Nicht gemessen wird alles, was vom Netz abhängt: Retrieval, Tool-Aufrufe und schwankende API-Latenzen bleiben außen vor. Der Gegenstand ist die Inferenz auf dem Gerät.
+
+Zielgruppe sind Entwickler und Systemarchitekten, die ein Modell für einen konkreten Rechner auswählen. Die Daten ersetzen keine eigene Abnahme auf der Zielhardware. Sie verkürzen die Vorauswahl und machen Herstellerangaben prüfbar.

@@ -1,0 +1,553 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-labelledby="titel beschreibung" stroke-linecap="round" stroke-linejoin="round">
+  <title id="titel">Nächtliche KI-Forschungswerkstatt</title>
+  <desc id="beschreibung">Ein autonomer Laborroboter arbeitet neben einer kompakten Workstation und einem holografischen Rechenkern. Durch ein großes Atelierfenster sind Sterne und eine nächtliche Skyline zu sehen.</desc>
+
+  <defs>
+    <linearGradient id="wand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111b2c"/>
+      <stop offset="0.58" stop-color="#0b1321"/>
+      <stop offset="1" stop-color="#070c14"/>
+    </linearGradient>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#020611"/>
+      <stop offset="0.52" stop-color="#09182d"/>
+      <stop offset="1" stop-color="#17364a"/>
+    </linearGradient>
+    <linearGradient id="scheibe" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8bd8ef" stop-opacity="0.09"/>
+      <stop offset="0.45" stop-color="#8bd8ef" stop-opacity="0"/>
+      <stop offset="1" stop-color="#4d89b5" stop-opacity="0.07"/>
+    </linearGradient>
+    <linearGradient id="boden" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101a27"/>
+      <stop offset="1" stop-color="#050910"/>
+    </linearGradient>
+    <linearGradient id="tischplatte" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#344759"/>
+      <stop offset="0.15" stop-color="#213244"/>
+      <stop offset="1" stop-color="#111c29"/>
+    </linearGradient>
+    <linearGradient id="metall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7890a3"/>
+      <stop offset="0.25" stop-color="#344b60"/>
+      <stop offset="0.62" stop-color="#1c2c3d"/>
+      <stop offset="1" stop-color="#526b80"/>
+    </linearGradient>
+    <linearGradient id="roboterLack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d4e4eb"/>
+      <stop offset="0.32" stop-color="#819dad"/>
+      <stop offset="0.7" stop-color="#3a5368"/>
+      <stop offset="1" stop-color="#1b2b3b"/>
+    </linearGradient>
+    <linearGradient id="monitor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#102c42"/>
+      <stop offset="0.55" stop-color="#071827"/>
+      <stop offset="1" stop-color="#0b2835"/>
+    </linearGradient>
+    <linearGradient id="fensterLicht" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5ea9d6" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#3c7ca4" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="mondHalo">
+      <stop offset="0" stop-color="#d9f4ff" stop-opacity="0.5"/>
+      <stop offset="0.35" stop-color="#9fd9ef" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#9fd9ef" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="kern">
+      <stop offset="0" stop-color="#efffff"/>
+      <stop offset="0.2" stop-color="#8fffff"/>
+      <stop offset="0.55" stop-color="#22cfe4" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#127c9d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyanLicht">
+      <stop offset="0" stop-color="#38e6ef" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#38e6ef" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmLicht">
+      <stop offset="0" stop-color="#ffc56d" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ffc56d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette">
+      <stop offset="0.52" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.58"/>
+    </radialGradient>
+    <pattern id="bodenRaster" width="80" height="64" patternUnits="userSpaceOnUse">
+      <path d="M80 0H0V64" fill="none" stroke="#547086" stroke-opacity="0.12" stroke-width="1"/>
+      <circle cx="0" cy="0" r="2" fill="#6d8da2" fill-opacity="0.18"/>
+    </pattern>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="feinGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="schatten" x="-40%" y="-40%" width="180%" height="200%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <clipPath id="fensterAusschnitt">
+      <rect x="64" y="70" width="716" height="386" rx="3"/>
+    </clipPath>
+  </defs>
+
+  <!-- Hintergrund: Raum, Sternenhimmel und nächtliche Skyline -->
+  <g id="hintergrund">
+    <rect width="1200" height="750" fill="url(#wand)"/>
+    <path d="M0 58H1200M0 526H1200" stroke="#60788d" stroke-opacity="0.13"/>
+    <path d="M824 58V472M1168 58V472" stroke="#71869a" stroke-opacity="0.1"/>
+    <rect x="0" y="560" width="1200" height="190" fill="url(#boden)"/>
+    <rect x="0" y="560" width="1200" height="190" fill="url(#bodenRaster)"/>
+    <path d="M0 560H1200" stroke="#5d7b90" stroke-opacity="0.35" stroke-width="3"/>
+    <path d="M84 750L402 560M1110 750L824 560M480 750L560 560M760 750L676 560" stroke="#496276" stroke-opacity="0.15"/>
+
+    <g id="atelierfenster">
+      <rect x="48" y="52" width="748" height="420" rx="10" fill="#030711" stroke="#243447" stroke-width="8"/>
+      <g clip-path="url(#fensterAusschnitt)">
+        <rect x="64" y="70" width="716" height="386" fill="url(#himmel)"/>
+
+        <circle cx="674" cy="143" r="102" fill="url(#mondHalo)"/>
+        <circle cx="674" cy="143" r="37" fill="#d6edf1"/>
+        <circle cx="661" cy="132" r="7" fill="#b7d7dc" opacity="0.48"/>
+        <circle cx="687" cy="154" r="10" fill="#b7d7dc" opacity="0.32"/>
+        <path d="M649 162C663 155 678 160 690 149" fill="none" stroke="#a7c9d2" stroke-opacity="0.35" stroke-width="3"/>
+
+        <g fill="#c8f3ff">
+          <circle cx="103" cy="111" r="1.7"/>
+          <circle cx="144" cy="154" r="1.1" opacity="0.8"/>
+          <circle cx="184" cy="96" r="1.5"/>
+          <circle cx="228" cy="132" r="2" filter="url(#feinGlow)"/>
+          <circle cx="268" cy="88" r="1.2"/>
+          <circle cx="319" cy="119" r="1.6"/>
+          <circle cx="357" cy="166" r="1.1"/>
+          <circle cx="403" cy="96" r="1.8" filter="url(#feinGlow)"/>
+          <circle cx="448" cy="142" r="1.2"/>
+          <circle cx="490" cy="88" r="1.5"/>
+          <circle cx="535" cy="121" r="1"/>
+          <circle cx="574" cy="91" r="1.9"/>
+          <circle cx="616" cy="177" r="1.2"/>
+          <circle cx="728" cy="94" r="1.5"/>
+          <circle cx="751" cy="177" r="1.2"/>
+          <circle cx="117" cy="224" r="1.2"/>
+          <circle cx="204" cy="208" r="1.4"/>
+          <circle cx="342" cy="237" r="1.2"/>
+          <circle cx="467" cy="215" r="1.7"/>
+          <circle cx="588" cy="231" r="1.1"/>
+          <circle cx="746" cy="247" r="1.5"/>
+        </g>
+        <g stroke="#b9efff" stroke-width="1" opacity="0.75">
+          <path d="M176 125H192M184 117V133"/>
+          <path d="M524 165H536M530 159V171"/>
+          <path d="M711 219H723M717 213V225"/>
+        </g>
+        <path d="M103 111L144 154L184 96L228 132L268 88M403 96L448 142L490 88L535 121L574 91" fill="none" stroke="#72b7d5" stroke-opacity="0.19"/>
+        <circle cx="184" cy="96" r="4" fill="none" stroke="#9de8ff" stroke-opacity="0.35"/>
+        <circle cx="490" cy="88" r="5" fill="none" stroke="#9de8ff" stroke-opacity="0.28"/>
+
+        <path d="M70 258C153 238 201 267 275 248C356 227 417 259 490 244C579 226 658 250 780 226V298H70Z" fill="#244057" opacity="0.2"/>
+        <path d="M64 338L116 293L157 320L214 272L265 313L323 283L380 327L441 288L493 316L558 274L620 311L682 279L780 326V456H64Z" fill="#0a1726"/>
+
+        <g id="ferne-stadt" fill="#091321" stroke="#1a3043" stroke-width="1">
+          <path d="M64 363V319H105V342H133V302H171V363H198V328H236V350H266V292H301V363H334V331H371V352H409V305H448V363H480V319H521V347H552V297H594V363H625V324H661V348H698V307H733V337H780V371H64Z"/>
+          <path d="M143 302L151 286L159 302M278 292V266M563 297V275M704 307L713 289L722 307" fill="none" stroke="#254158"/>
+        </g>
+
+        <g id="nahe-stadt" fill="#050c16">
+          <rect x="73" y="356" width="75" height="100"/>
+          <polygon points="73,356 111,333 148,356"/>
+          <rect x="157" y="333" width="59" height="123"/>
+          <rect x="151" y="324" width="71" height="9"/>
+          <rect x="226" y="369" width="85" height="87"/>
+          <polygon points="226,369 268,344 311,369"/>
+          <rect x="320" y="322" width="68" height="134"/>
+          <path d="M320 322L354 297L388 322Z"/>
+          <rect x="400" y="351" width="92" height="105"/>
+          <rect x="411" y="337" width="70" height="14"/>
+          <rect x="503" y="314" width="70" height="142"/>
+          <polygon points="503,314 538,287 573,314"/>
+          <rect x="584" y="359" width="97" height="97"/>
+          <rect x="690" y="331" width="90" height="125"/>
+          <path d="M690 331L735 302L780 331Z"/>
+        </g>
+
+        <g fill="#f6c875" opacity="0.65">
+          <rect x="88" y="374" width="7" height="5"/>
+          <rect x="106" y="374" width="7" height="5"/>
+          <rect x="124" y="389" width="7" height="5"/>
+          <rect x="169" y="351" width="7" height="5"/>
+          <rect x="190" y="371" width="7" height="5"/>
+          <rect x="169" y="398" width="7" height="5"/>
+          <rect x="245" y="384" width="8" height="5"/>
+          <rect x="275" y="384" width="8" height="5"/>
+          <rect x="245" y="410" width="8" height="5"/>
+          <rect x="335" y="344" width="7" height="5"/>
+          <rect x="357" y="344" width="7" height="5"/>
+          <rect x="335" y="382" width="7" height="5"/>
+          <rect x="418" y="371" width="8" height="5"/>
+          <rect x="445" y="371" width="8" height="5"/>
+          <rect x="466" y="402" width="8" height="5"/>
+          <rect x="519" y="338" width="7" height="5"/>
+          <rect x="543" y="365" width="7" height="5"/>
+          <rect x="519" y="402" width="7" height="5"/>
+          <rect x="605" y="382" width="8" height="5"/>
+          <rect x="640" y="382" width="8" height="5"/>
+          <rect x="621" y="414" width="8" height="5"/>
+          <rect x="710" y="354" width="8" height="5"/>
+          <rect x="742" y="354" width="8" height="5"/>
+          <rect x="742" y="397" width="8" height="5"/>
+        </g>
+        <g fill="#68d7ec" opacity="0.55">
+          <rect x="106" y="417" width="7" height="4"/>
+          <rect x="190" y="423" width="7" height="4"/>
+          <rect x="357" y="422" width="7" height="4"/>
+          <rect x="445" y="431" width="8" height="4"/>
+          <rect x="543" y="428" width="7" h="4" height="4"/>
+          <rect x="640" y="438" width="8" height="4"/>
+          <rect x="710" y="425" width="8" height="4"/>
+        </g>
+
+        <path d="M64 443C196 425 283 449 408 431C537 413 652 443 780 418V456H64Z" fill="#030810" opacity="0.8"/>
+        <path d="M65 91L293 70L177 456H64Z" fill="url(#scheibe)"/>
+        <path d="M558 70L627 70L394 456H340Z" fill="#b8edff" opacity="0.025"/>
+      </g>
+
+      <g stroke="#263b4e" stroke-width="10">
+        <path d="M298 56V468M545 56V468"/>
+        <path d="M52 277H792"/>
+      </g>
+      <g stroke="#638096" stroke-opacity="0.38" stroke-width="2">
+        <path d="M293 59V466M540 59V466M53 272H790"/>
+      </g>
+      <rect x="48" y="52" width="748" height="420" rx="10" fill="none" stroke="#162638" stroke-width="4"/>
+      <polygon points="37,472 807,472 827,492 22,492" fill="#263849" stroke="#516779" stroke-width="2"/>
+      <path d="M39 472H806" stroke="#91a7b6" stroke-opacity="0.45" stroke-width="3"/>
+      <path d="M56 484H810" stroke="#080e17" stroke-width="4"/>
+    </g>
+
+    <g id="wanddetails" font-family="monospace">
+      <path d="M842 104H917V78H1002V105H1076V71H1144M879 104V126M1036 105V131" fill="none" stroke="#3e6075" stroke-opacity="0.4"/>
+      <circle cx="842" cy="104" r="4" fill="#49c7d8" opacity="0.6"/>
+      <circle cx="1144" cy="71" r="4" fill="#49c7d8" opacity="0.6"/>
+      <rect x="874" y="78" width="235" height="62" rx="5" fill="#0a1421" stroke="#30485d"/>
+      <path d="M887 94H920M887 105H908M887 116H927" stroke="#416176" stroke-width="3"/>
+      <circle cx="1071" cy="98" r="7" fill="#54e4df" filter="url(#feinGlow)"/>
+      <path d="M1053 116H1086" stroke="#54e4df" stroke-opacity="0.5"/>
+      <text x="938" y="103" fill="#89b8ca" font-size="15" letter-spacing="3">LABOR 07</text>
+      <text x="938" y="121" fill="#42677c" font-size="8" letter-spacing="2">NEURAL SYSTEMS</text>
+    </g>
+  </g>
+
+  <!-- Mittelgrund: Regal, Roboter, Workstation und Werkbank -->
+  <g id="mittelgrund">
+    <g id="wandregal" filter="url(#schatten)">
+      <polygon points="856,208 1145,208 1132,222 869,222" fill="#263b4c" stroke="#52697b"/>
+      <path d="M882 222L869 256M1118 222L1131 256" stroke="#3c5366" stroke-width="7"/>
+      <rect x="884" y="144" width="29" height="64" rx="2" fill="#24475b" stroke="#4d7184"/>
+      <rect x="917" y="154" width="23" height="54" rx="2" fill="#5a403d" stroke="#8b6255"/>
+      <rect x="944" y="135" width="34" height="73" rx="2" fill="#182d42" stroke="#416179"/>
+      <path d="M951 151H971M951 161H967M951 171H971M951 181H964" stroke="#5f8ca3" stroke-width="2"/>
+      <rect x="995" y="159" width="49" height="49" rx="6" fill="#142535" stroke="#426078"/>
+      <circle cx="1019.5" cy="179" r="11" fill="none" stroke="#64d9d5" stroke-opacity="0.6"/>
+      <path d="M1008 195H1031" stroke="#64d9d5" stroke-opacity="0.5"/>
+      <path d="M1061 207V166L1080 150L1099 166V207" fill="#1b3141" stroke="#527083"/>
+      <path d="M1070 207V181H1090V207" fill="#0a1724"/>
+      <circle cx="1118" cy="190" r="13" fill="#1e3c45" stroke="#4f7b7c"/>
+      <path d="M1118 177V158M1118 168C1103 164 1103 153 1108 148M1118 163C1132 160 1135 150 1130 144" fill="none" stroke="#5f9c8d" stroke-width="3"/>
+    </g>
+
+    <g id="wanddiagnose">
+      <rect x="872" y="284" width="277" height="116" rx="8" fill="#091522" stroke="#345067" stroke-width="2"/>
+      <rect x="884" y="296" width="253" height="88" rx="3" fill="#071a28"/>
+      <path d="M895 317H1125M895 339H1125M895 361H1125M928 304V377M988 304V377M1048 304V377M1108 304V377" stroke="#3c7183" stroke-opacity="0.18"/>
+      <polyline points="895,352 914,352 925,331 938,365 952,321 968,348 988,348 1001,337 1015,348 1048,348 1060,309 1074,363 1087,334 1125,334" fill="none" stroke="#57e0dc" stroke-width="2" filter="url(#feinGlow)"/>
+      <circle cx="894" cy="391" r="3" fill="#ef7f68"/>
+      <circle cx="907" cy="391" r="3" fill="#f4c873"/>
+      <circle cx="920" cy="391" r="3" fill="#62dfb2"/>
+      <text x="1044" y="394" fill="#527f91" font-size="8" font-family="monospace">SYNC 98.4%</text>
+    </g>
+
+    <g id="laborroboter" filter="url(#schatten)">
+      <ellipse cx="392" cy="627" rx="130" ry="24" fill="#02050a" opacity="0.7"/>
+      <ellipse cx="392" cy="615" rx="105" ry="15" fill="#27c8d5" opacity="0.09"/>
+
+      <g id="hinterer-arm">
+        <path d="M326 451L278 492L274 546" fill="none" stroke="#253b4e" stroke-width="27"/>
+        <path d="M326 451L278 492L274 546" fill="none" stroke="url(#metall)" stroke-width="18"/>
+        <circle cx="278" cy="492" r="20" fill="#182b3c" stroke="#698397" stroke-width="3"/>
+        <circle cx="278" cy="492" r="7" fill="#4cd8dc"/>
+        <rect x="256" y="538" width="38" height="32" rx="8" fill="#243a4d" stroke="#688296"/>
+        <path d="M261 568L250 590M284 568L296 590M263 568L261 594M281 568L282 594" stroke="#7893a7" stroke-width="6"/>
+        <path d="M250 590L260 585M296 590L286 585" stroke="#a4bdc9" stroke-width="3"/>
+      </g>
+
+      <g id="fahrwerk">
+        <polygon points="307,555 475,555 501,586 484,614 300,614 278,586" fill="url(#metall)" stroke="#71899b" stroke-width="2"/>
+        <polygon points="300,574 484,574 473,602 309,602" fill="#142535" stroke="#334d61"/>
+        <circle cx="318" cy="607" r="25" fill="#050a10" stroke="#3e566a" stroke-width="5"/>
+        <circle cx="318" cy="607" r="10" fill="#243c4e"/>
+        <circle cx="465" cy="607" r="25" fill="#050a10" stroke="#3e566a" stroke-width="5"/>
+        <circle cx="465" cy="607" r="10" fill="#243c4e"/>
+        <path d="M338 586H447" stroke="#59e0df" stroke-opacity="0.65" stroke-width="3" stroke-dasharray="18 8"/>
+        <rect x="355" y="552" width="74" height="14" rx="4" fill="#0b1825" stroke="#577185"/>
+        <path d="M366 559H417" stroke="#d3a85e" stroke-width="2" stroke-dasharray="8 5"/>
+      </g>
+
+      <g id="rumpf">
+        <path d="M322 408L350 392H435L469 417L481 514L459 558H323L302 516Z" fill="url(#roboterLack)" stroke="#91a9b8" stroke-width="2"/>
+        <path d="M322 408L340 440L330 526L350 548H435L459 526L447 435L435 392" fill="none" stroke="#d6e7ed" stroke-opacity="0.35" stroke-width="3"/>
+        <polygon points="342,423 439,423 452,459 443,523 337,523 326,463" fill="#14283a" stroke="#49667b"/>
+        <path d="M342 437H439M337 507H443" stroke="#577489" stroke-opacity="0.65"/>
+        <rect x="350" y="443" width="83" height="53" rx="6" fill="#071522" stroke="#365369"/>
+        <path d="M360 456H397M360 466H386M360 482H403" stroke="#507488" stroke-width="3"/>
+        <circle cx="417" cy="457" r="4" fill="#f4bd64" filter="url(#feinGlow)"/>
+        <circle cx="417" cy="470" r="4" fill="#59e0d4"/>
+        <rect x="369" y="529" width="46" height="12" rx="3" fill="#0b1825"/>
+        <path d="M376 535H408" stroke="#d2a75c" stroke-width="2" stroke-dasharray="6 3"/>
+        <circle cx="318" cy="440" r="5" fill="#b8cbd5"/>
+        <circle cx="463" cy="440" r="5" fill="#b8cbd5"/>
+        <circle cx="330" cy="529" r="5" fill="#90a9b8"/>
+        <circle cx="453" cy="529" r="5" fill="#90a9b8"/>
+      </g>
+
+      <g id="roboterkern">
+        <circle cx="391" cy="476" r="39" fill="#06121e" stroke="#5f8195" stroke-width="3"/>
+        <circle cx="391" cy="476" r="29" fill="none" stroke="#44d7da" stroke-width="3" stroke-dasharray="36 10"/>
+        <circle cx="391" cy="476" r="19" fill="#25cbd4" opacity="0.18" filter="url(#glow)"/>
+        <polygon points="391,455 409,466 409,487 391,498 373,487 373,466" fill="#69eeea" fill-opacity="0.28" stroke="#8afff7" stroke-width="2"/>
+        <circle cx="391" cy="476" r="6" fill="#d5ffff" filter="url(#feinGlow)"/>
+      </g>
+
+      <g id="hals-kopf">
+        <rect x="369" y="375" width="47" height="31" rx="7" fill="#233b4e" stroke="#6d8799"/>
+        <path d="M379 379V401M392 379V401M405 379V401" stroke="#101f2d" stroke-width="4"/>
+        <path d="M326 328L350 310H437L464 331L457 383L433 397H350L324 377Z" fill="url(#roboterLack)" stroke="#9ab2bf" stroke-width="2"/>
+        <polygon points="341,330 438,330 446,365 428,378 352,378 335,361" fill="#071522" stroke="#3e5d72"/>
+        <path d="M351 337H430" stroke="#c6dce4" stroke-opacity="0.35" stroke-width="3"/>
+        <circle cx="368" cy="354" r="15" fill="#0b2635" stroke="#51cbd2" stroke-width="2"/>
+        <circle cx="368" cy="354" r="7" fill="#66f3ec" filter="url(#feinGlow)"/>
+        <circle cx="417" cy="354" r="15" fill="#0b2635" stroke="#51cbd2" stroke-width="2"/>
+        <circle cx="417" cy="354" r="7" fill="#66f3ec" filter="url(#feinGlow)"/>
+        <path d="M387 369H399" stroke="#d39b61" stroke-width="3"/>
+        <path d="M344 313L335 286" stroke="#6f899b" stroke-width="6"/>
+        <circle cx="334" cy="280" r="8" fill="#ef8b67" filter="url(#feinGlow)"/>
+        <path d="M437 313L450 295" stroke="#546e81" stroke-width="4"/>
+        <circle cx="452" cy="291" r="5" fill="#5de3df"/>
+        <path d="M323 342L308 350V373L326 378M462 340L477 350V373L458 379" fill="#2c4559" stroke="#6e8798"/>
+      </g>
+
+      <g id="vorderer-arm">
+        <path d="M464 445L512 470L538 447" fill="none" stroke="#263d50" stroke-width="29"/>
+        <path d="M464 445L512 470L538 447" fill="none" stroke="url(#metall)" stroke-width="18"/>
+        <circle cx="466" cy="446" r="22" fill="#1b3042" stroke="#7891a3" stroke-width="3"/>
+        <circle cx="512" cy="470" r="18" fill="#182c3d" stroke="#718ba0" stroke-width="3"/>
+        <circle cx="512" cy="470" r="6" fill="#51d7d8"/>
+        <rect x="521" y="425" width="36" height="30" rx="8" transform="rotate(28 539 440)" fill="#2a4255" stroke="#7c96a7"/>
+        <path d="M543 432L559 414M550 441L572 433" stroke="#8ca5b4" stroke-width="6"/>
+        <path d="M559 414L569 421M572 433L568 444" stroke="#b6cbd5" stroke-width="3"/>
+        <polygon points="563,418 574,425 568,438 557,432" fill="#6cf4eb" fill-opacity="0.45" stroke="#a2fff7" filter="url(#feinGlow)"/>
+      </g>
+    </g>
+
+    <g id="werkbank">
+      <path d="M651 483V690M1120 483V690" stroke="#1a2a38" stroke-width="27"/>
+      <path d="M651 488V680M1120 488V680" stroke="url(#metall)" stroke-width="16"/>
+      <path d="M663 625L1108 559M663 559L1108 625" stroke="#2a4052" stroke-width="8"/>
+      <polygon points="640,680 671,680 681,696 627,696" fill="#111e2a"/>
+      <polygon points="1108,680 1139,680 1152,696 1097,696" fill="#111e2a"/>
+      <polygon points="616,452 1147,452 1182,488 582,488" fill="url(#tischplatte)" stroke="#5a7182" stroke-width="2"/>
+      <polygon points="582,488 1182,488 1174,511 596,511" fill="#132231" stroke="#334b5e"/>
+      <path d="M607 462H1154" stroke="#9cb1bd" stroke-opacity="0.35" stroke-width="2"/>
+      <path d="M616 499H1165" stroke="#080f18" stroke-width="4"/>
+      <rect x="627" y="477" width="86" height="11" rx="3" fill="#0a1520"/>
+      <path d="M637 482H698" stroke="#53d6d3" stroke-opacity="0.55" stroke-dasharray="12 5"/>
+    </g>
+
+    <g id="holografischer-rechenkern">
+      <ellipse cx="691" cy="450" rx="75" ry="18" fill="#06121c" stroke="#3c5b6e" stroke-width="2"/>
+      <ellipse cx="691" cy="443" rx="55" ry="12" fill="#16394a" stroke="#59a4ad"/>
+      <path d="M658 441L666 417H716L724 441" fill="url(#metall)" stroke="#618292"/>
+      <ellipse cx="691" cy="416" rx="31" ry="9" fill="#092534" stroke="#68d8d7"/>
+      <path d="M691 416L666 338L691 295L716 338Z" fill="url(#kern)" opacity="0.25"/>
+      <ellipse cx="691" cy="383" rx="67" ry="21" fill="none" stroke="#62e4e1" stroke-width="2" stroke-dasharray="54 14" transform="rotate(-12 691 383)"/>
+      <ellipse cx="691" cy="363" rx="49" ry="16" fill="none" stroke="#62e4e1" stroke-opacity="0.7" transform="rotate(18 691 363)"/>
+      <ellipse cx="691" cy="397" rx="45" ry="57" fill="none" stroke="#45bdc9" stroke-opacity="0.34" transform="rotate(35 691 397)"/>
+      <polygon points="691,326 715,351 707,386 691,406 673,385 667,351" fill="#71f5ef" fill-opacity="0.26" stroke="#a1fff6" stroke-width="2" filter="url(#feinGlow)"/>
+      <polygon points="691,326 691,406 673,385 667,351" fill="#23b9ca" fill-opacity="0.32"/>
+      <path d="M667 351H715M673 385H707M691 326V406" stroke="#c0fffa" stroke-opacity="0.55"/>
+      <g fill="#91fff7" filter="url(#feinGlow)">
+        <circle cx="633" cy="372" r="3"/>
+        <circle cx="748" cy="356" r="3"/>
+        <circle cx="735" cy="408" r="2.5"/>
+        <circle cx="656" cy="328" r="2"/>
+        <circle cx="720" cy="314" r="2.5"/>
+      </g>
+      <path d="M628 431H649M734 431H754M645 447H621M737 447H761" stroke="#58cfd0" stroke-opacity="0.55"/>
+    </g>
+
+    <g id="workstation" filter="url(#schatten)">
+      <path d="M938 432V463M938 463L916 476H971L950 463" fill="#223647" stroke="#5a7385" stroke-width="3"/>
+      <rect x="792" y="253" width="294" height="190" rx="11" fill="#101d29" stroke="#536c7f" stroke-width="3"/>
+      <rect x="803" y="264" width="272" height="158" rx="4" fill="url(#monitor)"/>
+      <path d="M803 264H1075L950 422H803Z" fill="#77c6dc" opacity="0.025"/>
+      <circle cx="939" cy="431" r="3" fill="#59ddd7" filter="url(#feinGlow)"/>
+      <path d="M818 278H839M1050 278H1063" stroke="#5c7c8e" stroke-width="2"/>
+
+      <g id="bildschirminhalt">
+        <rect x="816" y="282" width="89" height="126" rx="3" fill="#06111d" stroke="#294a60"/>
+        <circle cx="827" cy="292" r="2.5" fill="#ef846e"/>
+        <circle cx="836" cy="292" r="2.5" fill="#e9bd6d"/>
+        <circle cx="845" cy="292" r="2.5" fill="#62d8b1"/>
+        <g stroke-width="3">
+          <path d="M825 310H865M825 321H883M833 332H875M833 343H890M825 354H857M833 365H881M825 376H869M833 387H877M825 398H851" stroke="#387186"/>
+          <path d="M825 321H844M857 343H875M825 354H840M856 376H869" stroke="#55c8cf"/>
+          <path d="M865 310H883M825 332H833M833 387H850" stroke="#c39466"/>
+        </g>
+
+        <path d="M1032 282V408H918" stroke="#3d6b7f" fill="none"/>
+        <path d="M932 391L952 369L972 377L992 337L1011 347L1028 309" fill="none" stroke="#5af0df" stroke-width="3" filter="url(#feinGlow)"/>
+        <polygon points="932,391 952,369 972,377 992,337 1011,347 1028,309 1028,391" fill="#39cfc9" opacity="0.08"/>
+        <g fill="#a0fff4">
+          <circle cx="952" cy="369" r="4"/>
+          <circle cx="972" cy="377" r="4"/>
+          <circle cx="992" cy="337" r="4"/>
+          <circle cx="1011" cy="347" r="4"/>
+          <circle cx="1028" cy="309" r="4"/>
+        </g>
+        <path d="M1037 302H1064M1037 315H1056M1037 350H1064M1037 363H1059M1037 389H1064" stroke="#416b7e" stroke-width="3"/>
+        <rect x="1037" y="327" width="27" height="6" rx="3" fill="#efb568" opacity="0.75"/>
+      </g>
+
+      <g id="rechnerturm">
+        <rect x="1090" y="316" width="66" height="145" rx="8" fill="#101b27" stroke="#536c7f" stroke-width="2"/>
+        <rect x="1099" y="327" width="48" height="63" rx="4" fill="#07141f" stroke="#2e4b5f"/>
+        <circle cx="1123" cy="350" r="17" fill="none" stroke="#4c8798" stroke-width="2" stroke-dasharray="18 6"/>
+        <circle cx="1123" cy="350" r="7" fill="#52dcd8" opacity="0.6" filter="url(#feinGlow)"/>
+        <path d="M1104 407H1142M1104 415H1142M1104 423H1142M1104 431H1142" stroke="#345166" stroke-width="3"/>
+        <circle cx="1109" cy="447" r="3" fill="#6ce0ba"/>
+        <path d="M1120 447H1140" stroke="#3f6175" stroke-width="3"/>
+      </g>
+
+      <g id="eingabe">
+        <polygon points="844,449 1010,449 1032,471 824,471" fill="#142534" stroke="#587185" stroke-width="2"/>
+        <g fill="#6f899a">
+          <rect x="850" y="454" width="13" height="5" rx="1"/>
+          <rect x="867" y="454" width="13" height="5" rx="1"/>
+          <rect x="884" y="454" width="13" height="5" rx="1"/>
+          <rect x="901" y="454" width="13" height="5" rx="1"/>
+          <rect x="918" y="454" width="13" height="5" rx="1"/>
+          <rect x="935" y="454" width="13" height="5" rx="1"/>
+          <rect x="952" y="454" width="13" height="5" rx="1"/>
+          <rect x="969" y="454" width="13" height="5" rx="1"/>
+          <rect x="986" y="454" width="13" height="5" rx="1"/>
+          <rect x="858" y="462" width="13" height="5" rx="1"/>
+          <rect x="875" y="462" width="13" height="5" rx="1"/>
+          <rect x="892" y="462" width="70" height="5" rx="1"/>
+          <rect x="966" y="462" width="13" height="5" rx="1"/>
+          <rect x="983" y="462" width="24" height="5" rx="1"/>
+        </g>
+        <ellipse cx="1051" cy="459" rx="22" ry="11" fill="#1a3041" stroke="#5d788a"/>
+        <path d="M1051 449V459" stroke="#63d9d7"/>
+        <polygon points="746,435 806,435 815,459 738,459" fill="#243b4a" stroke="#658093"/>
+        <path d="M755 444H797M752 450H791" stroke="#9b8d6d" stroke-opacity="0.65"/>
+        <circle cx="1156" cy="450" r="15" fill="#1a2d3a" stroke="#5c7887"/>
+        <path d="M1147 450H1165" stroke="#db9e67" stroke-width="3"/>
+      </g>
+    </g>
+
+    <g id="arbeitsleuchte">
+      <ellipse cx="752" cy="454" rx="36" ry="10" fill="#111e29" stroke="#5b7383" stroke-width="2"/>
+      <path d="M752 445L745 379L789 340" fill="none" stroke="#2d4354" stroke-width="13"/>
+      <path d="M752 445L745 379L789 340" fill="none" stroke="url(#metall)" stroke-width="7"/>
+      <circle cx="745" cy="379" r="11" fill="#1b3040" stroke="#7590a1" stroke-width="2"/>
+      <circle cx="752" cy="445" r="7" fill="#6b8493"/>
+      <path d="M775 328L824 337L816 359L768 349Z" fill="#263e4f" stroke="#8296a1" stroke-width="2"/>
+      <path d="M776 349L816 359" stroke="#ffd28a" stroke-width="4" filter="url(#feinGlow)"/>
+      <circle cx="797" cy="351" r="6" fill="#ffd99a" filter="url(#glow)"/>
+    </g>
+  </g>
+
+  <!-- Vordergrund: Datenleitungen, Werkmatte und feinmechanische Details -->
+  <g id="vordergrund">
+    <g id="arbeitsmatte">
+      <polygon points="210,622 511,622 568,724 135,724" fill="#0a1520" stroke="#263f50" stroke-width="2"/>
+      <polygon points="226,635 495,635 538,708 174,708" fill="none" stroke="#365367" stroke-dasharray="12 8"/>
+      <path d="M196 683H526M231 656H486" stroke="#3f5f70" stroke-opacity="0.4"/>
+      <circle cx="392" cy="672" r="42" fill="none" stroke="#3c7180" stroke-opacity="0.45"/>
+      <path d="M392 642V651M392 693V702M362 672H371M413 672H422" stroke="#68d7d4" stroke-opacity="0.6"/>
+      <text x="248" y="697" fill="#476576" font-size="10" font-family="monospace" letter-spacing="3">AUTONOMER BEREICH</text>
+    </g>
+
+    <g id="kabel-und-datenverbindungen" fill="none">
+      <path d="M426 597C438 655 544 669 608 624C653 593 666 564 703 541" stroke="#050b12" stroke-width="11"/>
+      <path d="M426 597C438 655 544 669 608 624C653 593 666 564 703 541" stroke="#294a5d" stroke-width="6"/>
+      <path d="M426 597C438 655 544 669 608 624C653 593 666 564 703 541" stroke="#51d8d5" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="10 15"/>
+
+      <path d="M457 603C495 683 658 700 749 644C797 613 823 568 879 521" stroke="#050a11" stroke-width="10"/>
+      <path d="M457 603C495 683 658 700 749 644C797 613 823 568 879 521" stroke="#233d53" stroke-width="5"/>
+      <path d="M457 603C495 683 658 700 749 644C797 613 823 568 879 521" stroke="#e4a85f" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="4 18"/>
+
+      <path d="M548 426C591 407 615 408 657 386" stroke="#51d8d5" stroke-opacity="0.2" stroke-width="8"/>
+      <path d="M548 426C591 407 615 408 657 386" stroke="#73eee6" stroke-width="1.6" stroke-dasharray="5 9" filter="url(#feinGlow)"/>
+      <path d="M718 359C758 327 783 334 812 331" stroke="#51d8d5" stroke-opacity="0.18" stroke-width="6"/>
+      <path d="M718 359C758 327 783 334 812 331" stroke="#73eee6" stroke-width="1.4" stroke-dasharray="3 10"/>
+
+      <g fill="#83fff4" stroke="none" filter="url(#feinGlow)">
+        <circle cx="586" cy="412" r="3"/>
+        <circle cx="616" cy="405" r="2.5"/>
+        <circle cx="641" cy="394" r="3"/>
+        <circle cx="751" cy="334" r="2.5"/>
+        <circle cx="779" cy="332" r="2"/>
+        <circle cx="602" cy="637" r="3"/>
+        <circle cx="681" cy="672" r="2.5"/>
+        <circle cx="765" cy="623" r="3"/>
+      </g>
+    </g>
+
+    <g id="bodenkabel-schellen">
+      <path d="M560 648L552 664M574 652L570 670M727 669L720 687M743 660L740 678" stroke="#637b8b" stroke-width="4"/>
+      <circle cx="552" cy="665" r="3" fill="#9bb0ba"/>
+      <circle cx="720" cy="688" r="3" fill="#9bb0ba"/>
+    </g>
+
+    <g id="werkzeugkasten">
+      <polygon points="981,627 1127,627 1163,661 951,661" fill="#182b39" stroke="#4d687b" stroke-width="2"/>
+      <polygon points="951,661 1163,661 1152,710 963,710" fill="#101f2c" stroke="#3c566a"/>
+      <path d="M1014 627V611H1097V627" fill="none" stroke="#557083" stroke-width="8"/>
+      <path d="M1019 674H1114" stroke="#2c485b" stroke-width="4"/>
+      <rect x="1010" y="651" width="71" height="20" rx="3" fill="#0a151f" stroke="#557185"/>
+      <path d="M1020 657H1070M1020 663H1054" stroke="#d19b5e" stroke-width="2"/>
+      <path d="M980 680L994 707M1010 675V707M1042 675V707M1075 675V707M1110 675L1122 707" stroke="#2f4b5e" stroke-width="3"/>
+      <rect x="963" y="694" width="189" height="6" fill="#b07a45" opacity="0.5"/>
+    </g>
+
+    <g id="vordergrund-partikel" fill="#8bdde2">
+      <circle cx="135" cy="534" r="2" opacity="0.35"/>
+      <circle cx="211" cy="271" r="2" opacity="0.25"/>
+      <circle cx="561" cy="536" r="2.5" opacity="0.4"/>
+      <circle cx="581" cy="303" r="1.8" opacity="0.4"/>
+      <circle cx="768" cy="233" r="2" opacity="0.35"/>
+      <circle cx="1172" cy="553" r="2" opacity="0.3"/>
+      <circle cx="896" cy="563" r="2.5" opacity="0.28"/>
+      <circle cx="535" cy="719" r="2" opacity="0.35"/>
+    </g>
+  </g>
+
+  <!-- Lichtstimmung: Fensterlicht, Hologramm, Arbeitslampe und Vignette -->
+  <g id="lichtstimmung" pointer-events="none">
+    <polygon points="64,447 780,447 1100,750 40,750" fill="url(#fensterLicht)" opacity="0.55"/>
+    <ellipse cx="691" cy="381" rx="163" ry="142" fill="url(#cyanLicht)" opacity="0.7"/>
+    <ellipse cx="391" cy="474" rx="128" ry="140" fill="url(#cyanLicht)" opacity="0.32"/>
+    <ellipse cx="795" cy="421" rx="189" ry="124" fill="url(#warmLicht)" opacity="0.66"/>
+    <polygon points="780,351 818,356 896,474 705,474" fill="url(#warmLicht)" opacity="0.32"/>
+    <ellipse cx="940" cy="401" rx="194" ry="93" fill="url(#cyanLicht)" opacity="0.2"/>
+    <path d="M66 455H779" stroke="#8ad7e6" stroke-opacity="0.12" stroke-width="3"/>
+    <path d="M812 268H1066" stroke="#a4f7f1" stroke-opacity="0.12" stroke-width="2"/>
+    <rect width="1200" height="750" fill="url(#vignette)"/>
+  </g>
+</svg>

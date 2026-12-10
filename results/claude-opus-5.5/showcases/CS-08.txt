@@ -1,0 +1,14 @@
+**Benchmark-Portal für lokale Sprachmodelle: ab heute verfügbar**
+
+Ab heute ist das Benchmark-Portal für lokal betriebene Sprachmodelle online. Es beantwortet eine praktische Frage: Welches Modell läuft auf welcher Hardware mit welcher Qualität und Geschwindigkeit?
+
+Jeder Messwert ist reproduzierbar dokumentiert. Zu jedem Ergebnis gehören Modellversion, Quantisierung, Inferenz-Backend, Treiberstand, Kontextlänge und Hardwarekonfiguration. Wir messen den Durchsatz in Tokens pro Sekunde, getrennt nach Prompt-Verarbeitung und Generierung. Außerdem erfassen wir die Latenz bis zum ersten Token, den Speicherbedarf und die Leistungsaufnahme. Die Qualität bewerten wir mit öffentlich verfügbaren Testsätzen. Prompts und Auswertungsskripte liegen im Repository.
+
+Ergebnisse von Dritten nehmen wir auf, wenn sie mit dem bereitgestellten Messwerkzeug erzeugt wurden und die Rohdaten beiliegen. Ausreißer markieren wir, statt sie stillschweigend zu entfernen.
+
+Das Portal hat bekannte Grenzen. Synthetische Benchmarks bilden reale Arbeitslasten nur teilweise ab. Das thermische Verhalten über lange Laufzeiten erfassen wir derzeit nicht systematisch. Multi-GPU-Systeme sind nur eingeschränkt abgedeckt.
+
+Das Portal ist kostenlos und ohne Registrierung nutzbar. Über die technisch notwendigen Logs hinaus erheben wir keine Nutzungsdaten. Hinweise zur Messmethodik und Fehlermeldungen nehmen wir über den Issue-Tracker entgegen.
+
+---
+*Etwa 180 Wörter. Prüfen Sie vor der Veröffentlichung, ob die Angaben stimmen, zum Beispiel zu Kosten, Datenerhebung und Abdeckung.*

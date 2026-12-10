@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelle: Speed vs. Score (Bubble = RAM)</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 24px;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { font-size: 14px; color: #475569; margin-bottom: 16px; }
+  #wrap { position: relative; width: 100%; max-width: 900px; }
+  svg { width: 100%; height: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .bubble { cursor: pointer; transition: opacity .15s; }
+  .bubble:hover circle { stroke-width: 3; }
+  .bubble text { pointer-events: none; font-weight: 600; font-size: 14px; }
+  .grid { stroke: #e2e8f0; stroke-width: 1; }
+  .axis { stroke: #334155; stroke-width: 1.5; }
+  .tick { font-size: 12px; fill: #475569; }
+  .axis-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+  #tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0;
+    transition: opacity .1s;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,.2);
+  }
+  .legend { margin-top: 12px; font-size: 13px; color: #334155; display: flex; gap: 20px; flex-wrap: wrap; }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .lg-pareto::before { background: #f59e0b; border: 2px solid #b45309; }
+  .lg-other::before { background: #3b82f6; opacity: .6; }
+  .lg-line::before { background: none; border-top: 2px dashed #b45309; border-radius: 0; height: 0; width: 18px; }
+</style>
+</head>
+<body>
+
+<h1>Modelle: Geschwindigkeit vs. Score</h1>
+<div class="sub" id="subtitle"></div>
+
+<div id="wrap">
+  <svg id="chart" viewBox="0 0 900 560" role="img" aria-label="Scatter-Bubble-Diagramm: Tokens pro Sekunde gegen Score, Blasengröße entspricht RAM"></svg>
+  <div id="tooltip"></div>
+</div>
+
+<div class="legend">
+  <span class="lg-pareto">Pareto-optimal</span>
+  <span class="lg-other">Dominiert</span>
+  <span class="lg-line">Pareto-Front</span>
+</div>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+
+  const data = [
+    { model: "A", tok_s: 111, ram: 22, score: 90.7 },
+    { model: "B", tok_s: 118, ram: 34, score: 90.8 },
+    { model: "C", tok_s: 68,  ram: 74, score: 93.3 },
+    { model: "D", tok_s: 15,  ram: 21, score: 94.3 }
+  ];
+
+  // Pareto-Optimalität: Maximierung von Speed (X) und Score (Y).
+  // q dominiert p, wenn q in beiden Kriterien mindestens so gut ist und in einem besser.
+  function dominates(q, p) {
+    return q.tok_s >= p.tok_s && q.score >= p.score &&
+           (q.tok_s > p.tok_s || q.score > p.score);
+  }
+  data.forEach(p => {
+    p.pareto = !data.some(q => q !== p && dominates(q, p));
+  });
+
+  const front = data.filter(d => d.pareto).sort((a, b) => a.tok_s - b.tok_s);
+  const dominated = data.filter(d => !d.pareto).map(d => d.model);
+  document.getElementById("subtitle").textContent =
+    "Pareto-Front: " + front.map(d => d.model).join(", ") +
+    (dominated.length ? " | dominiert: " + dominated.join(", ") : "") +
+    " | Blasengröße = RAM";
+
+  // Layout
+  const W = 900, H = 560;
+  const M = { left: 80, right: 40, top: 30, bottom: 70 };
+  const plotW = W - M.left - M.right;
+  const plotH = H - M.top - M.bottom;
+
+  const xMin = 0, xMax = 140;
+  const yMin = 89, yMax = 95;
+  const rMax = Math.max(...data.map(d => d.ram));
+  const radius = ram => 4 * Math.sqrt(ram) * (0.6 + 0.4 * ram / rMax) + 6;
+
+  const sx = v => M.left + (v - xMin) / (xMax - xMin) * plotW;
+  const sy = v => M.top + (1 - (v - yMin) / (yMax - yMin)) * plotH;
+
+  const svg = document.getElementById("chart");
+  const tooltip = document.getElementById("tooltip");
+  const wrap = document.getElementById("wrap");
+
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // Gitter und Ticks
+  const gridG = el("g", {}, svg);
+  const axisG = el("g", {}, svg);
+
+  for (let x = xMin; x <= xMax; x += 20) {
+    el("line", { x1: sx(x), y1: M.top, x2: sx(x), y2: M.top + plotH, class: "grid" }, gridG);
+    const t = el("text", { x: sx(x), y: M.top + plotH + 20, "text-anchor": "middle", class: "tick" }, axisG);
+    t.textContent = x;
+  }
+  for (let y = yMin; y <= yMax; y += 1) {
+    el("line", { x1: M.left, y1: sy(y), x2: M.left + plotW, y2: sy(y), class: "grid" }, gridG);
+    const t = el("text", { x: M.left - 10, y: sy(y) + 4, "text-anchor": "end", class: "tick" }, axisG);
+    t.textContent = y.toFixed(1);
+  }
+
+  // Achsen
+  el("line", { x1: M.left, y1: M.top + plotH, x2: M.left + plotW, y2: M.top + plotH, class: "axis" }, axisG);
+  el("line", { x1: M.left, y1: M.top, x2: M.left, y2: M.top + plotH, class: "axis" }, axisG);
+
+  // Achsenbeschriftung
+  const xl = el("text", { x: M.left + plotW / 2, y: H - 20, "text-anchor": "middle", class: "axis-label" }, axisG);
+  xl.textContent = "Geschwindigkeit (Tokens/s) →";
+  const yl = el("text", {
+    x: 0, y: 0, "text-anchor": "middle", class: "axis-label",
+    transform: `translate(20, ${M.top + plotH / 2}) rotate(-90)`
+  }, axisG);
+  yl.textContent = "Score →";
+
+  // Pareto-Front-Linie
+  if (front.length > 1) {
+    el("polyline", {
+      points: front.map(d => `${sx(d.tok_s)},${sy(d.score)}`).join(" "),
+      fill: "none",
+      stroke: "#b45309",
+      "stroke-width": 2,
+      "stroke-dasharray": "6 4"
+    }, svg);
+  }
+
+  // Blasen (nicht-Pareto zuerst, damit Pareto-Punkte oben liegen)
+  const sorted = [...data].sort((a, b) => a.pareto - b.pareto);
+
+  sorted.forEach(d => {
+    const g = el("g", { class: "bubble" }, svg);
+    const cx = sx(d.tok_s), cy = sy(d.score), r = radius(d.ram);
+
+    el("circle", {
+      cx, cy, r,
+      fill: d.pareto ? "#f59e0b" : "#3b82f6",
+      "fill-opacity": d.pareto ? 0.85 : 0.5,
+      stroke: d.pareto ? "#b45309" : "#1d4ed8",
+      "stroke-width": d.pareto ? 2.5 : 1.5
+    }, g);
+
+    const label = el("text", {
+      x: cx, y: cy + 5, "text-anchor": "middle",
+      fill: d.pareto ? "#451a03" : "#ffffff"
+    }, g);
+    label.textContent = d.model;
+
+    const tipHtml =
+      `<strong>Modell ${d.model}</strong>` +
+      (d.pareto ? ` <span style="color:#fbbf24">★ Pareto-optimal</span>` : "") +
+      `<br>Speed: ${d.tok_s} Tokens/s<br>Score: ${d.score.toFixed(1)}<br>RAM: ${d.ram} GB`;
+
+    g.addEventListener("mouseenter", () => {
+      tooltip.innerHTML = tipHtml;
+      tooltip.style.opacity = 1;
+    });
+    g.addEventListener("mousemove", e => {
+      const rect = wrap.getBoundingClientRect();
+      let left = e.clientX - rect.left + 14;
+      let top = e.clientY - rect.top + 14;
+      if (left + tooltip.offsetWidth > rect.width) left = e.clientX - rect.left - tooltip.offsetWidth - 14;
+      tooltip.style.left = left + "px";
+      tooltip.style.top = top + "px";
+    });
+    g.addEventListener("mouseleave", () => {
+      tooltip.style.opacity = 0;
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

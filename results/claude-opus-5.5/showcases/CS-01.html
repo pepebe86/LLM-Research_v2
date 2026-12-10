@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>LocalBench Studio – Lokales KI-Benchmark-Cockpit</title>
+  <style>
+    :root {
+      --bg: #121316;
+      --bg-2: #17191d;
+      --panel: #1d2025;
+      --panel-2: #23272d;
+      --line: #2e333a;
+      --line-soft: #252a30;
+      --text: #ebe8e2;
+      --muted: #979aa2;
+      --faint: #6b6f77;
+      --amber: #f2a93b;
+      --amber-soft: rgba(242, 169, 59, .14);
+      --emerald: #34c48f;
+      --emerald-soft: rgba(52, 196, 143, .14);
+      --danger: #e56a52;
+      --danger-soft: rgba(229, 106, 82, .14);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px -18px rgba(0,0,0,.7);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text);
+      background:
+        radial-gradient(1100px 520px at 85% -10%, rgba(242,169,59,.08), transparent 60%),
+        radial-gradient(900px 480px at -10% 10%, rgba(52,196,143,.07), transparent 60%),
+        linear-gradient(var(--bg), var(--bg));
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+      z-index: 0;
+    }
+
+    a { color: var(--amber); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    :focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(1240px, 100% - 40px);
+      margin-inline: auto;
+    }
+
+    .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    /* ---------- Topbar ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 650;
+      letter-spacing: .01em;
+    }
+
+    .brand-mark {
+      width: 34px; height: 34px;
+      display: grid; place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #2a2e35, #1a1c20);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .brand small {
+      display: block;
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: .04em;
+    }
+
+    .sys {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px var(--emerald-soft);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .dot { animation: pulse 2.4s ease-in-out infinite; }
+      @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(52,196,143,0); } }
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 40px;
+      align-items: center;
+      padding: 56px 0 40px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 16px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 18px; height: 1px;
+      background: var(--amber);
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(32px, 4.6vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -.025em;
+      font-weight: 700;
+    }
+
+    h1 .accent {
+      background: linear-gradient(90deg, var(--amber), #f6c77a 45%, var(--emerald));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lead {
+      margin: 0 0 28px;
+      max-width: 56ch;
+      color: var(--muted);
+      font-size: 16.5px;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+
+    .btn:hover { background: var(--panel-2); border-color: #3a4048; text-decoration: none; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #1a1408;
+    }
+    .btn-primary:hover { background: #f5b955; border-color: #f5b955; }
+
+    .hero-panel {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--panel), var(--bg-2));
+      box-shadow: var(--shadow);
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .hero-panel header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .hero-panel header strong {
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+
+    .hero-panel svg { display: block; width: 100%; height: auto; }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+
+    /* ---------- KPIs ---------- */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .kpi {
+      position: relative;
+      padding: 20px 20px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .kpi::after {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--kpi-accent, var(--amber));
+    }
+
+    .kpi-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 10px;
+    }
+
+    .kpi-value {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(28px, 3vw, 36px);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+    }
+
+    .kpi-value small {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 4px;
+      letter-spacing: 0;
+    }
+
+    .kpi-foot {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .delta {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .delta.up { color: var(--emerald); background: var(--emerald-soft); }
+    .delta.down { color: var(--danger); background: var(--danger-soft); }
+    .delta.flat { color: var(--muted); background: rgba(255,255,255,.05); }
+
+    /* ---------- Table section ---------- */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -.01em;
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .count {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .count b { color: var(--amber); font-weight: 600; }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(200px, 1.6fr) repeat(3, minmax(130px, 1fr)) minmax(170px, 1.2fr);
+      gap: 14px;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-2);
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+    .field label, .field .label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--faint);
+      font-weight: 600;
+    }
+
+    .input, .select {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    .input::placeholder { color: var(--faint); }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px var(--amber-soft);
+    }
+
+    .search { position: relative; }
+    .search svg {
+      position: absolute;
+      left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--faint);
+      pointer-events: none;
+    }
+    .search .input { padding-left: 36px; }
+
+    .select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 32px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 17px) 17px, calc(100% - 12px) 17px;
+      background-size: 5px 5px;
+      background-repeat: no-repeat;
+      cursor: pointer;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 40px;
+    }
+
+    .range-row output {
+      font-family: var(--mono);
+      font-size: 13px;
+      min-width: 52px;
+      text-align: right;
+      color: var(--amber);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--amber);
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .chip {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .chip::before {
+      content: "";
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--chip-c);
+      opacity: .4;
+    }
+
+    .chip[aria-pressed="true"] {
+      color: var(--text);
+      border-color: var(--chip-c);
+      background: color-mix(in srgb, var(--chip-c) 12%, transparent);
+    }
+
+    .chip[aria-pressed="true"]::before { opacity: 1; }
+
+    .chip-stable { --chip-c: var(--emerald); }
+    .chip-exp { --chip-c: var(--amber); }
+    .chip-reg { --chip-c: var(--danger); }
+
+    .link-btn {
+      appearance: none;
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .link-btn:hover { color: var(--amber); }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--panel);
+      text-align: left;
+      font-weight: 600;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--faint);
+      border-bottom: 1px solid var(--line);
+      padding: 0;
+      white-space: nowrap;
+    }
+
+    thead th.r { text-align: right; }
+
+    .th-btn {
+      appearance: none;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 13px 16px;
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      text-align: inherit;
+    }
+
+    th.r .th-btn { justify-content: flex-end; }
+
+    .th-btn:hover { color: var(--text); }
+
+    .arrow {
+      display: inline-block;
+      width: 8px;
+      opacity: .35;
+      font-size: 10px;
+    }
+    .arrow::before { content: "↕"; }
+
+    th[aria-sort="ascending"] .th-btn,
+    th[aria-sort="descending"] .th-btn { color: var(--amber); }
+    th[aria-sort="ascending"] .arrow,
+    th[aria-sort="descending"] .arrow { opacity: 1; }
+    th[aria-sort="ascending"] .arrow::before { content: "▲"; }
+    th[aria-sort="descending"] .arrow::before { content: "▼"; }
+
+    tbody td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody td.r { text-align: right; }
+
+    tbody tr { transition: background .12s; }
+    tbody tr:hover { background: rgba(255,255,255,.025); }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .model strong { display: block; font-weight: 600; }
+    .model span { font-size: 12.5px; color: var(--muted); }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.025);
+      color: #cfccc5;
+    }
+
+    .hw { color: var(--muted); font-size: 13.5px; }
+
+    .tps {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .bar {
+      width: 70px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--line-soft);
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--amber), var(--emerald));
+    }
+
+    .score {
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+    .score.hi { color: var(--emerald); }
+    .score.mid { color: var(--amber); }
+    .score.lo { color: var(--muted); }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      padding: 3px 10px 3px 8px;
+      border-radius: 999px;
+    }
+    .status::before {
+      content: "";
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status.stabil { color: var(--emerald); background: var(--emerald-soft); }
+    .status.experimentell { color: var(--amber); background: var(--amber-soft); }
+    .status.regression { color: var(--danger); background: var(--danger-soft); }
+
+    .empty td {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+      white-space: normal;
+    }
+
+    .empty strong { display: block; color: var(--text); margin-bottom: 4px; }
+
+    footer {
+      padding: 32px 0 40px;
+      color: var(--faint);
+      font-size: 12.5px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1080px) {
+      .filters { grid-template-columns: repeat(3, 1fr); }
+      .filters .field-search { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 40px; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .kpis .kpi:last-child { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 28px, 1240px); }
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .kpis { grid-template-columns: 1fr; }
+      .kpis .kpi:last-child { grid-column: auto; }
+      .filters { grid-template-columns: 1fr 1fr; padding: 14px; }
+      .filters .field-range { grid-column: 1 / -1; }
+      .chips-row { padding: 12px 14px; }
+      .section-head { flex-direction: column; align-items: flex-start; }
+
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+      table, tbody, tr, td { display: block; width: 100%; }
+
+      tbody tr {
+        padding: 14px;
+        border-bottom: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 14px;
+      }
+
+      tbody tr:last-child { border-bottom: 0; }
+
+      tbody td {
+        padding: 0;
+        border: 0;
+        white-space: normal;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      tbody td.r { text-align: left; }
+
+      tbody td::before {
+        content: attr(data-label);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        color: var(--faint);
+        font-weight: 600;
+      }
+
+      tbody td.cell-model {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding-bottom: 8px;
+        border-bottom: 1px dashed var(--line-soft);
+      }
+
+      tbody td.cell-model::before { display: none; }
+
+      .tps { justify-content: flex-start; }
+      .bar { width: 56px; }
+
+      .empty td { grid-column: 1 / -1; }
+      .empty td::before { display: none; }
+    }
+
+    @media (min-width: 761px) {
+      .mobile-status { display: none; }
+    }
+
+    @media (max-width: 760px) {
+      .cell-status { display: none !important; }
+    }
+
+    @media (max-width: 420px) {
+      .filters { grid-template-columns: 1fr; }
+      .actions .btn { flex: 1; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" stroke="#f2a93b" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="16" cy="8" r="2" fill="#34c48f"/>
+          </svg>
+        </div>
+        <div>
+          LocalBench Studio
+          <small>On-Device AI Benchmarks</small>
+        </div>
+      </div>
+      <div class="sys" aria-label="Systemstatus">
+        <span class="pill"><span class="dot" aria-hidden="true"></span>Runner bereit</span>
+        <span class="pill num">Letzter Lauf: 09.12.2026 · 10:12</span>
+        <span class="pill">100 % lokal · keine Cloud</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <div class="eyebrow">Benchmark-Cockpit v2.4</div>
+          <h1 id="hero-title">Lokale Modelle messen.<br><span class="accent">Präzise vergleichen.</span></h1>
+          <p class="lead">
+            LocalBench Studio zeigt Durchsatz, Latenz, Speicherbedarf und Qualität deiner lokal laufenden
+            Sprachmodelle in einer Ansicht. Alle Messungen bleiben auf deiner Hardware.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#ergebnisse">
+              Zu den Ergebnissen
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <button class="btn" type="button" id="heroReset">Filter zurücksetzen</button>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Durchsatzverlauf der letzten Läufe">
+          <header>
+            <strong>Durchsatz-Trend</strong>
+            <span class="num">letzte 12 Läufe · tok/s</span>
+          </header>
+          <svg viewBox="0 0 400 180" role="img" aria-label="Liniendiagramm: Durchsatz steigt über 12 Läufe, Latenz sinkt">
+            <defs>
+              <linearGradient id="gA" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#f2a93b" stop-opacity=".35"/>
+                <stop offset="1" stop-color="#f2a93b" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g stroke="#2a2e35" stroke-width="1">
+              <line x1="0" y1="30" x2="400" y2="30"/>
+              <line x1="0" y1="75" x2="400" y2="75"/>
+              <line x1="0" y1="120" x2="400" y2="120"/>
+              <line x1="0" y1="165" x2="400" y2="165"/>
+            </g>
+            <path d="M0 140 L36 132 L72 136 L109 118 L145 122 L181 104 L218 98 L254 84 L290 88 L327 66 L363 58 L400 42 L400 180 L0 180Z" fill="url(#gA)"/>
+            <path d="M0 140 L36 132 L72 136 L109 118 L145 122 L181 104 L218 98 L254 84 L290 88 L327 66 L363 58 L400 42" fill="none" stroke="#f2a93b" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M0 60 L36 66 L72 62 L109 78 L145 74 L181 90 L218 94 L254 104 L290 100 L327 116 L363 120 L400 128" fill="none" stroke="#34c48f" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round"/>
+            <circle cx="400" cy="42" r="4" fill="#f2a93b"/>
+            <circle cx="400" cy="42" r="9" fill="#f2a93b" fill-opacity=".18"/>
+          </svg>
+          <div class="legend">
+            <span><i style="background:var(--amber)"></i>Token/s</span>
+            <span><i style="background:var(--emerald)"></i>TTFT (ms)</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="kpis" aria-label="Kennzahlen der aktuellen Auswahl">
+        <article class="kpi" style="--kpi-accent: var(--amber)">
+          <div class="kpi-label">Ø Durchsatz <span aria-hidden="true">⚡</span></div>
+          <div class="kpi-value" id="kpiTps">–</div>
+          <div class="kpi-foot" id="kpiTpsFoot">–</div>
+        </article>
+        <article class="kpi" style="--kpi-accent: var(--emerald)">
+          <div class="kpi-label">Top-Score <span aria-hidden="true">◆</span></div>
+          <div class="kpi-value" id="kpiScore">–</div>
+          <div class="kpi-foot" id="kpiScoreFoot">–</div>
+        </article>
+        <article class="kpi" style="--kpi-accent: #8f97a3">
+          <div class="kpi-label">Ø Time to First Token <span aria-hidden="true">◷</span></div>
+          <div class="kpi-value" id="kpiTtft">–</div>
+          <div class="kpi-foot" id="kpiTtftFoot">–</div>
+        </article>
+      </section>
+
+      <section id="ergebnisse" aria-labelledby="table-title">
+        <div class="section-head">
+          <div>
+            <h2 id="table-title">Benchmark-Ergebnisse</h2>
+            <p>Filtern, durchsuchen und per Klick auf die Spaltenköpfe sortieren.</p>
+          </div>
+          <div class="count" id="count" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <div class="filters" role="search">
+            <div class="field field-search">
+              <label for="q">Suche</label>
+              <div class="search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <input class="input" id="q" type="search" placeholder="Modell, Familie oder Hardware …" autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label for="fBackend">Backend</label>
+              <select class="select" id="fBackend"></select>
+            </div>
+            <div class="field">
+              <label for="fQuant">Quantisierung</label>
+              <select class="select" id="fQuant"></select>
+            </div>
+            <div class="field">
+              <label for="fSort">Sortierung</label>
+              <select class="select" id="fSort">
+                <option value="tps:desc">Token/s ↓</option>
+                <option value="tps:asc">Token/s ↑</option>
+                <option value="score:desc">Score ↓</option>
+                <option value="ttft:asc">TTFT ↑</option>
+                <option value="vram:asc">VRAM ↑</option>
+                <option value="params:desc">Parameter ↓</option>
+                <option value="model:asc">Modell A–Z</option>
+              </select>
+            </div>
+            <div class="field field-range">
+              <label for="fTps">Min. Token/s</label>
+              <div class="range-row">
+                <input type="range" id="fTps" min="0" max="150" step="5" value="0">
+                <output id="fTpsOut" for="fTps" class="num">0</output>
+              </div>
+            </div>
+          </div>
+
+          <div class="chips-row">
+            <div class="chips" role="group" aria-label="Status filtern">
+              <button type="button" class="chip chip-stable" data-status="stabil" aria-pressed="true">Stabil</button>
+              <button type="button" class="chip chip-exp" data-status="experimentell" aria-pressed="true">Experimentell</button>
+              <button type="button" class="chip chip-reg" data-status="regression" aria-pressed="true">Regression</button>
+            </div>
+            <button type="button" class="link-btn" id="reset">Alle Filter zurücksetzen</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Benchmark-Ergebnisse lokaler Sprachmodelle, sortierbar</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-key="model" aria-sort="none"><button class="th-btn" type="button">Modell <span class="arrow" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-key="backend" aria-sort="none"><button class="th-btn" type="button">Backend <span class="arrow" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-key="quant" aria-sort="none"><button class="th-btn" type="button">Quant <span class="arrow" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-key="hardware" aria-sort="none"><button class="th-btn" type="button">Hardware <span class="arrow" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="r" data-key="tps" aria-sort="descending"><button class="th-btn" type="button">Token/s <span class="arrow" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="r" data-key="ttft" aria-sort="none"><button class="th-btn" type="button">TTFT <span class="arrow" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="r" data-key="vram" aria-sort="none"><button class="th-btn" type="button">VRAM <span class="arrow" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="r" data-key="score" aria-sort="none"><button class="th-btn" type="button">Score <span class="arrow" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-key="status" aria-sort="none"><button class="th-btn" type="button">Status <span class="arrow" aria-hidden="true"></span></button></th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>LocalBench Studio · Alle Werte sind Demo-Daten.</span>
+      <span class="num">Score = gewichteter Mittelwert aus MMLU, GSM8K und HumanEval (0–100)</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DATA = [
+        { model: "Llama 3.1 Instruct", family: "Meta Llama", params: 8,  quant: "Q4_K_M", backend: "llama.cpp", hardware: "RTX 4090 · 24 GB",   tps: 132.4, ttft: 38,  vram: 5.6,  score: 66.2, status: "stabil" },
+        { model: "Llama 3.1 Instruct", family: "Meta Llama", params: 8,  quant: "Q8_0",   backend: "Ollama",    hardware: "M3 Max · 64 GB",     tps: 61.8,  ttft: 92,  vram: 8.9,  score: 67.9, status: "stabil" },
+        { model: "Llama 3.1 Instruct", family: "Meta Llama", params: 70, quant: "Q4_K_M", backend: "llama.cpp", hardware: "M3 Max · 64 GB",     tps: 8.7,   ttft: 640, vram: 42.5, score: 81.4, status: "stabil" },
+        { model: "Qwen2.5 Instruct",   family: "Alibaba Qwen", params: 14, quant: "Q5_K_M", backend: "Ollama", hardware: "RTX 4090 · 24 GB",   tps: 74.1,  ttft: 61,  vram: 11.2, score: 74.8, status: "stabil" },
+        { model: "Qwen2.5 Instruct",   family: "Alibaba Qwen", params: 32, quant: "AWQ 4-bit", backend: "vLLM", hardware: "RTX 4090 · 24 GB",   tps: 41.3,  ttft: 118, vram: 21.4, score: 79.6, status: "experimentell" },
+        { model: "Mistral v0.3",       family: "Mistral AI", params: 7,  quant: "Q4_K_M", backend: "llama.cpp", hardware: "RTX 3060 · 12 GB",   tps: 58.9,  ttft: 71,  vram: 4.9,  score: 60.1, status: "stabil" },
+        { model: "Mistral Nemo",       family: "Mistral AI", params: 12, quant: "Q6_K",   backend: "Ollama",    hardware: "RX 7900 XTX · 24 GB", tps: 49.5, ttft: 104, vram: 10.6, score: 68.3, status: "regression" },
+        { model: "Mixtral 8x7B",       family: "Mistral AI", params: 47, quant: "Q4_K_M", backend: "llama.cpp", hardware: "M3 Max · 64 GB",     tps: 24.6,  ttft: 310, vram: 28.1, score: 72.5, status: "stabil" },
+        { model: "Gemma 2",            family: "Google Gemma", params: 9, quant: "Q4_K_M", backend: "MLX",      hardware: "M3 Max · 64 GB",     tps: 68.2,  ttft: 74,  vram: 6.4,  score: 69.7, status: "stabil" },
+        { model: "Gemma 2",            family: "Google Gemma", params: 27, quant: "Q4_K_M", backend: "Ollama",  hardware: "RTX 4090 · 24 GB",   tps: 37.9,  ttft: 152, vram: 17.3, score: 76.1, status: "experimentell" },
+        { model: "Phi-3.5 Mini",       family: "Microsoft Phi", params: 3.8, quant: "Q4_K_M", backend: "llama.cpp", hardware: "Ryzen 9 7950X · CPU", tps: 21.4, ttft: 210, vram: 2.6, score: 58.4, status: "stabil" },
+        { model: "Phi-3 Medium",       family: "Microsoft Phi", params: 14, quant: "Q5_K_M", backend: "MLX",    hardware: "M3 Max · 64 GB",     tps: 33.7,  ttft: 135, vram: 10.1, score: 70.2, status: "regression" },
+        { model: "DeepSeek-Coder-V2 Lite", family: "DeepSeek", params: 16, quant: "Q4_K_M", backend: "vLLM",   hardware: "RTX 4090 · 24 GB",   tps: 118.6, ttft: 44,  vram: 10.4, score: 71.9, status: "experimentell" },
+        { model: "Llama 3.2",          family: "Meta Llama", params: 3,  quant: "Q8_0",   backend: "MLX",       hardware: "M2 Air · 16 GB",     tps: 46.3,  ttft: 82,  vram: 3.4,  score: 55.6, status: "stabil" }
+      ];
+
+      const nf0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+      const nf1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const collator = new Intl.Collator("de", { sensitivity: "base", numeric: true });
+
+      const NUMERIC = new Set(["tps", "ttft", "vram", "score", "params"]);
+      const ALL_STATUS = ["stabil", "experimentell", "regression"];
+      const STATUS_LABEL = { stabil: "Stabil", experimentell: "Experimentell", regression: "Regression" };
+      const MAX_TPS = Math.max.apply(null, DATA.map(d => d.tps));
+
+      const defaults = () => ({
+        q: "",
+        backend: "alle",
+        quant: "alle",
+        minTps: 0,
+        status: new Set(ALL_STATUS),
+        sortKey: "tps",
+        sortDir: "desc"
+      });
+
+      let state = defaults();
+
+      const $ = id => document.getElementById(id);
+      const el = {
+        q: $("q"), backend: $("fBackend"), quant: $("fQuant"), sort: $("fSort"),
+        tps: $("fTps"), tpsOut: $("fTpsOut"), tbody: $("tbody"), count: $("count"),
+        chips: Array.from(document.querySelectorAll(".chip")),
+        ths: Array.from(document.querySelectorAll("thead th[data-key]")),
+        kpiTps: $("kpiTps"), kpiTpsFoot: $("kpiTpsFoot"),
+        kpiScore: $("kpiScore"), kpiScoreFoot: $("kpiScoreFoot"),
+        kpiTtft: $("kpiTtft"), kpiTtftFoot: $("kpiTtftFoot")
+      };
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function fillSelect(select, key, allLabel) {
+        const values = Array.from(new Set(DATA.map(d => d[key]))).sort(collator.compare);
+        select.innerHTML = "";
+        select.appendChild(new Option(allLabel, "alle"));
+        values.forEach(v => select.appendChild(new Option(v, v)));
+      }
+
+      function avg(list, key) {
+        return list.length ? list.reduce((s, d) => s + d[key], 0) / list.length : 0;
+      }
+
+      function deltaBadge(value, base, lowerIsBetter) {
+        if (!base) return "";
+        const pct = ((value - base) / base) * 100;
+        if (Math.abs(pct) < 0.5) return '<span class="delta flat">±0 %</span>';
+        const good = lowerIsBetter ? pct < 0 : pct > 0;
+        const sign = pct > 0 ? "+" : "−";
+        return '<span class="delta ' + (good ? "up" : "down") + '">' + sign + nf0.format(Math.abs(pct)) + " %</span>";
+      }
+
+      function filtered() {
+        const q = state.q.trim().toLowerCase();
+        return DATA.filter(d => {
+          if (state.backend !== "alle" && d.backend !== state.backend) return false;
+          if (state.quant !== "alle" && d.quant !== state.quant) return false;
+          if (d.tps < state.minTps) return false;
+          if (!state.status.has(d.status)) return false;
+          if (q) {
+            const hay = (d.model + " " + d.family + " " + d.hardware + " " + d.backend + " " + d.quant + " " + d.params + "b").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function sorted(list) {
+        const { sortKey: k, sortDir: dir } = state;
+        const m = dir === "asc" ? 1 : -1;
+        return list.slice().sort((a, b) => {
+          const r = NUMERIC.has(k) ? a[k] - b[k] : collator.compare(a[k], b[k]);
+          return r !== 0 ? r * m : collator.compare(a.model, b.model);
+        });
+      }
+
+      function scoreClass(s) {
+        return s >= 75 ? "hi" : s >= 65 ? "mid" : "lo";
+      }
+
+      function renderRows(rows) {
+        if (!rows.length) {
+          el.tbody.innerHTML =
+            '<tr class="empty"><td colspan="9"><strong>Keine Treffer</strong>Passe die Filter an oder setze sie zurück.</td></tr>';
+          return;
+        }
+
+        el.tbody.innerHTML = rows.map(d => {
+          const pct = Math.max(4, Math.round((d.tps / MAX_TPS) * 100));
+          const statusHtml = '<span class="status ' + d.status + '">' + STATUS_LABEL[d.status] + "</span>";
+          return (
+            "<tr>" +
+              '<td class="cell-model" data-label="Modell"><div class="model"><strong>' + escapeHtml(d.model) + "</strong><span>" +
+                escapeHtml(d.family) + " · " + nf1.format(d.params).replace(",0", "") + " B</span></div>" +
+                '<span class="mobile-status">' + statusHtml + "</span></td>" +
+              '<td data-label="Backend">' + escapeHtml(d.backend) + "</td>" +
+              '<td data-label="Quant"><span class="tag">' + escapeHtml(d.quant) + "</span></td>" +
+              '<td data-label="Hardware" class="hw">' + escapeHtml(d.hardware) + "</td>" +
+              '<td data-label="Token/s" class="r"><div class="tps"><div class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div><span class="num">' + nf1.format(d.tps) + "</span></div></td>" +
+              '<td data-label="TTFT" class="r num">' + nf0.format(d.ttft) + " ms</td>" +
+              '<td data-label="VRAM" class="r num">' + nf1.format(d.vram) + " GB</td>" +
+              '<td data-label="Score" class="r"><span class="score ' + scoreClass(d.score) + '">' + nf1.format(d.score) + "</span></td>" +
+              '<td data-label="Status" class="cell-status">' + statusHtml + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      function renderKpis(rows) {
+        const allTps = avg(DATA, "tps");
+        const allTtft = avg(DATA, "ttft");
+
+        if (!rows.length) {
+          el.kpiTps.innerHTML = "–";
+          el.kpiScore.innerHTML = "–";
+          el.kpiTtft.innerHTML = "–";
+          el.kpiTpsFoot.textContent = el.kpiScoreFoot.textContent = el.kpiTtftFoot.textContent = "Keine Daten in der Auswahl";
+          return;
+        }
+
+        const t = avg(rows, "tps");
+        el.kpiTps.innerHTML = nf1.format(t) + "<small>tok/s</small>";
+        el.kpiTpsFoot.innerHTML = deltaBadge(t, allTps, false) + "ggü. allen Läufen";
+
+        const best = rows.reduce((a, b) => (b.score > a.score ? b : a));
+        el.kpiScore.innerHTML = nf1.format(best.score) + "<small>/ 100</small>";
+        el.kpiScoreFoot.textContent = best.model + " " + nf1.format(best.params).replace(",0", "") + "B · " + best.quant + " · " + best.backend;
+
+        const l = avg(rows, "ttft");
+        el.kpiTtft.innerHTML = nf0.format(l) + "<small>ms</small>";
+        el.kpiTtftFoot.innerHTML = deltaBadge(l, allTtft, true) + "ggü. allen Läufen";
+      }
+
+      function syncSortUi() {
+        el.ths.forEach(th => {
+          const k = th.dataset.key;
+          th.setAttribute("aria-sort", k === state.sortKey ? (state.sortDir === "asc" ? "ascending" : "descending") : "none");
+        });
+        const v = state.sortKey + ":" + state.sortDir;
+        const has = Array.from(el.sort.options).some(o => o.value === v);
+        if (!has) {
+          const label = el.ths.find(th => th.dataset.key === state.sortKey).textContent.trim();
+          el.sort.querySelectorAll("option[data-custom]").forEach(o => o.remove());
+          const opt = new Option(label + (state.sortDir === "asc" ? " ↑" : " ↓"), v);
+          opt.dataset.custom = "1";
+          el.sort.appendChild(opt);
+        }
+        el.sort.value = v;
+      }
+
+      function update() {
+        const rows = sorted(filtered());
+        renderRows(rows);
+        renderKpis(rows);
+        syncSortUi();
+        el.count.innerHTML = "<b>" + rows.length + "</b> von " + DATA.length + " Läufen";
+      }
+
+      function syncControls() {
+        el.q.value = state.q;
+        el.backend.value = state.backend;
+        el.quant.value = state.quant;
+        el.tps.value = state.minTps;
+        el.tpsOut.textContent = state.minTps;
+        el.chips.forEach(c => c.setAttribute("aria-pressed", String(state.status.has(c.dataset.status))));
+      }
+
+      function reset() {
+        state = defaults();
+        syncControls();
+        update();
+      }
+
+      // Events
+      let qTimer;
+      el.q.addEventListener("input", e => {
+        clearTimeout(qTimer);
+        qTimer = setTimeout(() => { state.q = e.target.value; update(); }, 120);
+      });
+
+      el.backend.addEventListener("change", e => { state.backend = e.target.value; update(); });
+      el.quant.addEventListener("change", e => { state.quant = e.target.value; update(); });
+
+      el.tps.addEventListener("input", e => {
+        state.minTps = Number(e.target.value);
+        el.tpsOut.textContent = state.minTps;
+        update();
+      });
+
+      el.sort.addEventListener("change", e => {
+        const parts = e.target.value.split(":");
+        state.sortKey = parts[0];
+        state.sortDir = parts[1];
+        update();
+      });
+
+      el.chips.forEach(chip => {
+        chip.addEventListener("click", () => {
+          const s = chip.dataset.status;
+          if (state.status.has(s)) state.status.delete(s); else state.status.add(s);
+          chip.setAttribute("aria-pressed", String(state.status.has(s)));
+          update();
+        });
+      });
+
+      el.ths.forEach(th => {
+        th.querySelector("button").addEventListener("click", () => {
+          const k = th.dataset.key;
+          if (state.sortKey === k) {
+            state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+          } else {
+            state.sortKey = k;
+            state.sortDir = NUMERIC.has(k) && k !== "ttft" && k !== "vram" ? "desc" : "asc";
+          }
+          update();
+        });
+      });
+
+      $("reset").addEventListener("click", reset);
+      $("heroReset").addEventListener("click", () => {
+        reset();
+        document.getElementById("ergebnisse").scrollIntoView();
+      });
+
+      // Init
+      fillSelect(el.backend, "backend", "Alle Backends");
+      fillSelect(el.quant, "quant", "Alle Stufen");
+      syncControls();
+      update();
+    })();
+  </script>
+</body>
+</html>

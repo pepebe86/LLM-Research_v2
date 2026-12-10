@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modellvergleich – Speed vs. Score (Bubble = RAM)</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --text: #1f2933;
+    --muted: #6b7785;
+    --grid: #e4e7eb;
+    --axis: #9aa5b1;
+    --pareto: #e8590c;
+    --pareto-fill: rgba(232, 89, 12, 0.22);
+    --normal: #3b82f6;
+    --normal-fill: rgba(59, 130, 246, 0.18);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .card {
+    max-width: 920px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    padding: 20px 24px 24px;
+  }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 14px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+    font-size: 0.9rem; margin-bottom: 8px;
+  }
+  .controls label { cursor: pointer; user-select: none; }
+  .legend { display: flex; gap: 16px; align-items: center; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .wrap { position: relative; width: 100%; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .grid line { stroke: var(--grid); stroke-width: 1; }
+  .axis line, .axis path { stroke: var(--axis); stroke-width: 1; }
+  .axis text { fill: var(--muted); font-size: 12px; }
+  .axis-label { fill: var(--text); font-size: 13px; font-weight: 600; }
+  .bubble { cursor: pointer; transition: opacity .15s; outline: none; }
+  .bubble circle { transition: stroke-width .15s, r .15s; }
+  .bubble:hover circle, .bubble:focus circle { stroke-width: 3.5; }
+  .bubble text {
+    font-size: 13px; font-weight: 700; pointer-events: none;
+    text-anchor: middle; dominant-baseline: central;
+  }
+  .dim .bubble:not(.active) { opacity: 0.35; }
+  .front-line {
+    fill: none; stroke: var(--pareto); stroke-width: 2;
+    stroke-dasharray: 6 4;
+  }
+  .front-area { fill: rgba(232, 89, 12, 0.06); }
+  .tooltip {
+    position: absolute; pointer-events: none;
+    background: rgba(31, 41, 51, 0.95); color: #fff;
+    padding: 10px 12px; border-radius: 8px;
+    font-size: 13px; line-height: 1.5;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    opacity: 0; transform: translateY(4px);
+    transition: opacity .12s, transform .12s;
+    white-space: nowrap; z-index: 10;
+  }
+  .tooltip.show { opacity: 1; transform: translateY(0); }
+  .tooltip b { font-size: 14px; }
+  .tooltip .badge {
+    display: inline-block; margin-top: 4px; padding: 1px 8px;
+    border-radius: 10px; font-size: 11px; font-weight: 700;
+  }
+  .badge.p { background: var(--pareto); }
+  .badge.d { background: #52606d; }
+  .info { margin-top: 10px; font-size: 0.9rem; color: var(--muted); }
+  .info strong { color: var(--pareto); }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Modellvergleich: Geschwindigkeit vs. Qualität</h1>
+  <p class="sub">X = Tokens/s (höher besser) · Y = Score (höher besser) · Blasenfläche = RAM in GB</p>
+
+  <div class="controls">
+    <label><input type="checkbox" id="useRam"> RAM als Pareto-Kriterium einbeziehen (weniger ist besser)</label>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--pareto)"></i>Pareto-optimal</span>
+      <span><i class="dot" style="background:var(--normal)"></i>dominiert</span>
+    </div>
+  </div>
+
+  <div class="wrap" id="wrap">
+    <svg id="chart" viewBox="0 0 860 520" role="img" aria-label="Bubble-Diagramm der Modelle"></svg>
+    <div class="tooltip" id="tooltip" role="tooltip"></div>
+  </div>
+  <div class="info" id="info"></div>
+</div>
+
+<script>
+(function () {
+  const data = [
+    { model: "A", tok_s: 111, ram: 22, score: 90.7 },
+    { model: "B", tok_s: 118, ram: 34, score: 90.8 },
+    { model: "C", tok_s: 68,  ram: 74, score: 93.3 },
+    { model: "D", tok_s: 15,  ram: 21, score: 94.3 }
+  ];
+
+  const W = 860, H = 520;
+  const m = { t: 30, r: 40, b: 70, l: 80 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+
+  const x0 = 0, x1 = 140, xStep = 20;
+  const y0 = 90, y1 = 95, yStep = 0.5;
+  const rMax = 40;
+  const maxRam = Math.max(...data.map(d => d.ram));
+
+  const xS = v => m.l + (v - x0) / (x1 - x0) * iw;
+  const yS = v => m.t + ih - (v - y0) / (y1 - y0) * ih;
+  const rS = v => Math.sqrt(v / maxRam) * rMax; // Fläche proportional zu RAM
+
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("chart");
+  const tip = document.getElementById("tooltip");
+  const wrap = document.getElementById("wrap");
+  const info = document.getElementById("info");
+  const useRamBox = document.getElementById("useRam");
+
+  function el(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // ---------- Statische Elemente: Raster & Achsen ----------
+  const defs = el("defs", {}, svg);
+  const clip = el("clipPath", { id: "plotClip" }, defs);
+  el("rect", { x: m.l, y: m.t, width: iw, height: ih }, clip);
+
+  const grid = el("g", { class: "grid" }, svg);
+  const axes = el("g", { class: "axis" }, svg);
+
+  for (let v = x0; v <= x1 + 1e-9; v += xStep) {
+    const x = xS(v);
+    el("line", { x1: x, x2: x, y1: m.t, y2: m.t + ih }, grid);
+    el("line", { x1: x, x2: x, y1: m.t + ih, y2: m.t + ih + 6 }, axes);
+    el("text", { x: x, y: m.t + ih + 22, "text-anchor": "middle" }, axes, v);
+  }
+  for (let v = y0; v <= y1 + 1e-9; v += yStep) {
+    const y = yS(v);
+    el("line", { x1: m.l, x2: m.l + iw, y1: y, y2: y }, grid);
+    el("line", { x1: m.l - 6, x2: m.l, y1: y, y2: y }, axes);
+    el("text", { x: m.l - 10, y: y + 4, "text-anchor": "end" }, axes, v.toFixed(1));
+  }
+  el("line", { x1: m.l, x2: m.l + iw, y1: m.t + ih, y2: m.t + ih }, axes);
+  el("line", { x1: m.l, x2: m.l, y1: m.t, y2: m.t + ih }, axes);
+
+  el("text", { class: "axis-label", x: m.l + iw / 2, y: H - 18, "text-anchor": "middle" },
+     svg, "Geschwindigkeit (Tokens/s) →");
+  el("text", { class: "axis-label", x: -(m.t + ih / 2), y: 24, "text-anchor": "middle",
+     transform: "rotate(-90)" }, svg, "Score →");
+
+  const dyn = el("g", {}, svg);
+
+  // ---------- Pareto-Logik ----------
+  function dominates(a, b, useRam) {
+    const ge = a.tok_s >= b.tok_s && a.score >= b.score && (!useRam || a.ram <= b.ram);
+    const gt = a.tok_s > b.tok_s || a.score > b.score || (useRam && a.ram < b.ram);
+    return ge && gt;
+  }
+
+  function analyse(useRam) {
+    return data.map(d => {
+      const by = data.filter(o => o !== d && dominates(o, d, useRam)).map(o => o.model);
+      return Object.assign({}, d, { pareto: by.length === 0, dominatedBy: by });
+    });
+  }
+
+  // ---------- Tooltip ----------
+  function showTip(d, evt) {
+    tip.innerHTML =
+      `<b>Modell ${d.model}</b><br>` +
+      `Speed: ${d.tok_s} tok/s<br>` +
+      `Score: ${d.score.toFixed(1)}<br>` +
+      `RAM: ${d.ram} GB<br>` +
+      (d.pareto
+        ? `<span class="badge p">Pareto-optimal</span>`
+        : `<span class="badge d">dominiert von ${d.dominatedBy.join(", ")}</span>`);
+    tip.classList.add("show");
+    moveTip(d, evt);
+  }
+
+  function moveTip(d, evt) {
+    const wr = wrap.getBoundingClientRect();
+    let px, py;
+    if (evt && evt.clientX !== undefined) {
+      px = evt.clientX - wr.left;
+      py = evt.clientY - wr.top;
+    } else {
+      const sr = svg.getBoundingClientRect();
+      const k = sr.width / W;
+      px = xS(d.tok_s) * k;
+      py = yS(d.score) * k;
+    }
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = px + 16, top = py - th - 12;
+    if (left + tw > wr.width) left = px - tw - 16;
+    if (top < 0) top = py + 16;
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  }
+
+  function hideTip() { tip.classList.remove("show"); }
+
+  // ---------- Rendering ----------
+  function render() {
+    const useRam = useRamBox.checked;
+    const pts = analyse(useRam);
+    while (dyn.firstChild) dyn.removeChild(dyn.firstChild);
+
+    // Pareto-Front als Treppenlinie (nur 2D sinnvoll)
+    if (!useRam) {
+      const front = pts.filter(p => p.pareto).sort((a, b) => a.tok_s - b.tok_s);
+      if (front.length > 1) {
+        let d = `M ${xS(front[0].tok_s)} ${yS(front[0].score)}`;
+        for (let i = 1; i < front.length; i++) {
+          d += ` L ${xS(front[i - 1].tok_s)} ${yS(front[i].score)}`;
+          d += ` L ${xS(front[i].tok_s)} ${yS(front[i].score)}`;
+        }
+        // dominierter Bereich
+        const area = `M ${xS(x0)} ${yS(front[0].score)} L ` +
+          d.slice(2) +
+          ` L ${xS(front[front.length - 1].tok_s)} ${yS(y0)} L ${xS(x0)} ${yS(y0)} Z`;
+        el("path", { class: "front-area", d: area, "clip-path": "url(#plotClip)" }, dyn);
+        el("path", { class: "front-line", d: d }, dyn);
+      }
+    }
+
+    // Größere Blasen zuerst zeichnen, damit kleine oben liegen
+    const ordered = pts.slice().sort((a, b) => b.ram - a.ram);
+    const bubbles = el("g", {}, dyn);
+
+    ordered.forEach(p => {
+      const g = el("g", {
+        class: "bubble",
+        tabindex: 0,
+        "aria-label": `Modell ${p.model}: ${p.tok_s} Tokens/s, Score ${p.score}, RAM ${p.ram} GB` +
+          (p.pareto ? ", Pareto-optimal" : "")
+      }, bubbles);
+      const cx = xS(p.tok_s), cy = yS(p.score), r = rS(p.ram);
+      el("circle", {
+        cx, cy, r,
+        fill: p.pareto ? "var(--pareto-fill)" : "var(--normal-fill)",
+        stroke: p.pareto ? "var(--pareto)" : "var(--normal)",
+        "stroke-width": p.pareto ? 2.5 : 1.5
+      }, g);
+      if (p.pareto) {
+        el("circle", {
+          cx, cy, r: r + 5, fill: "none",
+          stroke: "var(--pareto)", "stroke-width": 1, "stroke-dasharray": "3 3"
+        }, g);
+      }
+      el("text", { x: cx, y: cy, fill: p.pareto ? "var(--pareto)" : "var(--normal)" }, g, p.model);
+
+      const enter = e => { svg.classList.add("dim"); g.classList.add("active"); showTip(p, e); };
+      const leave = () => { svg.classList.remove("dim"); g.classList.remove("active"); hideTip(); };
+      g.addEventListener("mouseenter", enter);
+      g.addEventListener("mousemove", e => moveTip(p, e));
+      g.addEventListener("mouseleave", leave);
+      g.addEventListener("focus", () => enter());
+      g.addEventListener("blur", leave);
+    });
+
+    const opt = pts.filter(p => p.pareto).map(p => p.model).sort();
+    info.innerHTML = `Pareto-optimal (${useRam ? "Speed ↑, Score ↑, RAM ↓" : "Speed ↑, Score ↑"}): ` +
+      `<strong>${opt.join(", ")}</strong>` +
+      (useRam ? "" : " · Die gestrichelte Linie zeigt die Pareto-Front, die schattierte Fläche den dominierten Bereich.");
+  }
+
+  useRamBox.addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2016 @@
+{
+  "model": "grok-4.7 (Kiro)",
+  "benchmark": "WINOGRANDE",
+  "sample_size": 200,
+  "dataset_total": 1267,
+  "accuracy": 94.5,
+  "correct": 189,
+  "total": 200,
+  "sum_e2e_s": 2274.7,
+  "wall_s": 1310.28,
+  "total_credits": 52.3754,
+  "updated_at": "2026-12-09T20:53:56.821187+00:00",
+  "offline_no_tools": true,
+  "results": [
+    {
+      "pos": 0,
+      "id": "228",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.515,
+      "credits": 0.28773582089552235,
+      "raw_content": "1"
+    },
+    {
+      "pos": 1,
+      "id": "51",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 9.143,
+      "credits": 0.1399614759535655,
+      "raw_content": "2"
+    },
+    {
+      "pos": 2,
+      "id": "563",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.746,
+      "credits": 0.2766336650082919,
+      "raw_content": "2"
+    },
+    {
+      "pos": 3,
+      "id": "501",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.763,
+      "credits": 0.27743515754560527,
+      "raw_content": "2"
+    },
+    {
+      "pos": 4,
+      "id": "457",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 1.845,
+      "credits": 0.26484875621890547,
+      "raw_content": "2"
+    },
+    {
+      "pos": 5,
+      "id": "285",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 9.34,
+      "credits": 0.1200725870646766,
+      "raw_content": "1"
+    },
+    {
+      "pos": 6,
+      "id": "209",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 24.067,
+      "credits": 0.2605712603648425,
+      "raw_content": "2"
+    },
+    {
+      "pos": 7,
+      "id": "1116",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 4.405,
+      "credits": 0.29488988391376453,
+      "raw_content": "2"
+    },
+    {
+      "pos": 8,
+      "id": "178",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 25.756,
+      "credits": 0.2845269817578772,
+      "raw_content": "1"
+    },
+    {
+      "pos": 9,
+      "id": "1209",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 9.484,
+      "credits": 0.1135122222222222,
+      "raw_content": "2"
+    },
+    {
+      "pos": 10,
+      "id": "864",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.993,
+      "credits": 0.2778507462686567,
+      "raw_content": "2"
+    },
+    {
+      "pos": 11,
+      "id": "65",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.729,
+      "credits": 0.27743515754560527,
+      "raw_content": "2"
+    },
+    {
+      "pos": 12,
+      "id": "61",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 12.88,
+      "credits": 0.1713681094527363,
+      "raw_content": "2"
+    },
+    {
+      "pos": 13,
+      "id": "191",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.172,
+      "credits": 0.27793980099502485,
+      "raw_content": "1"
+    },
+    {
+      "pos": 14,
+      "id": "447",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 13.924,
+      "credits": 0.17240708126036483,
+      "raw_content": "2"
+    },
+    {
+      "pos": 15,
+      "id": "476",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 6.27,
+      "credits": 0.3191721393034826,
+      "raw_content": "1"
+    },
+    {
+      "pos": 16,
+      "id": "1034",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.553,
+      "credits": 0.2983630182421227,
+      "raw_content": "1"
+    },
+    {
+      "pos": 17,
+      "id": "1232",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.269,
+      "credits": 0.2899918739635158,
+      "raw_content": "2"
+    },
+    {
+      "pos": 18,
+      "id": "54",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.586,
+      "credits": 0.2783553897180763,
+      "raw_content": "1"
+    },
+    {
+      "pos": 19,
+      "id": "1149",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 85.813,
+      "credits": 0.979391326699834,
+      "raw_content": "2"
+    },
+    {
+      "pos": 20,
+      "id": "407",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.659,
+      "credits": 0.27909751243781095,
+      "raw_content": "2"
+    },
+    {
+      "pos": 21,
+      "id": "859",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.18,
+      "credits": 0.27948341625207296,
+      "raw_content": "2"
+    },
+    {
+      "pos": 22,
+      "id": "451",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.656,
+      "credits": 0.27577280265339965,
+      "raw_content": "2"
+    },
+    {
+      "pos": 23,
+      "id": "919",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.694,
+      "credits": 0.2684406301824212,
+      "raw_content": "2"
+    },
+    {
+      "pos": 24,
+      "id": "1206",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.394,
+      "credits": 0.2728933665008292,
+      "raw_content": "1"
+    },
+    {
+      "pos": 25,
+      "id": "569",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 12.289,
+      "credits": 0.3043593698175787,
+      "raw_content": "2"
+    },
+    {
+      "pos": 26,
+      "id": "13",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.357,
+      "credits": 0.27158723051409617,
+      "raw_content": "1"
+    },
+    {
+      "pos": 27,
+      "id": "326",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 12.799,
+      "credits": 0.17552399668325042,
+      "raw_content": "1"
+    },
+    {
+      "pos": 28,
+      "id": "865",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 22.606,
+      "credits": 0.3011505306799336,
+      "raw_content": "2"
+    },
+    {
+      "pos": 29,
+      "id": "696",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.096,
+      "credits": 0.2896059701492537,
+      "raw_content": "2"
+    },
+    {
+      "pos": 30,
+      "id": "318",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.75,
+      "credits": 0.2795427860696517,
+      "raw_content": "1"
+    },
+    {
+      "pos": 31,
+      "id": "440",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.11,
+      "credits": 0.2821550580431177,
+      "raw_content": "2"
+    },
+    {
+      "pos": 32,
+      "id": "689",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 1.892,
+      "credits": 0.2618208955223881,
+      "raw_content": "1"
+    },
+    {
+      "pos": 33,
+      "id": "189",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 13.939,
+      "credits": 0.1643031011608624,
+      "raw_content": "2"
+    },
+    {
+      "pos": 34,
+      "id": "778",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.85,
+      "credits": 0.2767820895522388,
+      "raw_content": "2"
+    },
+    {
+      "pos": 35,
+      "id": "198",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 13.645,
+      "credits": 0.12393162520729684,
+      "raw_content": "1"
+    },
+    {
+      "pos": 36,
+      "id": "735",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.636,
+      "credits": 0.2719731343283582,
+      "raw_content": "2"
+    },
+    {
+      "pos": 37,
+      "id": "704",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 10.08,
+      "credits": 0.3678850746268657,
+      "raw_content": "2"
+    },
+    {
+      "pos": 38,
+      "id": "1236",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 9.533,
+      "credits": 0.12203179104477609,
+      "raw_content": "1"
+    },
+    {
+      "pos": 39,
+      "id": "541",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 52.81,
+      "credits": 0.32444469320066327,
+      "raw_content": "2"
+    },
+    {
+      "pos": 40,
+      "id": "88",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 5.544,
+      "credits": 0.10024306799336646,
+      "raw_content": "2"
+    },
+    {
+      "pos": 41,
+      "id": "940",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 4.318,
+      "credits": 0.30023316749585405,
+      "raw_content": "2"
+    },
+    {
+      "pos": 42,
+      "id": "1098",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 36.343,
+      "credits": 0.2133584577114427,
+      "raw_content": "1"
+    },
+    {
+      "pos": 43,
+      "id": "255",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.196,
+      "credits": 0.28536102819237147,
+      "raw_content": "1"
+    },
+    {
+      "pos": 44,
+      "id": "775",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.801,
+      "credits": 0.30171741293532334,
+      "raw_content": "2"
+    },
+    {
+      "pos": 45,
+      "id": "161",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.606,
+      "credits": 0.2910011608623549,
+      "raw_content": "1"
+    },
+    {
+      "pos": 46,
+      "id": "1130",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.479,
+      "credits": 0.2823628524046434,
+      "raw_content": "1"
+    },
+    {
+      "pos": 47,
+      "id": "600",
+      "gold": "1",
+      "pred": "2",
+      "correct": false,
+      "e2e_s": 30.908,
+      "credits": 0.2642776285240465,
+      "raw_content": "2"
+    },
+    {
+      "pos": 48,
+      "id": "1266",
+      "gold": "2",
+      "pred": "1",
+      "correct": false,
+      "e2e_s": 5.289,
+      "credits": 0.30753565505804314,
+      "raw_content": "1"
+    },
+    {
+      "pos": 49,
+      "id": "740",
+      "gold": "1",
+      "pred": "2",
+      "correct": false,
+      "e2e_s": 4.69,
+      "credits": 0.31463034825870645,
+      "raw_content": "2"
+    },
+    {
+      "pos": 50,
+      "id": "1182",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 5.763,
+      "credits": 0.31216650082918734,
+      "raw_content": "1"
+    },
+    {
+      "pos": 51,
+      "id": "393",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.184,
+      "credits": 0.2850048092868988,
+      "raw_content": "2"
+    },
+    {
+      "pos": 52,
+      "id": "142",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.695,
+      "credits": 0.2795427860696517,
+      "raw_content": "2"
+    },
+    {
+      "pos": 53,
+      "id": "93",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.328,
+      "credits": 0.29064494195688223,
+      "raw_content": "2"
+    },
+    {
+      "pos": 54,
+      "id": "466",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 17.998,
+      "credits": 0.22877872305140964,
+      "raw_content": "1"
+    },
+    {
+      "pos": 55,
+      "id": "592",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.251,
+      "credits": 0.28684527363184076,
+      "raw_content": "1"
+    },
+    {
+      "pos": 56,
+      "id": "163",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.273,
+      "credits": 0.27271525704809285,
+      "raw_content": "2"
+    },
+    {
+      "pos": 57,
+      "id": "206",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 18.294,
+      "credits": 0.18416230514096185,
+      "raw_content": "1"
+    },
+    {
+      "pos": 58,
+      "id": "928",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.583,
+      "credits": 0.27485257048092865,
+      "raw_content": "2"
+    },
+    {
+      "pos": 59,
+      "id": "747",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 26.104,
+      "credits": 0.3743832006633499,
+      "raw_content": "2"
+    },
+    {
+      "pos": 60,
+      "id": "333",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.859,
+      "credits": 0.28360961857379763,
+      "raw_content": "2"
+    },
+    {
+      "pos": 61,
+      "id": "758",
+      "gold": "2",
+      "pred": "1",
+      "correct": false,
+      "e2e_s": 22.127,
+      "credits": 0.20755401326699835,
+      "raw_content": "1"
+    },
+    {
+      "pos": 62,
+      "id": "727",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 16.974,
+      "credits": 0.20820708126036483,
+      "raw_content": "2"
+    },
+    {
+      "pos": 63,
+      "id": "429",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 10.33,
+      "credits": 0.12948270315091212,
+      "raw_content": "2"
+    },
+    {
+      "pos": 64,
+      "id": "546",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 5.388,
+      "credits": 0.3082480928689884,
+      "raw_content": "2"
+    },
+    {
+      "pos": 65,
+      "id": "146",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 13.237,
+      "credits": 0.15717872305140965,
+      "raw_content": "2"
+    },
+    {
+      "pos": 66,
+      "id": "1247",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.597,
+      "credits": 0.27983963515754556,
+      "raw_content": "1"
+    },
+    {
+      "pos": 67,
+      "id": "350",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 7.979,
+      "credits": 0.100896135986733,
+      "raw_content": "2"
+    },
+    {
+      "pos": 68,
+      "id": "1093",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.805,
+      "credits": 0.27909751243781095,
+      "raw_content": "2"
+    },
+    {
+      "pos": 69,
+      "id": "334",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.925,
+      "credits": 0.27945373134328355,
+      "raw_content": "2"
+    },
+    {
+      "pos": 70,
+      "id": "946",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.834,
+      "credits": 0.2771383084577114,
+      "raw_content": "1"
+    },
+    {
+      "pos": 71,
+      "id": "777",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.608,
+      "credits": 0.27972089552238805,
+      "raw_content": "1"
+    },
+    {
+      "pos": 72,
+      "id": "552",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 7.256,
+      "credits": 0.33443018242122713,
+      "raw_content": "2"
+    },
+    {
+      "pos": 73,
+      "id": "1140",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 21.767,
+      "credits": 0.24468983416252071,
+      "raw_content": "1"
+    },
+    {
+      "pos": 74,
+      "id": "449",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.787,
+      "credits": 0.2739026533996683,
+      "raw_content": "2"
+    },
+    {
+      "pos": 75,
+      "id": "664",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 15.869,
+      "credits": 0.18638867330016584,
+      "raw_content": "1"
+    },
+    {
+      "pos": 76,
+      "id": "114",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.25,
+      "credits": 0.26936086235489215,
+      "raw_content": "2"
+    },
+    {
+      "pos": 77,
+      "id": "469",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.514,
+      "credits": 0.2879436152570481,
+      "raw_content": "2"
+    },
+    {
+      "pos": 78,
+      "id": "646",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 11.942,
+      "credits": 0.10234645107794364,
+      "raw_content": "2"
+    },
+    {
+      "pos": 79,
+      "id": "821",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.352,
+      "credits": 0.27173565505804315,
+      "raw_content": "2"
+    },
+    {
+      "pos": 80,
+      "id": "548",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 22.8,
+      "credits": 0.14761275290215586,
+      "raw_content": "2"
+    },
+    {
+      "pos": 81,
+      "id": "135",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 6.459,
+      "credits": 0.10626910447761193,
+      "raw_content": "1"
+    },
+    {
+      "pos": 82,
+      "id": "432",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 18.33,
+      "credits": 0.21562830845771144,
+      "raw_content": "2"
+    },
+    {
+      "pos": 83,
+      "id": "1161",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 65.385,
+      "credits": 0.4150165339966832,
+      "raw_content": "1"
+    },
+    {
+      "pos": 84,
+      "id": "644",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.802,
+      "credits": 0.29070431177446104,
+      "raw_content": "1"
+    },
+    {
+      "pos": 85,
+      "id": "435",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 13.296,
+      "credits": 0.1735351077943615,
+      "raw_content": "2"
+    },
+    {
+      "pos": 86,
+      "id": "1022",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 12.797,
+      "credits": 0.1784331177446103,
+      "raw_content": "1"
+    },
+    {
+      "pos": 87,
+      "id": "810",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 12.819,
+      "credits": 0.13479630182421223,
+      "raw_content": "2"
+    },
+    {
+      "pos": 88,
+      "id": "939",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 4.109,
+      "credits": 0.2923666666666666,
+      "raw_content": "2"
+    },
+    {
+      "pos": 89,
+      "id": "292",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.354,
+      "credits": 0.26995456053067995,
+      "raw_content": "2"
+    },
+    {
+      "pos": 90,
+      "id": "542",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 7.146,
+      "credits": 0.3428903814262023,
+      "raw_content": "1"
+    },
+    {
+      "pos": 91,
+      "id": "505",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 212.413,
+      "credits": 0.5389869485903814,
+      "raw_content": "2"
+    },
+    {
+      "pos": 92,
+      "id": "1103",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.027,
+      "credits": 0.267193864013267,
+      "raw_content": "1"
+    },
+    {
+      "pos": 93,
+      "id": "538",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.728,
+      "credits": 0.27221061359867327,
+      "raw_content": "2"
+    },
+    {
+      "pos": 94,
+      "id": "1197",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.259,
+      "credits": 0.27992868988391373,
+      "raw_content": "2"
+    },
+    {
+      "pos": 95,
+      "id": "877",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.766,
+      "credits": 0.27681177446102817,
+      "raw_content": "1"
+    },
+    {
+      "pos": 96,
+      "id": "1195",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.42,
+      "credits": 0.2791271973466003,
+      "raw_content": "1"
+    },
+    {
+      "pos": 97,
+      "id": "817",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 7.652,
+      "credits": 0.3301258706467662,
+      "raw_content": "2"
+    },
+    {
+      "pos": 98,
+      "id": "741",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 4.192,
+      "credits": 0.2952164179104478,
+      "raw_content": "1"
+    },
+    {
+      "pos": 99,
+      "id": "283",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.41,
+      "credits": 0.2741698175787728,
+      "raw_content": "1"
+    },
+    {
+      "pos": 100,
+      "id": "1043",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.86,
+      "credits": 0.2762180762852404,
+      "raw_content": "1"
+    },
+    {
+      "pos": 101,
+      "id": "1010",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 4.353,
+      "credits": 0.29325721393034826,
+      "raw_content": "1"
+    },
+    {
+      "pos": 102,
+      "id": "186",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 5.818,
+      "credits": 0.30723880597014924,
+      "raw_content": "2"
+    },
+    {
+      "pos": 103,
+      "id": "96",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 5.824,
+      "credits": 0.31540215588723053,
+      "raw_content": "1"
+    },
+    {
+      "pos": 104,
+      "id": "224",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.747,
+      "credits": 0.2917432835820895,
+      "raw_content": "2"
+    },
+    {
+      "pos": 105,
+      "id": "313",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 4.91,
+      "credits": 0.2941774461028192,
+      "raw_content": "2"
+    },
+    {
+      "pos": 106,
+      "id": "327",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 8.862,
+      "credits": 0.130937263681592,
+      "raw_content": "2"
+    },
+    {
+      "pos": 107,
+      "id": "1221",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 18.922,
+      "credits": 0.1801845273631841,
+      "raw_content": "2"
+    },
+    {
+      "pos": 108,
+      "id": "130",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.964,
+      "credits": 0.2779991708126036,
+      "raw_content": "2"
+    },
+    {
+      "pos": 109,
+      "id": "788",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 14.348,
+      "credits": 0.16323444444444443,
+      "raw_content": "1"
+    },
+    {
+      "pos": 110,
+      "id": "781",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 15.157,
+      "credits": 0.17739414593698172,
+      "raw_content": "2"
+    },
+    {
+      "pos": 111,
+      "id": "1220",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 17.981,
+      "credits": 0.21702349917081265,
+      "raw_content": "2"
+    },
+    {
+      "pos": 112,
+      "id": "958",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.085,
+      "credits": 0.27574311774461024,
+      "raw_content": "2"
+    },
+    {
+      "pos": 113,
+      "id": "1083",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 5.115,
+      "credits": 0.2981849087893864,
+      "raw_content": "1"
+    },
+    {
+      "pos": 114,
+      "id": "514",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 7.499,
+      "credits": 0.3122852404643449,
+      "raw_content": "2"
+    },
+    {
+      "pos": 115,
+      "id": "1133",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 21.969,
+      "credits": 0.22753195688225536,
+      "raw_content": "1"
+    },
+    {
+      "pos": 116,
+      "id": "23",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 10.388,
+      "credits": 0.13972399668325042,
+      "raw_content": "1"
+    },
+    {
+      "pos": 117,
+      "id": "234",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 6.819,
+      "credits": 0.09573096185737975,
+      "raw_content": "2"
+    },
+    {
+      "pos": 118,
+      "id": "1099",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 23.345,
+      "credits": 0.152157728026534,
+      "raw_content": "1"
+    },
+    {
+      "pos": 119,
+      "id": "601",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 8.071,
+      "credits": 0.09596844112769486,
+      "raw_content": "2"
+    },
+    {
+      "pos": 120,
+      "id": "890",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 15.66,
+      "credits": 0.1783737479270315,
+      "raw_content": "2"
+    },
+    {
+      "pos": 121,
+      "id": "323",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 5.692,
+      "credits": 0.30516086235489215,
+      "raw_content": "2"
+    },
+    {
+      "pos": 122,
+      "id": "929",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.434,
+      "credits": 0.2727449419568822,
+      "raw_content": "1"
+    },
+    {
+      "pos": 123,
+      "id": "6",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 6.078,
+      "credits": 0.3139179104477612,
+      "raw_content": "1"
+    },
+    {
+      "pos": 124,
+      "id": "539",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.576,
+      "credits": 0.28147230514096183,
+      "raw_content": "1"
+    },
+    {
+      "pos": 125,
+      "id": "1025",
+      "gold": "1",
+      "pred": "2",
+      "correct": false,
+      "e2e_s": 17.598,
+      "credits": 0.1440876782752902,
+      "raw_content": "2"
+    },
+    {
+      "pos": 126,
+      "id": "365",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 10.656,
+      "credits": 0.12574240464344938,
+      "raw_content": "2"
+    },
+    {
+      "pos": 127,
+      "id": "1039",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 14.877,
+      "credits": 0.17807689883913763,
+      "raw_content": "2"
+    },
+    {
+      "pos": 128,
+      "id": "217",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.275,
+      "credits": 0.28455953565505804,
+      "raw_content": "1"
+    },
+    {
+      "pos": 129,
+      "id": "611",
+      "gold": "2",
+      "pred": "1",
+      "correct": false,
+      "e2e_s": 14.992,
+      "credits": 0.19428485903814263,
+      "raw_content": "1"
+    },
+    {
+      "pos": 130,
+      "id": "765",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 8.179,
+      "credits": 0.3496288557213931,
+      "raw_content": "2"
+    },
+    {
+      "pos": 131,
+      "id": "330",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 4.764,
+      "credits": 0.3040031509121061,
+      "raw_content": "2"
+    },
+    {
+      "pos": 132,
+      "id": "1104",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 1.963,
+      "credits": 0.2656799336650083,
+      "raw_content": "2"
+    },
+    {
+      "pos": 133,
+      "id": "1086",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.593,
+      "credits": 0.29016998341625205,
+      "raw_content": "2"
+    },
+    {
+      "pos": 134,
+      "id": "1",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 4.625,
+      "credits": 0.26565024875621884,
+      "raw_content": "1"
+    },
+    {
+      "pos": 135,
+      "id": "1226",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.177,
+      "credits": 0.27155754560530676,
+      "raw_content": "2"
+    },
+    {
+      "pos": 136,
+      "id": "663",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.596,
+      "credits": 0.2749416252072968,
+      "raw_content": "2"
+    },
+    {
+      "pos": 137,
+      "id": "1000",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 14.035,
+      "credits": 0.1937208457711443,
+      "raw_content": "2"
+    },
+    {
+      "pos": 138,
+      "id": "39",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.247,
+      "credits": 0.2703998341625207,
+      "raw_content": "2"
+    },
+    {
+      "pos": 139,
+      "id": "229",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 14.01,
+      "credits": 0.17012134328358203,
+      "raw_content": "2"
+    },
+    {
+      "pos": 140,
+      "id": "743",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.945,
+      "credits": 0.29192139303482584,
+      "raw_content": "2"
+    },
+    {
+      "pos": 141,
+      "id": "629",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 10.97,
+      "credits": 0.1515682752902156,
+      "raw_content": "1"
+    },
+    {
+      "pos": 142,
+      "id": "490",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 15.154,
+      "credits": 0.18104538971807627,
+      "raw_content": "1"
+    },
+    {
+      "pos": 143,
+      "id": "118",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 11.213,
+      "credits": 0.14180194029850748,
+      "raw_content": "1"
+    },
+    {
+      "pos": 144,
+      "id": "493",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.142,
+      "credits": 0.28120514096185734,
+      "raw_content": "2"
+    },
+    {
+      "pos": 145,
+      "id": "175",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.928,
+      "credits": 0.27791011608623545,
+      "raw_content": "2"
+    },
+    {
+      "pos": 146,
+      "id": "995",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 7.505,
+      "credits": 0.11419497512437808,
+      "raw_content": "1"
+    },
+    {
+      "pos": 147,
+      "id": "141",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.806,
+      "credits": 0.2885669983416252,
+      "raw_content": "2"
+    },
+    {
+      "pos": 148,
+      "id": "1090",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 10.408,
+      "credits": 0.13942714759535657,
+      "raw_content": "2"
+    },
+    {
+      "pos": 149,
+      "id": "257",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.976,
+      "credits": 0.3030235489220564,
+      "raw_content": "2"
+    },
+    {
+      "pos": 150,
+      "id": "262",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 11.534,
+      "credits": 0.12149746268656716,
+      "raw_content": "1"
+    },
+    {
+      "pos": 151,
+      "id": "973",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.251,
+      "credits": 0.270192039800995,
+      "raw_content": "1"
+    },
+    {
+      "pos": 152,
+      "id": "1125",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 1.955,
+      "credits": 0.26609552238805967,
+      "raw_content": "2"
+    },
+    {
+      "pos": 153,
+      "id": "338",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.859,
+      "credits": 0.27921625207296846,
+      "raw_content": "1"
+    },
+    {
+      "pos": 154,
+      "id": "1080",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 10.113,
+      "credits": 0.1295123880597015,
+      "raw_content": "1"
+    },
+    {
+      "pos": 155,
+      "id": "1242",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.982,
+      "credits": 0.27731641791044775,
+      "raw_content": "2"
+    },
+    {
+      "pos": 156,
+      "id": "866",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 15.809,
+      "credits": 0.1532603150912106,
+      "raw_content": "1"
+    },
+    {
+      "pos": 157,
+      "id": "433",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 26.57,
+      "credits": 0.2566528524046434,
+      "raw_content": "2"
+    },
+    {
+      "pos": 158,
+      "id": "411",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 7.62,
+      "credits": 0.31982520729684905,
+      "raw_content": "1"
+    },
+    {
+      "pos": 159,
+      "id": "638",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.675,
+      "credits": 0.2739323383084577,
+      "raw_content": "1"
+    },
+    {
+      "pos": 160,
+      "id": "764",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.07,
+      "credits": 0.27615870646766166,
+      "raw_content": "1"
+    },
+    {
+      "pos": 161,
+      "id": "897",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.303,
+      "credits": 0.2778507462686567,
+      "raw_content": "2"
+    },
+    {
+      "pos": 162,
+      "id": "1059",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.45,
+      "credits": 0.28182852404643444,
+      "raw_content": "1"
+    },
+    {
+      "pos": 163,
+      "id": "924",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.858,
+      "credits": 0.27491194029850746,
+      "raw_content": "2"
+    },
+    {
+      "pos": 164,
+      "id": "247",
+      "gold": "1",
+      "pred": "2",
+      "correct": false,
+      "e2e_s": 6.144,
+      "credits": 0.31537247097844107,
+      "raw_content": "2"
+    },
+    {
+      "pos": 165,
+      "id": "507",
+      "gold": "2",
+      "pred": "1",
+      "correct": false,
+      "e2e_s": 7.694,
+      "credits": 0.33668623548922055,
+      "raw_content": "1"
+    },
+    {
+      "pos": 166,
+      "id": "460",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 14.247,
+      "credits": 0.1628485406301824,
+      "raw_content": "2"
+    },
+    {
+      "pos": 167,
+      "id": "131",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 19.309,
+      "credits": 0.1992125538971808,
+      "raw_content": "2"
+    },
+    {
+      "pos": 168,
+      "id": "692",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.07,
+      "credits": 0.27817728026533994,
+      "raw_content": "1"
+    },
+    {
+      "pos": 169,
+      "id": "43",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 6.616,
+      "credits": 0.2924260364842454,
+      "raw_content": "1"
+    },
+    {
+      "pos": 170,
+      "id": "1204",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 4.298,
+      "credits": 0.28865605306799336,
+      "raw_content": "1"
+    },
+    {
+      "pos": 171,
+      "id": "1134",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 7.057,
+      "credits": 0.31943930348258703,
+      "raw_content": "2"
+    },
+    {
+      "pos": 172,
+      "id": "471",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.377,
+      "credits": 0.28702338308457714,
+      "raw_content": "1"
+    },
+    {
+      "pos": 173,
+      "id": "1205",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 10.347,
+      "credits": 0.3532207296849088,
+      "raw_content": "2"
+    },
+    {
+      "pos": 174,
+      "id": "14",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 2.308,
+      "credits": 0.26912338308457706,
+      "raw_content": "2"
+    },
+    {
+      "pos": 175,
+      "id": "145",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 5.2,
+      "credits": 0.29913482587064677,
+      "raw_content": "2"
+    },
+    {
+      "pos": 176,
+      "id": "120",
+      "gold": "2",
+      "pred": "1",
+      "correct": false,
+      "e2e_s": 4.465,
+      "credits": 0.30094560530679937,
+      "raw_content": "1"
+    },
+    {
+      "pos": 177,
+      "id": "468",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 13.741,
+      "credits": 0.20134986733001653,
+      "raw_content": "2"
+    },
+    {
+      "pos": 178,
+      "id": "138",
+      "gold": "1",
+      "pred": "2",
+      "correct": false,
+      "e2e_s": 100.713,
+      "credits": 0.7897280762852404,
+      "raw_content": "2"
+    },
+    {
+      "pos": 179,
+      "id": "64",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 41.883,
+      "credits": 0.24987514096185745,
+      "raw_content": "2"
+    },
+    {
+      "pos": 180,
+      "id": "676",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 9.936,
+      "credits": 0.1610674461028192,
+      "raw_content": "2"
+    },
+    {
+      "pos": 181,
+      "id": "1052",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 17.022,
+      "credits": 0.2152720895522388,
+      "raw_content": "2"
+    },
+    {
+      "pos": 182,
+      "id": "487",
+      "gold": "2",
+      "pred": "1",
+      "correct": false,
+      "e2e_s": 5.374,
+      "credits": 0.31555058043117745,
+      "raw_content": "1"
+    },
+    {
+      "pos": 183,
+      "id": "570",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.27,
+      "credits": 0.2825706467661691,
+      "raw_content": "1"
+    },
+    {
+      "pos": 184,
+      "id": "994",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 4.349,
+      "credits": 0.29453366500829187,
+      "raw_content": "1"
+    },
+    {
+      "pos": 185,
+      "id": "438",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 8.903,
+      "credits": 0.2921588723051409,
+      "raw_content": "2"
+    },
+    {
+      "pos": 186,
+      "id": "270",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 15.563,
+      "credits": 0.2053573300165837,
+      "raw_content": "1"
+    },
+    {
+      "pos": 187,
+      "id": "1169",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.522,
+      "credits": 0.2777320066334992,
+      "raw_content": "1"
+    },
+    {
+      "pos": 188,
+      "id": "1180",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 125.819,
+      "credits": 1.2608042620232172,
+      "raw_content": "1"
+    },
+    {
+      "pos": 189,
+      "id": "968",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 45.476,
+      "credits": 0.26190177446102825,
+      "raw_content": "2"
+    },
+    {
+      "pos": 190,
+      "id": "497",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 6.524,
+      "credits": 0.2948898839137645,
+      "raw_content": "1"
+    },
+    {
+      "pos": 191,
+      "id": "833",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 45.683,
+      "credits": 0.21354293532338303,
+      "raw_content": "1"
+    },
+    {
+      "pos": 192,
+      "id": "389",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 12.387,
+      "credits": 0.16647009950248756,
+      "raw_content": "1"
+    },
+    {
+      "pos": 193,
+      "id": "193",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 3.399,
+      "credits": 0.2862812603648424,
+      "raw_content": "2"
+    },
+    {
+      "pos": 194,
+      "id": "882",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 4.073,
+      "credits": 0.29082305140961856,
+      "raw_content": "1"
+    },
+    {
+      "pos": 195,
+      "id": "725",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 3.626,
+      "credits": 0.2743479270315091,
+      "raw_content": "1"
+    },
+    {
+      "pos": 196,
+      "id": "867",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 9.905,
+      "credits": 0.13702266998341622,
+      "raw_content": "1"
+    },
+    {
+      "pos": 197,
+      "id": "841",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.387,
+      "credits": 0.2701029850746268,
+      "raw_content": "1"
+    },
+    {
+      "pos": 198,
+      "id": "956",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 6.589,
+      "credits": 0.10229132669983418,
+      "raw_content": "1"
+    },
+    {
+      "pos": 199,
+      "id": "110",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "e2e_s": 4.82,
+      "credits": 0.2968787728026534,
+      "raw_content": "2"
+    }
+  ]
+}

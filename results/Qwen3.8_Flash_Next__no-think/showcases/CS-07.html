@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Verdant Flux — Raymarching-Plasma</title>
+<style>
+  :root{
+    --bg:#04100b;
+    --ink:#eaf6ec;
+    --muted:#8fb3a0;
+    --gold:#e9c46a;
+    --gold-2:#f6d98a;
+    --emerald:#37d99a;
+    --line:rgba(233,196,106,.22);
+    --panel:rgba(6,20,14,.62);
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--serif);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+
+  /* ---- HUD ---- */
+  .hud{
+    position:fixed;inset:0;z-index:2;pointer-events:none;
+    display:grid;
+    grid-template-rows:auto 1fr auto;
+    padding:clamp(16px,3vw,40px);
+    gap:16px;
+  }
+  .hud::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 50% 120%, rgba(0,0,0,.55), transparent 60%),
+      radial-gradient(90% 60% at 50% -10%, rgba(0,0,0,.45), transparent 55%);
+  }
+  .hud > *{position:relative}
+
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+  .brand{max-width:min(52ch,60vw)}
+  .kicker{
+    font-family:var(--mono);font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--gold);opacity:.85;margin-bottom:10px;
+  }
+  h1{
+    font-size:clamp(2.6rem,7.5vw,5.6rem);
+    line-height:.92;font-weight:600;letter-spacing:-.02em;
+    text-shadow:0 2px 40px rgba(0,0,0,.6);
+  }
+  h1 em{font-style:italic;color:var(--gold-2)}
+  .sub{
+    margin-top:14px;font-size:clamp(.95rem,1.4vw,1.12rem);line-height:1.55;
+    color:var(--muted);max-width:44ch;
+  }
+  .sub b{color:var(--ink);font-weight:600}
+
+  .stats{
+    display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;justify-content:flex-end;
+  }
+  .stat{
+    background:var(--panel);border:1px solid var(--line);
+    padding:10px 14px;min-width:96px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .stat .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-family:var(--mono);font-size:1.5rem;font-weight:600;color:var(--gold-2);line-height:1}
+  .stat .v small{font-size:.7rem;color:var(--muted);font-weight:400}
+  .stat.fps .v{color:var(--emerald)}
+  .stat.fps.warn .v{color:var(--gold)}
+  .stat.fps.bad .v{color:#e88a6a}
+
+  .bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+  .hint{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);
+    text-transform:uppercase;max-width:34ch;line-height:1.7;
+  }
+  .hint span{color:var(--gold)}
+
+  /* ---- Console ---- */
+  .console{
+    pointer-events:auto;
+    width:min(360px,92vw);
+    background:var(--panel);
+    border:1px solid var(--line);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+    padding:18px 18px 16px;
+    position:relative;
+  }
+  .console::before{
+    content:"";position:absolute;left:0;top:0;height:100%;width:3px;
+    background:linear-gradient(var(--gold),var(--emerald));
+  }
+  .console h2{
+    font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:16px;display:flex;align-items:center;gap:8px;
+  }
+  .console h2::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .ctrl{margin-bottom:16px}
+  .ctrl:last-of-type{margin-bottom:18px}
+  .ctrl .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .ctrl label{font-size:.98rem;letter-spacing:.01em}
+  .ctrl .val{font-family:var(--mono);font-size:.82rem;color:var(--gold-2)}
+  .ctrl .val b{color:var(--ink);font-weight:600}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:3px;border-radius:2px;
+    background:linear-gradient(90deg,var(--emerald),var(--gold));
+    box-shadow:0 0 12px rgba(55,217,154,.35);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-6.5px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff,var(--gold) 55%,#b8860b);
+    border:1px solid rgba(0,0,0,.4);
+    box-shadow:0 0 0 4px rgba(233,196,106,.14),0 2px 8px rgba(0,0,0,.5);
+    transition:box-shadow .18s,transform .18s;
+  }
+  input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 7px rgba(233,196,106,.2),0 2px 10px rgba(0,0,0,.6)}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+  input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--emerald),var(--gold))}
+  input[type=range]::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.4);
+    background:radial-gradient(circle at 35% 30%,#fff,var(--gold) 55%,#b8860b);
+    box-shadow:0 0 0 4px rgba(233,196,106,.14);
+  }
+
+  .actions{display:flex;gap:10px;align-items:center}
+  button{
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink);background:rgba(255,255,255,.04);
+    border:1px solid var(--line);padding:10px 14px;cursor:pointer;
+    transition:background .2s,border-color .2s,color .2s,transform .1s;
+  }
+  button:hover{background:rgba(233,196,106,.12);border-color:var(--gold);color:var(--gold-2)}
+  button:active{transform:translateY(1px)}
+  button .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--emerald);margin-right:7px;box-shadow:0 0 8px var(--emerald)}
+  button.paused .dot{background:#e88a6a;box-shadow:0 0 8px #e88a6a}
+  .fps-mini{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .fps-mini b{color:var(--emerald)}
+
+  .err{
+    position:fixed;inset:0;z-index:5;display:none;place-items:center;text-align:center;padding:40px;
+    background:var(--bg);color:var(--muted);font-family:var(--mono);font-size:14px;line-height:1.7;
+  }
+  .err.show{display:grid}
+  .err b{color:var(--gold)}
+
+  @media (max-width:640px){
+    .stats{display:none}
+    .hint{display:none}
+    .console{width:100%}
+    .bottom{align-items:stretch}
+  }
+</style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+
+  <div class="hud">
+    <header class="top">
+      <div class="brand">
+        <div class="kicker">WebGL2 · Raymarching · FBM-Plasma</div>
+        <h1>Verdant <em>Flux</em></h1>
+        <p class="sub">Eine flüssige, organische Landschaft aus <b>Smaragdgrün</b> und <b>Gold</b> — prozedural im Fragment-Shader gerendert. Bewege den Zeiger, um die Strömung zu lenken.</p>
+      </div>
+      <div class="stats">
+        <div class="stat fps" id="fpsCard">
+          <span class="k">Bilder / s</span>
+          <span class="v"><span id="fps">60</span></span>
+        </div>
+        <div class="stat">
+          <span class="k">Schritte</span>
+          <span class="v" id="steps">120</span>
+        </div>
+        <div class="stat">
+          <span class="k">Auflösung</span>
+          <span class="v"><span id="res">0</span><small>px</small></span>
+        </div>
+      </div>
+    </header>
+
+    <div></div>
+
+    <footer class="bottom">
+      <p class="hint">
+        <span>◐</span> Zeiger bewegt die Strömung<br>
+        <span>⏎</span> Leertaste pausiert<br>
+        <span>⌘</span> Regler steuern Tempo &amp; Komplexität
+      </p>
+
+      <section class="console" aria-label="Steuerung">
+        <h2>Steuerung</h2>
+
+        <div class="ctrl">
+          <div class="row">
+            <label for="speed">Geschwindigkeit</label>
+            <span class="val"><b id="speedVal">1.00</b>×</span>
+          </div>
+          <input id="speed" type="range" min="0" max="3" step="0.01" value="1">
+        </div>
+
+        <div class="ctrl">
+          <div class="row">
+            <label for="complexity">Komplexität</label>
+            <span class="val"><b id="complexVal">0.50</b> · <span id="octVal">4</span> Oktaven</span>
+          </div>
+          <input id="complexity" type="range" min="0" max="1" step="0.01" value="0.5">
+        </div>
+
+        <div class="actions">
+          <button id="pause"><span class="dot"></span>Pause</button>
+          <button id="reset">Zurücksetzen</button>
+          <span class="fps-mini">FPS <b id="fpsMini">60</b></span>
+        </div>
+      </section>
+    </footer>
+  </div>
+
+  <div class="err" id="err">
+    <div>
+      <b>WebGL2 nicht verfügbar.</b><br>
+      Dieser Browser unterstützt kein WebGL2.<br>
+      Bitte einen aktuellen Browser verwenden.
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', {antialias:false, alpha:false, powerPreference:'high-performance'});
+  if(!gl){ document.getElementById('err').classList.add('show'); return; }
+
+  /* ---------- Shaders ---------- */
+  const VS = `#version 300 es
+  precision highp float;
+  void main(){
+    vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+    gl_Position = vec4(p*2.0-1.0, 0.0, 1.0);
+  }`;
+
+  const FS = `#version 300 es
+  precision highp float;
+  out vec4 fragColor;
+
+  uniform vec2  uRes;
+  uniform float uTime;
+  uniform float uSpeed;
+  uniform float uComplexity;
+  uniform vec2  uMouse;
+
+  #define MAX_STEPS 120
+  #define MAX_DIST  42.0
+  #define SURF      0.0016
+
+  float hash(vec3 p){
+    p = fract(p*0.3183099 + vec3(0.1,0.2,0.3));
+    p *= 17.0;
+    return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
+  }
+  float noise(vec3 x){
+    vec3 i = floor(x), f = fract(x);
+    f = f*f*(3.0-2.0*f);
+    return mix(mix(mix(hash(i+vec3(0,0,0)),hash(i+vec3(1,0,0)),f.x),
+                   mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+               mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),
+                   mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
+  }
+  float fbm(vec3 p){
+    float v=0.0, a=0.5;
+    for(int i=0;i<6;i++){
+      v += a*noise(p);
+      p = p*2.02 + vec3(1.7,9.2,4.1);
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  // organische, flüssige Plasma-Landschaft
+  float map(vec3 p){
+    float t = uTime*0.16;
+    float freq = mix(0.55, 1.35, uComplexity);
+    float amp  = mix(1.15, 2.35, uComplexity);
+    vec3 q = p*freq;
+    q += vec3(0.0, t*1.4, 0.0);
+    float n = fbm(q + fbm(q*0.5 + t)*0.7);
+    float d = p.y - (n*2.0-1.0)*amp;
+    d -= 0.35*fbm(p*0.35 + vec3(0.0,t*0.5,0.0));
+    return d;
+  }
+
+  vec3 calcNormal(vec3 p){
+    vec2 e = vec2(0.0012,0.0);
+    return normalize(vec3(
+      map(p+e.xyy)-map(p-e.xyy),
+      map(p+e.yxy)-map(p-e.yxy),
+      map(p+e.yyx)-map(p-e.yyx)));
+  }
+
+  float softShadow(vec3 ro, vec3 rd, float mint, float maxt, float k){
+    float res=1.0, t=mint;
+    for(int i=0;i<24;i++){
+      float h = map(ro+rd*t);
+      if(h<0.001) return 0.0;
+      res = min(res, k*h/t);
+      t += clamp(h,0.02,0.5);
+      if(t>maxt) break;
+    }
+    return clamp(res,0.0,1.0);
+  }
+
+  float ao(vec3 p, vec3 n){
+    float occ=0.0, sca=1.0;
+    for(int i=0;i<5;i++){
+      float h = 0.02 + 0.12*float(i);
+      float d = map(p + n*h);
+      occ += (h-d)*sca;
+      sca *= 0.72;
+    }
+    return clamp(1.0-2.0*occ,0.0,1.0);
+  }
+
+  vec3 sky(vec3 rd){
+    float h = clamp(rd.y*0.5+0.5,0.0,1.0);
+    vec3 top = vec3(0.02,0.07,0.06);
+    vec3 hor = vec3(0.10,0.20,0.15);
+    vec3 c = mix(hor, top, pow(h,0.7));
+    float glow = pow(max(0.0, dot(rd, normalize(vec3(0.35,0.12,0.93)))), 6.0);
+    c += vec3(0.55,0.42,0.16)*glow*0.55;
+    return c;
+  }
+
+  void main(){
+    vec2 uv = (gl_FragCoord.xy - 0.5*uRes)/uRes.y;
+
+    vec3 ro = vec3(0.0, 1.7, 6.0);
+    ro.x += uMouse.x*1.6;
+    ro.y += uMouse.y*0.7;
+    vec3 ta = vec3(0.0, 0.15, 0.0);
+    ta.x += uMouse.x*1.2;
+
+    vec3 fw = normalize(ta-ro);
+    vec3 rt = normalize(cross(vec3(0.0,1.0,0.0), fw));
+    vec3 up = cross(fw, rt);
+    vec3 rd = normalize(fw*1.5 + uv.x*rt + uv.y*up);
+
+    float t = 0.0, d, hit = 0.0;
+    for(int i=0;i<MAX_STEPS;i++){
+      vec3 p = ro + rd*t;
+      d = map(p);
+      if(d < SURF){ hit = 1.0; break; }
+      t += d*0.85;
+      if(t > MAX_DIST) break;
+    }
+
+    vec3 col;
+    if(hit > 0.5){
+      vec3 p = ro + rd*t;
+      vec3 n = calcNormal(p);
+
+      float freq = mix(0.55,1.35,uComplexity);
+      float hgt = clamp((p.y + 2.4)/4.8, 0.0, 1.0);
+      float det = fbm(p*freq*1.6 + uTime*0.1);
+
+      vec3 emerald = vec3(0.03,0.30,0.20);
+      vec3 jade    = vec3(0.10,0.55,0.36);
+      vec3 gold    = vec3(0.85,0.62,0.18);
+      vec3 cream   = vec3(1.00,0.90,0.55);
+
+      vec3 base = mix(emerald, jade, smoothstep(0.15,0.62,hgt));
+      base = mix(base, gold,  smoothstep(0.55,0.92,hgt));
+      base = mix(base, cream, smoothstep(0.86,1.0,hgt)*0.55);
+      base += gold * smoothstep(0.55,0.95,det) * 0.22;
+
+      vec3 L = normalize(vec3(0.35,0.55,0.93));
+      float dif = clamp(dot(n,L),0.0,1.0);
+      float sh  = softShadow(p+n*0.02, L, 0.02, 12.0, 12.0);
+      float aoF = ao(p,n);
+      float rim = pow(1.0 - clamp(dot(n,-rd),0.0,1.0), 3.0);
+
+      vec3 amb = mix(vec3(0.02,0.06,0.05), vec3(0.06,0.12,0.09), n.y*0.5+0.5);
+      col  = base*amb*aoF;
+      col += base*dif*sh*vec3(1.0,0.85,0.55)*1.15;
+      col += gold*rim*0.55*aoF;
+      col += vec3(0.10,0.35,0.25)*pow(clamp(dot(n,normalize(vec3(-0.5,0.2,-0.8))),0.0,1.0),2.0)*0.25;
+
+      float fog = 1.0 - exp(-t*0.035);
+      col = mix(col, sky(rd), fog);
+    } else {
+      col = sky(rd);
+    }
+
+    // Tonemapping + Vignette + Filmkorn
+    col = col/(col+vec3(1.0));
+    col = pow(col, vec3(0.4545));
+    vec2 q = gl_FragCoord.xy/uRes;
+    col *= 0.55 + 0.45*pow(16.0*q.x*q.y*(1.0-q.x)*(1.0-q.y), 0.22);
+    col += (hash(vec3(gl_FragCoord.xy, uTime))-0.5)*0.02;
+
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  /* ---------- Compile ---------- */
+  function compile(type, src){
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+      console.error(gl.getShaderInfoLog(s));
+      document.getElementById('err').classList.add('show');
+      throw new Error('Shader compile failed');
+    }
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog, gl.LINK_STATUS)){
+    console.error(gl.getProgramInfoLog(prog));
+    document.getElementById('err').classList.add('show');
+    return;
+  }
+  gl.useProgram(prog);
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  const U = {
+    res: gl.getUniformLocation(prog,'uRes'),
+    time: gl.getUniformLocation(prog,'uTime'),
+    speed: gl.getUniformLocation(prog,'uSpeed'),
+    complexity: gl.getUniformLocation(prog,'uComplexity'),
+    mouse: gl.getUniformLocation(prog,'uMouse')
+  };
+
+  /* ---------- State ---------- */
+  let speed = 1.0, complexity = 0.5;
+  let paused = false;
+  let simTime = 0, last = performance.now();
+  let mouse = {x:0, y:0}, mouseT = {x:0, y:0};
+  let renderScale = 1.0;
+
+  /* ---------- Resize ---------- */
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(canvas.clientWidth  * dpr * renderScale));
+    const h = Math.max(1, Math.floor(canvas.clientHeight * dpr * renderScale));
+    if(canvas.width !== w || canvas.height !== h){
+      canvas.width = w; canvas.height = h;
+      gl.viewport(0,0,w,h);
+      document.getElementById('res').textContent = w + '×' + h;
+    }
+  }
+  window.addEventListener('resize', resize);
+
+  /* ---------- Pointer ---------- */
+  window.addEventListener('pointermove', (e)=>{
+    mouseT.x = (e.clientX / window.innerWidth)  * 2 - 1;
+    mouseT.y = -((e.clientY / window.innerHeight) * 2 - 1);
+  }, {passive:true});
+  window.addEventListener('pointerleave', ()=>{ mouseT.x = 0; mouseT.y = 0; });
+
+  /* ---------- Controls ---------- */
+  const speedEl = document.getElementById('speed');
+  const complexEl = document.getElementById('complexity');
+  const speedVal = document.getElementById('speedVal');
+  const complexVal = document.getElementById('complexVal');
+  const octVal = document.getElementById('octVal');
+  const stepsEl = document.getElementById('steps');
+
+  function syncComplexity(){
+    const oct = Math.round(3 + complexity*3);
+    octVal.textContent = oct;
+    stepsEl.textContent = 60 + Math.round(complexity*60);
+  }
+  speedEl.addEventListener('input', ()=>{
+    speed = parseFloat(speedEl.value);
+    speedVal.textContent = speed.toFixed(2);
+  });
+  complexEl.addEventListener('input', ()=>{
+    complexity = parseFloat(complexEl.value);
+    complexVal.textContent = complexity.toFixed(2);
+    syncComplexity();
+  });
+
+  const pauseBtn = document.getElementById('pause');
+  function togglePause(){
+    paused = !paused;
+    pauseBtn.classList.toggle('paused', paused);
+    pauseBtn.innerHTML = '<span class="dot"></span>' + (paused ? 'Fortsetzen' : 'Pause');
+  }
+  pauseBtn.addEventListener('click', togglePause);
+  window.addEventListener('keydown', (e)=>{
+    if(e.code === 'Space'){ e.preventDefault(); togglePause(); }
+  });
+
+  document.getElementById('reset').addEventListener('click', ()=>{
+    speed = 1.0; complexity = 0.5;
+    speedEl.value = 1; complexEl.value = 0.5;
+    speedVal.textContent = '1.00'; complexVal.textContent = '0.50';
+    mouseT.x = 0; mouseT.y = 0;
+    syncComplexity();
+  });
+
+  /* ---------- FPS + adaptive quality ---------- */
+  const fpsEl = document.getElementById('fps');
+  const fpsMini = document.getElementById('fpsMini');
+  const fpsCard = document.getElementById('fpsCard');
+  let frames = 0, fpsAccum = 0, lastFps = performance.now();
+  let lowStreak = 0, highStreak = 0;
+
+  function updateFps(now){
+    frames++;
+    if(now - lastFps >= 500){
+      const fps = Math.round(frames * 1000 / (now - lastFps));
+      fpsEl.textContent = fps;
+      fpsMini.textContent = fps;
+      fpsCard.classList.toggle('warn', fps < 45 && fps >= 28);
+      fpsCard.classList.toggle('bad', fps < 28);
+      frames = 0; lastFps = now;
+
+      // adaptive Auflösung
+      if(fps < 30){ lowStreak++; highStreak = 0; }
+      else if(fps > 55){ highStreak++; lowStreak = 0; }
+      else { lowStreak = 0; highStreak = 0; }
+
+      if(lowStreak >= 2 && renderScale > 0.55){
+        renderScale = Math.max(0.55, renderScale - 0.15);
+        lowStreak = 0; resize();
+      } else if(highStreak >= 4 && renderScale < 1.0){
+        renderScale = Math.min(1.0, renderScale + 0.1);
+        highStreak = 0; resize();
+      }
+    }
+  }
+
+  /* ---------- Loop ---------- */
+  function frame(now){
+    const dt = Math.min((now - last)/1000, 0.05);
+    last = now;
+    if(!paused) simTime += dt * speed;
+
+    mouse.x += (mouseT.x - mouse.x) * 0.06;
+    mouse.y += (mouseT.y - mouse.y) * 0.06;
+
+    resize();
+    gl.uniform2f(U.res, canvas.width, canvas.height);
+    gl.uniform1f(U.time, simTime);
+    gl.uniform1f(U.speed, speed);
+    gl.uniform1f(U.complexity, complexity);
+    gl.uniform2f(U.mouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    updateFps(now);
+    requestAnimationFrame(frame);
+  }
+
+  syncComplexity();
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

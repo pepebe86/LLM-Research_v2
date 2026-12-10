@@ -1,0 +1,1016 @@
+{
+  "model": "grok-4.7 (Kiro)",
+  "benchmark": "GSM8K",
+  "sample_size": 100,
+  "dataset_total": 1319,
+  "accuracy": 96.0,
+  "correct": 96,
+  "total": 100,
+  "sum_e2e_s": 557.44,
+  "wall_s": 363.4,
+  "total_credits": 29.8176,
+  "updated_at": "2026-12-09T21:00:00.230363+00:00",
+  "offline_no_tools": true,
+  "results": [
+    {
+      "pos": 0,
+      "id": "1309",
+      "gold": "2280",
+      "pred": "2180",
+      "correct": false,
+      "e2e_s": 2.744,
+      "credits": 0.3002628524046434,
+      "raw_content": "Alexandra raises $430. Kim raises $320 more than Alexandra, so Kim raises \\(430 + 320 = 750\\).\n\nSarah raises $300. Maryam raises $400 more than Sarah, so Maryam raises \\(300 + 400 = 700\\).\n\nThe total raised is \\(430 + 750 + 300 + 700 = 2180\\).\n\n#### 2180"
+    },
+    {
+      "pos": 1,
+      "id": "228",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.684,
+      "credits": 0.29420713101160856,
+      "raw_content": "Kalinda places 4 pieces per minute. Her mom places half as many, which is 2 pieces per minute. Together they place \\(4 + 2 = 6\\) pieces per minute. The puzzle has 360 pieces, so it takes \\(360 / 6 = 60\\) minutes, or \\(60 / 60 = 1\\) hour.\n\n#### 1"
+    },
+    {
+      "pos": 2,
+      "id": "51",
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "e2e_s": 4.333,
+      "credits": 0.09293633499170811,
+      "raw_content": "Tom sails from 1 PM to 4 PM, which is 3 hours, at 10 miles per hour. The distance traveled one way is \\(10 \\times 3 = 30\\) miles. Returning at 6 miles per hour takes \\(30 / 6 = 5\\) hours.\n\n#### 5"
+    },
+    {
+      "pos": 3,
+      "id": "563",
+      "gold": "12",
+      "pred": "12",
+      "correct": true,
+      "e2e_s": 3.705,
+      "credits": 0.30768407960199,
+      "raw_content": "One son is 12 years old, and the other is 4 years younger, so he is 12 - 4 = 8 years old. James needs 12 + 8 = 20 candles in total. Each pack contains 5 candles and costs $3, so he needs 20 / 5 = 4 packs. The total cost is 4 * 3 = 12 dollars. #### 12"
+    },
+    {
+      "pos": 4,
+      "id": "501",
+      "gold": "273",
+      "pred": "273",
+      "correct": true,
+      "e2e_s": 2.292,
+      "credits": 0.2935540630182421,
+      "raw_content": "Mariah used \\(\\frac{1}{4}\\) of a skein and her grandma used \\(\\frac{1}{2}\\) of a skein. Together they used \\(\\frac{1}{4} + \\frac{1}{2} = \\frac{1}{4} + \\frac{2}{4} = \\frac{3}{4}\\) of a skein. There are 364 yards in a skein, so they used \\(\\frac{3}{4} \\times 364 = 273\\) yards. #### 273"
+    },
+    {
+      "pos": 5,
+      "id": "457",
+      "gold": "45",
+      "pred": "45",
+      "correct": true,
+      "e2e_s": 2.697,
+      "credits": 0.2976208955223881,
+      "raw_content": "Katelyn initially saw 50 fairies. Half as many as that is \\(50 / 2 = 25\\), so 25 more fairies arrived and joined them, for a total of \\(50 + 25 = 75\\). After 30 fairies flew away, \\(75 - 30 = 45\\) fairies remained.\n\n#### 45"
+    },
+    {
+      "pos": 6,
+      "id": "285",
+      "gold": "21",
+      "pred": "21",
+      "correct": true,
+      "e2e_s": 1.721,
+      "credits": 0.2796021558872305,
+      "raw_content": "Ann is 9 years old. Her brother is twice her age, so he is 9 * 2 = 18 years old. In 3 years, he will be 18 + 3 = 21 years old. #### 21"
+    },
+    {
+      "pos": 7,
+      "id": "209",
+      "gold": "145",
+      "pred": "145",
+      "correct": true,
+      "e2e_s": 6.249,
+      "credits": 0.3651243781094527,
+      "raw_content": "Half a dozen plates is 6 plates.  \nThe total cost of the plates is \\(6 \\times 6000 = 36000\\).  \nTwenty dozen cups cost \\(36000 - 1200 = 34800\\).  \nTwenty dozen is \\(20 \\times 12 = 240\\) cups.  \nThe cost of each cup is \\(34800 / 240 = 145\\).\n\n#### 145"
+    },
+    {
+      "pos": 8,
+      "id": "1116",
+      "gold": "60",
+      "pred": "60",
+      "correct": true,
+      "e2e_s": 1.939,
+      "credits": 0.2802255389718076,
+      "raw_content": "Last year there were 50 students. A 20% increase is 0.20 × 50 = 10 more students. So this year there are 50 + 10 = 60 students. #### 60"
+    },
+    {
+      "pos": 9,
+      "id": "178",
+      "gold": "122",
+      "pred": "122",
+      "correct": true,
+      "e2e_s": 2.397,
+      "credits": 0.2937321724709784,
+      "raw_content": "Bo has 40 crabs. Monic has 4 fewer crabs than Bo, so Monic has 40 - 4 = 36 crabs. Rani has 10 more crabs than Monic, so Rani has 36 + 10 = 46 crabs. Together they have 40 + 36 + 46 = 122 crabs. #### 122"
+    },
+    {
+      "pos": 10,
+      "id": "1209",
+      "gold": "29",
+      "pred": "29",
+      "correct": true,
+      "e2e_s": 2.658,
+      "credits": 0.30100497512437807,
+      "raw_content": "The low setting removes 1 liter of water per day. The medium setting removes twice as much as the low setting, so \\(2 \\times 1 = 2\\) liters per day. The high setting removes twice as much as the medium setting, so \\(2 \\times 2 = 4\\) liters per day.\n\nBrian ran the dehumidifier for 3 days on low, which removed \\(3 \\times 1 = 3\\) liters. He then ran it for 3 days on medium, which removed \\(3 \\times 2 = 6\\) liters. He then ran it for 5 days on high, which removed \\(5 \\times 4 = 20\\) liters.\n\nThe total amount of water removed is \\(3 + 6 + 20 = 29\\) liters.\n\n#### 29"
+    },
+    {
+      "pos": 11,
+      "id": "864",
+      "gold": "80",
+      "pred": "80",
+      "correct": true,
+      "e2e_s": 2.534,
+      "credits": 0.2911495854063018,
+      "raw_content": "There were 600 burritos ordered. The 50 students each received 10 burritos, so they received \\(50 \\times 10 = 500\\) burritos in total. Mr. George ate 20 burritos, so \\(500 + 20 = 520\\) burritos were eaten altogether. Therefore, the number of leftover burritos is \\(600 - 520 = 80\\).\n\n#### 80"
+    },
+    {
+      "pos": 12,
+      "id": "65",
+      "gold": "36",
+      "pred": "36",
+      "correct": true,
+      "e2e_s": 2.559,
+      "credits": 0.2940290215588723,
+      "raw_content": "Jim spends 2 hours watching TV. He reads for half as long, which is \\(2 / 2 = 1\\) hour. Together that is \\(2 + 1 = 3\\) hours each time he does this. He does this 3 times a week, so \\(3 \\times 3 = 9\\) hours per week. Over 4 weeks that is \\(4 \\times 9 = 36\\) hours.\n\n#### 36"
+    },
+    {
+      "pos": 13,
+      "id": "61",
+      "gold": "1430",
+      "pred": "1430",
+      "correct": true,
+      "e2e_s": 3.038,
+      "credits": 0.30391409618573795,
+      "raw_content": "Janet pays $500 for materials and $800 for the jeweler, for a subtotal of $500 + $800 = $1300. She then pays 10% of that amount for insurance, which is $0.1 \\times 1300 = $130. The total cost is $1300 + $130 = $1430.\n\n#### 1430"
+    },
+    {
+      "pos": 14,
+      "id": "191",
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "e2e_s": 2.294,
+      "credits": 0.28749834162520727,
+      "raw_content": "One duck needs 3.5 pounds of insects each week. A flock of 10 ducks therefore needs \\(10 \\times 3.5 = 35\\) pounds per week. There are 7 days in a week, so the flock needs \\(35 \\div 7 = 5\\) pounds per day.\n\n#### 5"
+    },
+    {
+      "pos": 15,
+      "id": "447",
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "e2e_s": 1.92,
+      "credits": 0.284559535655058,
+      "raw_content": "Joey starts with 214 points and scores 26, so he has 214 + 26 = 240. Marcy starts with 225 and scores 10, so she has 225 + 10 = 235. Joey is ahead by 240 - 235 = 5 points. #### 5"
+    },
+    {
+      "pos": 16,
+      "id": "476",
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "e2e_s": 2.506,
+      "credits": 0.28690464344941957,
+      "raw_content": "Sarah spent $300 on books that cost $15 each, so she bought 300 / 15 = 20 books. She gave an equal number of these books to her 4 kids, so each child got 20 / 4 = 5 books. #### 5"
+    },
+    {
+      "pos": 17,
+      "id": "1034",
+      "gold": "66",
+      "pred": "66",
+      "correct": true,
+      "e2e_s": 2.357,
+      "credits": 0.286785903814262,
+      "raw_content": "Ted buys 3 books for 16 dollars each, so he spends 3 × 16 = 48 dollars on books. He also buys 3 pencils for 6 dollars each, so he spends 3 × 6 = 18 dollars on pencils. In total he spends 48 + 18 = 66 dollars. #### 66"
+    },
+    {
+      "pos": 18,
+      "id": "1232",
+      "gold": "15",
+      "pred": "15",
+      "correct": true,
+      "e2e_s": 2.396,
+      "credits": 0.28809203980099496,
+      "raw_content": "Eve originally had 20 pomelos. She is left with \\( \\frac{1}{4} \\) of that amount, which is \\( \\frac{20}{4} = 5 \\) pomelos. Therefore she gave away \\( 20 - 5 = 15 \\) pomelos. #### 15"
+    },
+    {
+      "pos": 19,
+      "id": "54",
+      "gold": "40",
+      "pred": "40",
+      "correct": true,
+      "e2e_s": 3.707,
+      "credits": 0.3145116086235489,
+      "raw_content": "The sisters are bringing home 7 adopted kittens. Patchy has had thrice that number, which is \\(3 \\times 7 = 21\\) kittens. Trixie has had 12 kittens. The new kittens total \\(21 + 12 = 33\\). Adding the adopted kittens gives \\(7 + 33 = 40\\) kittens in all.\n\n#### 40"
+    },
+    {
+      "pos": 20,
+      "id": "1149",
+      "gold": "93",
+      "pred": "93",
+      "correct": true,
+      "e2e_s": 2.096,
+      "credits": 0.2836986733001658,
+      "raw_content": "Jen has 3 fish, and each needs $1 of food per day, so she spends 3 × 1 = $3 per day. May has 31 days, so she spends 3 × 31 = $93 in total. #### 93"
+    },
+    {
+      "pos": 21,
+      "id": "407",
+      "gold": "2000",
+      "pred": "2000",
+      "correct": true,
+      "e2e_s": 4.554,
+      "credits": 0.32979933665008293,
+      "raw_content": "Elliott's daily goal is 10,000 steps. Half of that goal, completed on the walks to and from school, is 5,000 steps. Adding the 1,000 steps from the walk with his friend gives 6,000 steps before the jog.\n\nAfter the jog he had 2,000 steps remaining, so he had completed \\(10{,}000 - 2{,}000 = 8{,}000\\) steps in total by then. The jog therefore accounts for \\(8{,}000 - 6{,}000 = 2{,}000\\) steps.\n\n#### 2000"
+    },
+    {
+      "pos": 22,
+      "id": "859",
+      "gold": "1520",
+      "pred": "1520",
+      "correct": true,
+      "e2e_s": 2.448,
+      "credits": 0.290704311774461,
+      "raw_content": "Rafaela received tips from 40 customers at $20 each, so she received \\(40 \\times 20 = 800\\) dollars.  \nJulieta received 10% less than Rafaela, which is \\(800 \\times 0.9 = 720\\) dollars.  \nTogether they received \\(800 + 720 = 1520\\) dollars.  \n#### 1520"
+    },
+    {
+      "pos": 23,
+      "id": "451",
+      "gold": "11050",
+      "pred": "11050",
+      "correct": true,
+      "e2e_s": 2.55,
+      "credits": 0.29678971807628524,
+      "raw_content": "The original cost to fill one balloon was \\(900 / 20 = 45\\) dollars. After the price increase of \\(20\\) dollars, the new cost per balloon was \\(45 + 20 = 65\\) dollars. Bentley therefore paid \\(170 \\times 65 = 11050\\) dollars.\n\n#### 11050"
+    },
+    {
+      "pos": 24,
+      "id": "919",
+      "gold": "90",
+      "pred": "90",
+      "correct": true,
+      "e2e_s": 3.277,
+      "credits": 0.3045374792703151,
+      "raw_content": "There are 30 students, and each sold 10 lollipops on average, so they sold \\(30 \\times 10 = 300\\) lollipops in total. Each lollipop was bought for $0.5 and sold for $0.8, so the profit per lollipop is \\(0.8 - 0.5 = 0.3\\). The total profit is \\(300 \\times 0.3 = 90\\).\n\n#### 90"
+    },
+    {
+      "pos": 25,
+      "id": "1206",
+      "gold": "40000",
+      "pred": "40000",
+      "correct": true,
+      "e2e_s": 2.497,
+      "credits": 0.2952164179104478,
+      "raw_content": "The house is worth $250,000. The loan is 40% of that value, so \\(0.4 \\times 250000 = 100000\\). He spends 60% of the loan on debts, so \\(0.6 \\times 100000 = 60000\\). The leftover amount is \\(100000 - 60000 = 40000\\).\n\n#### 40000"
+    },
+    {
+      "pos": 26,
+      "id": "569",
+      "gold": "21",
+      "pred": "21",
+      "correct": true,
+      "e2e_s": 2.225,
+      "credits": 0.28930912106135986,
+      "raw_content": "Mitchell sold 21 lemonades at $4 apiece, so he made \\(21 \\times 4 = 84\\) dollars. Liam made 63 dollars. Mitchell made \\(84 - 63 = 21\\) more dollars than Liam.  \n#### 21"
+    },
+    {
+      "pos": 27,
+      "id": "13",
+      "gold": "18",
+      "pred": "18",
+      "correct": true,
+      "e2e_s": 3.341,
+      "credits": 0.318667495854063,
+      "raw_content": "Melanie started with \\(x\\) vacuum cleaners. She sold \\(\\frac{x}{3}\\) at the green house, leaving \\(\\frac{2x}{3}\\). She then sold 2 more at the red house, leaving \\(\\frac{2x}{3} - 2\\). She sold half of those at the orange house, so the amount left is \\(\\frac{1}{2}(\\frac{2x}{3} - 2) = 5\\). Solving: \\(\\frac{2x}{3} - 2 = 10\\), so \\(\\frac{2x}{3} = 12\\), and \\(x = 18\\).\n\n#### 18"
+    },
+    {
+      "pos": 28,
+      "id": "326",
+      "gold": "14",
+      "pred": "14",
+      "correct": true,
+      "e2e_s": 3.167,
+      "credits": 0.3064076285240464,
+      "raw_content": "Let the number of people who got on at the terminal be \\(x\\).\n\nAfter the first stop, there are \\(x + 5\\) people.\n\nAt the second stop, 7 get off and 8 get on, so the number of people becomes \\(x + 5 - 7 + 8 = x + 6\\).\n\nThis equals 20, so \\(x + 6 = 20\\), and thus \\(x = 14\\).\n\n#### 14"
+    },
+    {
+      "pos": 29,
+      "id": "865",
+      "gold": "23",
+      "pred": "23",
+      "correct": true,
+      "e2e_s": 2.78,
+      "credits": 0.29720530679933665,
+      "raw_content": "There are 12 red cars.  \nGreen cars are 2 fewer than red cars, so there are \\(12 - 2 = 10\\) green cars.  \nBlue cars are 3 times the number of green cars, so there are \\(3 \\times 10 = 30\\) blue cars.  \nThe total number of red, green, and blue cars is \\(12 + 10 + 30 = 52\\).  \nYellow cars make up the rest of the 75 cars, so there are \\(75 - 52 = 23\\) yellow cars.  \n\n#### 23"
+    },
+    {
+      "pos": 30,
+      "id": "696",
+      "gold": "145",
+      "pred": "145",
+      "correct": true,
+      "e2e_s": 25.294,
+      "credits": 0.312871824212272,
+      "raw_content": "Adam has 50 points. Betty collected 30% more than Adam, so Betty has \\(50 \\times 1.3 = 65\\) points. Tom has 30 points less than Betty, so Tom has \\(65 - 30 = 35\\) points. Marta collected 3 times as many points as Tom, so Marta has \\(3 \\times 35 = 105\\) points.\n\nThe class total is \\(50 + 65 + 35 + 105 = 255\\) points. They need 400 points for the trip, so they are missing \\(400 - 255 = 145\\) points.\n\n#### 145"
+    },
+    {
+      "pos": 31,
+      "id": "318",
+      "gold": "123",
+      "pred": "123",
+      "correct": true,
+      "e2e_s": 2.393,
+      "credits": 0.2911199004975124,
+      "raw_content": "There are 30 boys. There are 3 times as many girls as boys, so there are \\(3 \\times 30 = 90\\) girls. There are \\(\\frac{1}{10}\\) as many nongendered children as boys, so there are \\(\\frac{1}{10} \\times 30 = 3\\) nongendered children. The total number of children is \\(30 + 90 + 3 = 123\\).\n\n#### 123"
+    },
+    {
+      "pos": 32,
+      "id": "440",
+      "gold": "98",
+      "pred": "98",
+      "correct": true,
+      "e2e_s": 2.829,
+      "credits": 0.2957804311774461,
+      "raw_content": "The area of the bedroom is 360 square feet, and the length is given as 3 yards. Convert the length to feet: \\(3 \\times 3 = 9\\) feet.\n\nThe width is then \\(360 \\div 9 = 40\\) feet.\n\nThe perimeter is \\(2 \\times (9 + 40) = 98\\) feet.\n\n#### 98"
+    },
+    {
+      "pos": 33,
+      "id": "689",
+      "gold": "7",
+      "pred": "7",
+      "correct": true,
+      "e2e_s": 7.661,
+      "credits": 0.12805358208955225,
+      "raw_content": "There are five lollipops that each cost $0.40, so the lollipops cost \\(5 \\times 0.40 = 2\\) dollars in total. The four candies therefore cost \\(3.20 - 2 = 1.20\\) dollars, and each candy costs \\(1.20 / 4 = 0.30\\) dollars. Ten lollipops cost \\(10 \\times 0.40 = 4\\) dollars and ten candies cost \\(10 \\times 0.30 = 3\\) dollars, so together they cost \\(4 + 3 = 7\\) dollars.\n\n#### 7"
+    },
+    {
+      "pos": 34,
+      "id": "189",
+      "gold": "34",
+      "pred": "34",
+      "correct": true,
+      "e2e_s": 3.277,
+      "credits": 0.30664510779436155,
+      "raw_content": "There are 3 friends. The tickets cost $20.25 in total. The food cost $4.50 less than the tickets, so the food cost $20.25 - $4.50 = $15.75. The rides cost $33 each and they went on 2 rides, so the rides cost $33 × 2 = $66. The total cost is $20.25 + $15.75 + $66 = $102. Split evenly, each friend paid $102 / 3 = $34.\n\n#### 34"
+    },
+    {
+      "pos": 35,
+      "id": "778",
+      "gold": "38",
+      "pred": "38",
+      "correct": true,
+      "e2e_s": 2.562,
+      "credits": 0.29628507462686565,
+      "raw_content": "Winston bought 6 pounds of peaches at $2.00 per pound, so he spent 6 × 2 = 12 dollars on peaches. He bought 8 pounds of plums at $1.00 per pound, so he spent 8 × 1 = 8 dollars on plums. He bought 6 pounds of apricots at $3.00 per pound, so he spent 6 × 3 = 18 dollars on apricots. In total he spent 12 + 8 + 18 = 38 dollars. #### 38"
+    },
+    {
+      "pos": 36,
+      "id": "198",
+      "gold": "320",
+      "pred": "320",
+      "correct": true,
+      "e2e_s": 4.894,
+      "credits": 0.34431525704809285,
+      "raw_content": "Elaine started with 20 Pokémon cards. In the first month she collected three times that amount, which is \\(3 \\times 20 = 60\\) cards. In the second month she collected 20 fewer cards than in the first month, which is \\(60 - 20 = 40\\) cards. In the third month she collected twice the combined total of the first two months, which is \\(2 \\times (60 + 40) = 200\\) cards. Adding these together with her initial cards gives \\(20 + 60 + 40 + 200 = 320\\).\n\n#### 320"
+    },
+    {
+      "pos": 37,
+      "id": "735",
+      "gold": "50",
+      "pred": "50",
+      "correct": true,
+      "e2e_s": 2.474,
+      "credits": 0.29601791044776116,
+      "raw_content": "There were 100 voters in total. Candidate A received 20% of the votes, which is \\(0.2 \\times 100 = 20\\) votes. Candidate B received 50% more votes than candidate A, which is \\(20 \\times 1.5 = 30\\) votes. The remaining votes went to candidate C: \\(100 - 20 - 30 = 50\\).\n\n#### 50"
+    },
+    {
+      "pos": 38,
+      "id": "704",
+      "gold": "50",
+      "pred": "50",
+      "correct": true,
+      "e2e_s": 2.955,
+      "credits": 0.29373217247097844,
+      "raw_content": "Gerald and Julia divided $100 in the ratio 3:2. The total number of parts is 3 + 2 = 5, so each part is worth 100 / 5 = 20. Gerald’s share is 3 × 20 = 60. After spending 10, he has 60 - 10 = 50 left. #### 50"
+    },
+    {
+      "pos": 39,
+      "id": "1236",
+      "gold": "84",
+      "pred": "84",
+      "correct": true,
+      "e2e_s": 3.866,
+      "credits": 0.3215469320066335,
+      "raw_content": "Madeline ate 6 grapes. Her brother used 5 times as many grapes as Madeline, which is \\(5 \\times 6 = 30\\) grapes. Their mother used the remaining grapes to make 4 pies, and each pie requires 12 grapes, so she used \\(4 \\times 12 = 48\\) grapes. The total number of grapes at the beginning is therefore \\(6 + 30 + 48 = 84\\).\n\n#### 84"
+    },
+    {
+      "pos": 40,
+      "id": "541",
+      "gold": "50",
+      "pred": "50",
+      "correct": true,
+      "e2e_s": 3.957,
+      "credits": 0.31421475953565503,
+      "raw_content": "April has 30 days, so each half of the month has 15 days. Let \\(x\\) be the daily savings amount in the first half. Then the daily savings amount in the second half is \\(2x\\).\n\nThe total savings equation is:\n\\[\n15x + 15 \\cdot 2x = 45x = 1125\n\\]\nSolving for \\(x\\):\n\\[\nx = 1125 / 45 = 25\n\\]\nThus, the daily amount in the second half is \\(2x = 50\\).\n\n#### 50"
+    },
+    {
+      "pos": 41,
+      "id": "88",
+      "gold": "8000",
+      "pred": "8000",
+      "correct": true,
+      "e2e_s": 2.339,
+      "credits": 0.28645936981757875,
+      "raw_content": "Marilyn's record sold 10 times as many copies as Harald's. Let \\( h \\) be the number of copies Harald sold. Then Marilyn sold \\( 10h \\) copies. Together they sold \\( h + 10h = 11h = 88000 \\) copies, so \\( h = 88000 / 11 = 8000 \\). #### 8000"
+    },
+    {
+      "pos": 42,
+      "id": "940",
+      "gold": "280",
+      "pred": "280",
+      "correct": true,
+      "e2e_s": 2.097,
+      "credits": 0.289012271973466,
+      "raw_content": "There are 8 children in each row and 7 rows for each school, so each school has \\(8 \\times 7 = 56\\) children. With 5 schools, the total number of children is \\(56 \\times 5 = 280\\).\n\n#### 280"
+    },
+    {
+      "pos": 43,
+      "id": "1098",
+      "gold": "30",
+      "pred": "30",
+      "correct": true,
+      "e2e_s": 1.927,
+      "credits": 0.2827190713101161,
+      "raw_content": "Mike is 24 years old. Martha is 4 years younger than Mike, so Martha is 24 - 4 = 20 years old. Jeff is 10 years older than Martha, so Jeff is 20 + 10 = 30 years old. #### 30"
+    },
+    {
+      "pos": 44,
+      "id": "255",
+      "gold": "192",
+      "pred": "192",
+      "correct": true,
+      "e2e_s": 143.43,
+      "credits": 0.9091186567164178,
+      "raw_content": "There are 10 stalls with 20 cows each. (The later reference to twenty stalls conflicts with this, so the number of stalls is taken to be 10.) Mr. Sylas adds 40 cows divided equally, which is \\(40 / 10 = 4\\) cows per stall. Each stall therefore has \\(20 + 4 = 24\\) cows, and 8 stalls have \\(8 \\times 24 = 192\\) cows.\n\n#### 192"
+    },
+    {
+      "pos": 45,
+      "id": "775",
+      "gold": "276",
+      "pred": "276",
+      "correct": true,
+      "e2e_s": 2.719,
+      "credits": 0.296463184079602,
+      "raw_content": "Henry needs 4 wheels for each of 57 cars, which is \\(57 \\times 4 = 228\\) wheels. He needs 2 wheels for each of 73 motorcycles, which is \\(73 \\times 2 = 146\\) wheels. The total number of wheels required is \\(228 + 146 = 374\\). With 650 wheels available, the number left over is \\(650 - 374 = 276\\).\n\n#### 276"
+    },
+    {
+      "pos": 46,
+      "id": "161",
+      "gold": "32",
+      "pred": "32",
+      "correct": true,
+      "e2e_s": 7.201,
+      "credits": 0.12576784411276953,
+      "raw_content": "Anakin caught 10 starfish, 6 sea horses, and 3 clownfish, for a total of \\(10 + 6 + 3 = 19\\).\n\nLocsin caught 5 fewer starfish than Anakin (\\(10 - 5 = 5\\)), 3 fewer sea horses than Anakin (\\(6 - 3 = 3\\)), and 2 more clownfish than Anakin (\\(3 + 2 = 5\\)), for a total of \\(5 + 3 + 5 = 13\\).\n\nTogether they caught \\(19 + 13 = 32\\).\n\n#### 32"
+    },
+    {
+      "pos": 47,
+      "id": "1130",
+      "gold": "25",
+      "pred": "25",
+      "correct": true,
+      "e2e_s": 2.707,
+      "credits": 0.302459535655058,
+      "raw_content": "There are 200 crayons, and they are placed into boxes in groups of 8, so the number of boxes is \\(200 / 8 = 25\\).\n\nThe crayons weigh \\(200 \\times 1 = 200\\) ounces in total. The boxes weigh \\(25 \\times 8 = 200\\) ounces in total. The combined weight is therefore \\(200 + 200 = 400\\) ounces.\n\nSince there are 16 ounces in a pound, the total weight in pounds is \\(400 / 16 = 25\\).\n\n#### 25"
+    },
+    {
+      "pos": 48,
+      "id": "600",
+      "gold": "10",
+      "pred": "10",
+      "correct": true,
+      "e2e_s": 2.494,
+      "credits": 0.2891903814262023,
+      "raw_content": "Jamaal starts with an 8-pound weight. Increasing it by 50% means adding \\(0.5 \\times 8 = 4\\) pounds, for a total of \\(8 + 4 = 12\\) pounds. He then uses a weight 2 pounds lighter than that, which is \\(12 - 2 = 10\\) pounds.\n\n#### 10"
+    },
+    {
+      "pos": 49,
+      "id": "1287",
+      "gold": "84",
+      "pred": "84",
+      "correct": true,
+      "e2e_s": 2.542,
+      "credits": 0.2990160862354892,
+      "raw_content": "There are 3 sisters, each aged 16, so their total age is \\(3 \\times 16 = 48\\).\n\nOne brother is 12, which is half the age of the older brother, so the older brother is \\(12 \\times 2 = 24\\).\n\nThe brothers' total age is \\(12 + 24 = 36\\).\n\nThe total age of all siblings is \\(48 + 36 = 84\\).\n\n#### 84"
+    },
+    {
+      "pos": 50,
+      "id": "1266",
+      "gold": "147",
+      "pred": "147",
+      "correct": true,
+      "e2e_s": 2.765,
+      "credits": 0.2949195688225539,
+      "raw_content": "There are 3 German Shepherds that each eat 5 kg of food per day, so they eat 3 × 5 = 15 kg per day. There are 2 Bulldogs that each eat 3 kg of food per day, so they eat 2 × 3 = 6 kg per day. Together they eat 15 + 6 = 21 kg of food per day. In a week they need 21 × 7 = 147 kg of dog food.\n\n#### 147"
+    },
+    {
+      "pos": 51,
+      "id": "740",
+      "gold": "25",
+      "pred": "25",
+      "correct": true,
+      "e2e_s": 3.419,
+      "credits": 0.30242985074626866,
+      "raw_content": "There are 50 students in total. 10 like to bake and 5 like to play basketball, so the remaining students number \\(50 - 10 - 5 = 35\\). These 35 like either video games or music. The number who like music is twice the number who like basketball, so \\(2 \\times 5 = 10\\) like music. Therefore, the number who like video games is \\(35 - 10 = 25\\).\n\n#### 25"
+    },
+    {
+      "pos": 52,
+      "id": "1182",
+      "gold": "1800",
+      "pred": "1800",
+      "correct": true,
+      "e2e_s": 2.536,
+      "credits": 0.29287131011608625,
+      "raw_content": "Bob spends $27000 in total, distributed equally among 3 schools, so each school receives $27000 / 3 = $9000.\n\n100 books cost $500, so each book costs $500 / 100 = $5.\n\nWith $9000, the number of books per school is $9000 / $5 = 1800.\n\n#### 1800"
+    },
+    {
+      "pos": 53,
+      "id": "393",
+      "gold": "20",
+      "pred": "20",
+      "correct": true,
+      "e2e_s": 2.888,
+      "credits": 0.2970568822553897,
+      "raw_content": "Carol spent 4 hours writing the song. Half of that time is 2 hours recording it. She spent 90 minutes, or 1.5 hours, editing. Her total work time is \\(4 + 2 + 1.5 = 7.5\\) hours. The percentage spent editing is \\(\\frac{1.5}{7.5} \\times 100 = 20\\).\n\n#### 20"
+    },
+    {
+      "pos": 54,
+      "id": "142",
+      "gold": "140",
+      "pred": "140",
+      "correct": true,
+      "e2e_s": 2.415,
+      "credits": 0.28580630182421224,
+      "raw_content": "Jordan plays video games for 2 hours every day. In one week there are 7 days, so he would work 2 × 7 = 14 hours instead. At $10 per hour he would earn 14 × 10 = 140 dollars. #### 140"
+    },
+    {
+      "pos": 55,
+      "id": "93",
+      "gold": "36",
+      "pred": "36.36",
+      "correct": false,
+      "e2e_s": 16.762,
+      "credits": 0.25359106135986736,
+      "raw_content": "Lee runs the 400-meter hurdles in 38 seconds and was two seconds faster than Gerald, so Gerald’s original time was \\(38 + 2 = 40\\) seconds.\n\nGerald’s original speed was \\(400 / 40 = 10\\) meters per second. A 10% improvement raises that speed to \\(10 \\times 1.1 = 11\\) meters per second.\n\nGerald’s new time is therefore \\(400 / 11 = 36.36\\) seconds.\n\n#### 36.36"
+    },
+    {
+      "pos": 56,
+      "id": "466",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 5.68,
+      "credits": 0.34318723051409616,
+      "raw_content": "Becky bought 20 apples for 45 cents each, which comes to \\(20 \\times 0.45 = 9\\) dollars. After a $1 discount, she paid \\(9 - 1 = 8\\) dollars.\n\nKelly bought 20 apples for 50 cents each, which comes to \\(20 \\times 0.50 = 10\\) dollars. A 10 percent discount is \\(10 \\times 0.10 = 1\\) dollar, so she paid \\(10 - 1 = 9\\) dollars.\n\nKelly paid \\(9 - 8 = 1\\) dollar more than Becky.\n\n#### 1"
+    },
+    {
+      "pos": 57,
+      "id": "592",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "e2e_s": 2.341,
+      "credits": 0.2934353233830846,
+      "raw_content": "Amazon total: boots $16 + shipping $4 = $20.  \neBay shipping is twice Amazon’s, so $4 × 2 = $8.  \neBay total: boots $13 + shipping $8 = $21.  \nDifference: $21 − $20 = $1.  \n\n#### 1"
+    },
+    {
+      "pos": 58,
+      "id": "163",
+      "gold": "50",
+      "pred": "50",
+      "correct": true,
+      "e2e_s": 2.983,
+      "credits": 0.3093464344941957,
+      "raw_content": "There are 5 red cars, 3 action figures, and 1 doll. One red car costs $4, so the cars are worth 5 × 4 = 20. One action figure costs $5, so the action figures are worth 3 × 5 = 15. The doll costs as much as 3 action figures, so the doll is worth 15. The total value is 20 + 15 + 15 = 50. #### 50"
+    },
+    {
+      "pos": 59,
+      "id": "206",
+      "gold": "860",
+      "pred": "860",
+      "correct": true,
+      "e2e_s": 8.644,
+      "credits": 0.15396850746268662,
+      "raw_content": "Micheal rode 5 times per week at 25 kilometers each time for 4 weeks, which is \\(5 \\times 25 \\times 4 = 500\\) kilometers. He then rode 2 times per week at 60 kilometers each time for 3 weeks, which is \\(2 \\times 60 \\times 3 = 360\\) kilometers. In total he rode \\(500 + 360 = 860\\) kilometers.\n\n#### 860"
+    },
+    {
+      "pos": 60,
+      "id": "928",
+      "gold": "60",
+      "pred": "60",
+      "correct": true,
+      "e2e_s": 3.051,
+      "credits": 0.30296417910447754,
+      "raw_content": "Monday: 39 Junebugs.  \nTuesday and Wednesday: each is twice Monday, so \\(2 \\times 39 = 78\\) each.  \nThursday: 48.  \nFriday: 57.  \n\nTotal: \\(39 + 78 + 78 + 48 + 57 = 300\\).  \nNumber of days: 5.  \nAverage: \\(300 / 5 = 60\\).  \n\n#### 60"
+    },
+    {
+      "pos": 61,
+      "id": "1301",
+      "gold": "23",
+      "pred": "23",
+      "correct": true,
+      "e2e_s": 4.607,
+      "credits": 0.32576218905472637,
+      "raw_content": "Randy started with 9 oatmeal, 4 chocolate chip, and 5 sugar cookies, for a total of 18.\n\nHe ate 1 of each flavor as a snack, leaving 8 oatmeal, 3 chocolate chip, and 4 sugar.\n\nHe then ate 2 oatmeal cookies, leaving 6 oatmeal, 3 chocolate chip, and 4 sugar.\n\nHe gave away 2 sugar cookies, leaving 6 oatmeal, 3 chocolate chip, and 2 sugar.\n\nHe baked 4 of each flavor, leaving 10 oatmeal, 7 chocolate chip, and 6 sugar.\n\nThe total is 10 + 7 + 6 = 23.\n\n#### 23"
+    },
+    {
+      "pos": 62,
+      "id": "747",
+      "gold": "350",
+      "pred": "350",
+      "correct": true,
+      "e2e_s": 2.585,
+      "credits": 0.29589917081260364,
+      "raw_content": "He sells 500 tomatoes a day. The price difference is \\(0.5 - 0.4 = 0.1\\) dollars per tomato, so he saves \\(500 \\times 0.1 = 50\\) dollars per day. Over a 7-day week that is \\(50 \\times 7 = 350\\) dollars.\n\n#### 350"
+    },
+    {
+      "pos": 63,
+      "id": "333",
+      "gold": "100",
+      "pred": "100",
+      "correct": true,
+      "e2e_s": 2.561,
+      "credits": 0.2992238805970149,
+      "raw_content": "Furniture United's total cost is the advance payment plus the installments: \\(1350 + 6 \\times 350 = 1350 + 2100 = 3450\\).\n\nCozy Homes' total cost is the advance payment plus the installments: \\(1100 + 9 \\times 250 = 1100 + 2250 = 3350\\).\n\nThe difference between the two offers is \\(3450 - 3350 = 100\\).\n\n#### 100"
+    },
+    {
+      "pos": 64,
+      "id": "758",
+      "gold": "133",
+      "pred": "133",
+      "correct": true,
+      "e2e_s": 2.673,
+      "credits": 0.2865187396351575,
+      "raw_content": "The bag is marked at $140 and has a 5% discount. The discount amount is 5% of 140, which is \\(0.05 \\times 140 = 7\\). So the amount to pay is \\(140 - 7 = 133\\).\n\n#### 133"
+    },
+    {
+      "pos": 65,
+      "id": "727",
+      "gold": "112",
+      "pred": "112",
+      "correct": true,
+      "e2e_s": 3.991,
+      "credits": 0.3219031509121061,
+      "raw_content": "There are 64 student cars with 4 windows each, so \\(64 \\times 4 = 256\\) student windows in total. Hannah smashes \\(\\frac{1}{4}\\) of them, which is \\(256 \\times \\frac{1}{4} = 64\\).\n\nThere are 32 teacher cars with 2 windows each, so \\(32 \\times 2 = 64\\) teacher windows in total. Hannah smashes \\(\\frac{3}{4}\\) of them, which is \\(64 \\times \\frac{3}{4} = 48\\).\n\nThe total number of windows smashed is \\(64 + 48 = 112\\).\n\n#### 112"
+    },
+    {
+      "pos": 66,
+      "id": "429",
+      "gold": "13",
+      "pred": "13",
+      "correct": true,
+      "e2e_s": 2.447,
+      "credits": 0.2909714759535655,
+      "raw_content": "Indras has 6 letters in her name. Half of that is \\(6 / 2 = 3\\). Her sister's name has 4 more letters than this, so \\(3 + 4 = 7\\). Together they have \\(6 + 7 = 13\\) letters.\n\n#### 13"
+    },
+    {
+      "pos": 67,
+      "id": "546",
+      "gold": "130",
+      "pred": "130",
+      "correct": true,
+      "e2e_s": 4.694,
+      "credits": 0.3152537313432836,
+      "raw_content": "The English alphabet consists of 26 letters.\n\nElise writes the full alphabet twice, which is \\(2 \\times 26 = 52\\) letters. She then writes half the alphabet once, which is \\(26 / 2 = 13\\) letters. At this point she has written \\(52 + 13 = 65\\) letters in total.\n\nShe then re-writes everything she has already written, adding another 65 letters.\n\nThe overall total is therefore \\(65 + 65 = 130\\).\n\n#### 130"
+    },
+    {
+      "pos": 68,
+      "id": "146",
+      "gold": "2125",
+      "pred": "2125",
+      "correct": true,
+      "e2e_s": 14.652,
+      "credits": 0.2611607131011609,
+      "raw_content": "The first Lego set has 500 pieces.  \nThe second set has 3 times as many pieces as the first, so it has \\(500 \\times 3 = 1500\\) pieces.  \nThe third set has \\(\\frac{1}{4}\\) as many pieces as the first, so it has \\(500 \\div 4 = 125\\) pieces.  \nAdding these together gives the total number of pieces: \\(500 + 1500 + 125 = 2125\\).\n\n#### 2125"
+    },
+    {
+      "pos": 69,
+      "id": "1247",
+      "gold": "7",
+      "pred": "7",
+      "correct": true,
+      "e2e_s": 8.654,
+      "credits": 0.380352736318408,
+      "raw_content": "Brendan started with 10 marbles. He dropped half of them, which is \\(10 / 2 = 5\\) marbles, leaving 5 marbles still in the bag. He then recovered 3 of the dropped items, but 1 of those was a bead rather than a marble and was discarded. This means he recovered only 2 marbles. He therefore ended up with \\(5 + 2 = 7\\) marbles.\n\n#### 7"
+    },
+    {
+      "pos": 70,
+      "id": "1300",
+      "gold": "120",
+      "pred": "120",
+      "correct": true,
+      "e2e_s": 3.175,
+      "credits": 0.2945633499170812,
+      "raw_content": "Josh is open 5 days a week (7 days minus Sunday and Wednesday). He services 3 cars per day, so he services \\(5 \\times 3 = 15\\) cars per week. Over 2 weeks that is \\(15 \\times 2 = 30\\) cars. At $4 per car he earns \\(30 \\times 4 = 120\\) dollars.\n\n#### 120"
+    },
+    {
+      "pos": 71,
+      "id": "350",
+      "gold": "8",
+      "pred": "8",
+      "correct": true,
+      "e2e_s": 2.562,
+      "credits": 0.29693814262023216,
+      "raw_content": "Monday’s yoga class is 1 hour. Tuesday’s cooking class is three times as long, so \\(3 \\times 1 = 3\\) hours. Wednesday’s cheese-tasting is half an hour, or 0.5 hours. Thursday’s museum tour is half as long as the cooking class, so \\(3 / 2 = 1.5\\) hours. Friday’s errands are 2 hours. Adding these gives \\(1 + 3 + 0.5 + 1.5 + 2 = 8\\) hours.\n\n#### 8"
+    },
+    {
+      "pos": 72,
+      "id": "1093",
+      "gold": "144",
+      "pred": "144",
+      "correct": true,
+      "e2e_s": 3.661,
+      "credits": 0.30332039800995025,
+      "raw_content": "The north and south walls each have an area of \\(10 \\times 8 = 80\\) square feet, for a combined area of \\(160\\) square feet.  \nThe east and west walls each have an area of \\(5 \\times 8 = 40\\) square feet, for a combined area of \\(80\\) square feet.  \nThe total wall area is therefore \\(160 + 80 = 240\\) square feet.  \nAt \\(20\\) square feet per gallon, the number of gallons required is \\(240 / 20 = 12\\).  \nAt \\(\\$12\\) per gallon, the total cost is \\(12 \\times 12 = 144\\).  \n\n#### 144"
+    },
+    {
+      "pos": 73,
+      "id": "334",
+      "gold": "6",
+      "pred": "6",
+      "correct": true,
+      "e2e_s": 4.511,
+      "credits": 0.3319069651741293,
+      "raw_content": "There are 4 people with paintball guns: Nick, Richard, Jason (RJ), and DJ.  \nTheir guns total \\(8 + 10 + 1 + 5 = 24\\).  \nShared equally, each person gets \\(24 / 4 = 6\\) guns.  \n#### 6"
+    },
+    {
+      "pos": 74,
+      "id": "946",
+      "gold": "450",
+      "pred": "450",
+      "correct": true,
+      "e2e_s": 2.087,
+      "credits": 0.28927943615257046,
+      "raw_content": "Sam had 70 loaves last Friday. Seven times that amount is \\(7 \\times 70 = 490\\). The bakery has 40 less than that, so \\(490 - 40 = 450\\).\n\n#### 450"
+    },
+    {
+      "pos": 75,
+      "id": "777",
+      "gold": "4400",
+      "pred": "4400",
+      "correct": true,
+      "e2e_s": 12.979,
+      "credits": 0.19374628524046433,
+      "raw_content": "There are 600 movies total. One third of them are series movies, so there are \\(600 / 3 = 200\\) series movies. These cost \\(\\$6\\) each, for a total of \\(200 \\times 6 = 1200\\).\n\nThis leaves \\(600 - 200 = 400\\) movies. 40% of these are older movies, so there are \\(400 \\times 0.4 = 160\\) older movies. These cost \\(\\$5\\) each, for a total of \\(160 \\times 5 = 800\\).\n\nThis leaves \\(400 - 160 = 240\\) normal movies. These cost \\(\\$10\\) each, for a total of \\(240 \\times 10 = 2400\\).\n\nThe total cost is \\(1200 + 800 + 2400 = 4400\\).\n\n#### 4400"
+    },
+    {
+      "pos": 76,
+      "id": "552",
+      "gold": "450",
+      "pred": "900",
+      "correct": false,
+      "e2e_s": 21.437,
+      "credits": 0.3261706633499171,
+      "raw_content": "The commission structure pays a base rate of \\(30\\%\\) on sales, plus an additional \\(10\\%\\) commission on the portion of sales exceeding \\(\\$1000\\).\n\nAntonella's sales total \\(\\$2500\\), so the amount above the threshold is \\(2500 - 1000 = 1500\\).\n\n- Base commission: \\(0.30 \\times 2500 = 750\\)\n- Additional commission: \\(0.10 \\times 1500 = 150\\)\n\nTotal earnings: \\(750 + 150 = 900\\).\n\n(Equivalently: \\(0.30 \\times 1000 + 0.40 \\times 1500 = 300 + 600 = 900\\).)\n\n#### 900"
+    },
+    {
+      "pos": 77,
+      "id": "1310",
+      "gold": "64",
+      "pred": "64",
+      "correct": true,
+      "e2e_s": 3.458,
+      "credits": 0.31721293532338307,
+      "raw_content": "Vanessa ran 4 miles, and she ran twice as far as Aaron, so Aaron ran \\(4 / 2 = 2\\) miles.\n\nAaron finished his 2 miles in 16 minutes, so his time per mile is \\(16 / 2 = 8\\) minutes.\n\nAaron runs each mile twice as fast as Vanessa, so Vanessa's time per mile is \\(8 \\times 2 = 16\\) minutes.\n\nVanessa therefore takes \\(4 \\times 16 = 64\\) minutes to run her 4 miles.\n\n#### 64"
+    },
+    {
+      "pos": 78,
+      "id": "1140",
+      "gold": "27",
+      "pred": "27",
+      "correct": true,
+      "e2e_s": 3.958,
+      "credits": 0.317747263681592,
+      "raw_content": "Gomer ate \\(23 - 5 = 18\\) scoops of mashed potatoes.\n\nIt takes \\(6 - 3 = 3\\) potatoes to make \\(3 - 1 = 2\\) scoops, so each scoop requires \\(3 / 2 = 1.5\\) potatoes.\n\nThus Gomer ate \\(18 \\times 1.5 = 27\\) potatoes.\n\n#### 27"
+    },
+    {
+      "pos": 79,
+      "id": "449",
+      "gold": "112",
+      "pred": "112",
+      "correct": true,
+      "e2e_s": 2.113,
+      "credits": 0.2857469320066335,
+      "raw_content": "Beatrice bought 6 packets with 8 colors each and 4 packets with 16 colors each.  \n6 × 8 = 48 colors from the first group of packets.  \n4 × 16 = 64 colors from the second group of packets.  \n48 + 64 = 112 colors in total.  \n#### 112"
+    },
+    {
+      "pos": 80,
+      "id": "664",
+      "gold": "32",
+      "pred": "32",
+      "correct": true,
+      "e2e_s": 2.36,
+      "credits": 0.29438524046434494,
+      "raw_content": "The class meets 4 times a week for 2 hours each time, so that is 4 × 2 = 8 hours of class per week. Over 6 weeks, the total class time is 8 × 6 = 48 hours. He learns one new recipe for every 1.5 hours, so the number of recipes is 48 ÷ 1.5 = 32.\n\n#### 32"
+    },
+    {
+      "pos": 81,
+      "id": "114",
+      "gold": "6",
+      "pred": "6",
+      "correct": true,
+      "e2e_s": 6.993,
+      "credits": 0.3676179104477611,
+      "raw_content": "Jamal's phone holds 1800 photographs, which is 6 times the capacity of Brittany's phone. Brittany's phone therefore holds \\(1800 / 6 = 300\\) photographs.\n\nBrittany's capacity of 300 photographs is 50 times the number of ducks in the photograph. The number of ducks is therefore \\(300 / 50 = 6\\).\n\n#### 6"
+    },
+    {
+      "pos": 82,
+      "id": "469",
+      "gold": "4",
+      "pred": "4",
+      "correct": true,
+      "e2e_s": 2.468,
+      "credits": 0.29040746268656714,
+      "raw_content": "Mary has 6 jars of sprinkles, and each jar decorates 8 cupcakes, so she can decorate 6 × 8 = 48 cupcakes in total. Each pan holds 12 cupcakes, so she needs 48 ÷ 12 = 4 pans. #### 4"
+    },
+    {
+      "pos": 83,
+      "id": "646",
+      "gold": "79",
+      "pred": "79",
+      "correct": true,
+      "e2e_s": 2.05,
+      "credits": 0.2850344941956882,
+      "raw_content": "Alisa biked \\(12 \\times 4.5 = 54\\) miles. Stanley biked \\(10 \\times 2.5 = 25\\) miles. Together they biked \\(54 + 25 = 79\\) miles. #### 79"
+    },
+    {
+      "pos": 84,
+      "id": "821",
+      "gold": "35",
+      "pred": "35",
+      "correct": true,
+      "e2e_s": 7.616,
+      "credits": 0.1358903980099503,
+      "raw_content": "Hunter counted 50 cars in the morning. During the first break he counted 20 more cars, so there were \\(50 + 20 = 70\\) cars. By the lunch break, half of those cars had gone, leaving \\(70 / 2 = 35\\) cars. That is the number he counted at lunch.\n\n#### 35"
+    },
+    {
+      "pos": 85,
+      "id": "548",
+      "gold": "100",
+      "pred": "100",
+      "correct": true,
+      "e2e_s": 2.068,
+      "credits": 0.2855391376451078,
+      "raw_content": "Mark lost 10 pounds per month for 3 months, so he lost 10 × 3 = 30 pounds in total. His final weight was 70 pounds, so his initial weight was 70 + 30 = 100 pounds. #### 100"
+    },
+    {
+      "pos": 86,
+      "id": "135",
+      "gold": "40",
+      "pred": "40",
+      "correct": true,
+      "e2e_s": 2.56,
+      "credits": 0.29414776119402986,
+      "raw_content": "Brian originally has 20 video games, but lost 5 right before the comparison, so he has \\(20 - 5 = 15\\) video games at the time of the comparison.\n\nBobby has 5 fewer than 3 times as many as Brian: \\(3 \\times 15 = 45\\), and \\(45 - 5 = 40\\).\n\n#### 40"
+    },
+    {
+      "pos": 87,
+      "id": "432",
+      "gold": "30",
+      "pred": "30",
+      "correct": true,
+      "e2e_s": 2.383,
+      "credits": 0.29560232172470974,
+      "raw_content": "Prince Thaddeus slew 100 dragons. Prince Arthur slew three quarters as many, so (3/4) × 100 = 75 dragons. Prince Walter slew twice as many as Prince Arthur, so 2 × 75 = 150 dragons. Prince Bruce slew one-fifth as many as Prince Walter, so 150 / 5 = 30 dragons. #### 30"
+    },
+    {
+      "pos": 88,
+      "id": "1161",
+      "gold": "170",
+      "pred": "140",
+      "correct": false,
+      "e2e_s": 7.911,
+      "credits": 0.3977777777777778,
+      "raw_content": "Abraham owns 80 square meters of land. He sold half of it, which is \\(80 / 2 = 40\\) square meters, for $50. He then sold another \\(1/4\\) of the original land, which is \\(80 / 4 = 20\\) square meters, for $30. This leaves \\(80 - 40 - 20 = 20\\) square meters, which he sold at $3 per square meter for \\(20 \\times 3 = 60\\) dollars. His total earnings are \\(50 + 30 + 60 = 140\\) dollars.\n\n#### 140"
+    },
+    {
+      "pos": 89,
+      "id": "644",
+      "gold": "29",
+      "pred": "29",
+      "correct": true,
+      "e2e_s": 2.439,
+      "credits": 0.2918323383084577,
+      "raw_content": "Steve is 60 years old. His wife is 4 years older, so she is \\(60 + 4 = 64\\). Their son is half as old as his mom, so he is \\(64 / 2 = 32\\). Their son's wife is 3 years younger than her husband, so she is \\(32 - 3 = 29\\).\n\n#### 29"
+    },
+    {
+      "pos": 90,
+      "id": "435",
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "e2e_s": 4.037,
+      "credits": 0.3180441127694859,
+      "raw_content": "Ray started with 25 lollipops and kept 5, leaving \\(25 - 5 = 20\\) lollipops. He shared those 20 equally among his four friends, so each friend received \\(20 / 4 = 5\\) lollipops.\n\n#### 5"
+    },
+    {
+      "pos": 91,
+      "id": "1022",
+      "gold": "12",
+      "pred": "12",
+      "correct": true,
+      "e2e_s": 2.89,
+      "credits": 0.2976802653399668,
+      "raw_content": "Teresa sells small stuffed animals for $4 each, so large ones cost \\(3 \\times 4 = \\$12\\) each. Let \\(L\\) be the number of large stuffed animals sold. Then she sold \\(2L\\) small ones. The total sales equation is \\(4(2L) + 12L = 120\\), which simplifies to \\(20L = 120\\), so \\(L = 6\\). Thus she sold \\(2 \\times 6 = 12\\) small stuffed animals.  \n#### 12"
+    },
+    {
+      "pos": 92,
+      "id": "810",
+      "gold": "310",
+      "pred": "310",
+      "correct": true,
+      "e2e_s": 4.904,
+      "credits": 0.3415248756218905,
+      "raw_content": "The campus starts the year with 10 students. The student count doubles at the end of each month, so there are 5 doublings between the start of the year and the end of May:\n\n- End of January: \\(10 \\times 2 = 20\\)\n- End of February: \\(20 \\times 2 = 40\\)\n- End of March: \\(40 \\times 2 = 80\\)\n- End of April: \\(80 \\times 2 = 160\\)\n- End of May: \\(160 \\times 2 = 320\\)\n\nThe number of additional students who joined is the final total minus the original count: \\(320 - 10 = 310\\).\n\n#### 310"
+    },
+    {
+      "pos": 93,
+      "id": "1316",
+      "gold": "230",
+      "pred": "230",
+      "correct": true,
+      "e2e_s": 2.548,
+      "credits": 0.29512736318407956,
+      "raw_content": "The radiator originally costs $400, and an 80% discount means Mark pays 20% of that price: \\(0.2 \\times 400 = 80\\). The mechanic charges \\(3 \\times 50 = 150\\). In total Mark pays \\(80 + 150 = 230\\).\n\n#### 230"
+    },
+    {
+      "pos": 94,
+      "id": "939",
+      "gold": "650",
+      "pred": "650",
+      "correct": true,
+      "e2e_s": 6.431,
+      "credits": 0.34612603648424545,
+      "raw_content": "Craig spelled 20 words with 15 letters each, so his total is \\(20 \\times 15 = 300\\) letters.  \nHis brother spelled words totaling 50 letters more than that, which is \\(300 + 50 = 350\\) letters.  \nThe combined total is \\(300 + 350 = 650\\).\n\n#### 650"
+    },
+    {
+      "pos": 95,
+      "id": "292",
+      "gold": "75",
+      "pred": "75",
+      "correct": true,
+      "e2e_s": 3.048,
+      "credits": 0.30504212271973463,
+      "raw_content": "Susan works from 8 a.m. to 11 a.m., which is 3 hours, or 180 minutes. She pauses for half an hour (30 minutes), so her actual working time is 180 - 30 = 150 minutes. She earns $5 every 10 minutes, and 150 / 10 = 15, so she earns 15 × 5 = 75 dollars.\n\n#### 75"
+    },
+    {
+      "pos": 96,
+      "id": "542",
+      "gold": "7",
+      "pred": "7",
+      "correct": true,
+      "e2e_s": 2.446,
+      "credits": 0.30670447761194025,
+      "raw_content": "Verna bought 3 apples at $1.50 each, so the apples cost \\(3 \\times 1.50 = 4.50\\). She bought 5 oranges at $0.80 each, so the oranges cost \\(5 \\times 0.80 = 4.00\\). She bought 6 peaches at $0.75 each, so the peaches cost \\(6 \\times 0.75 = 4.50\\). The total cost is \\(4.50 + 4.00 + 4.50 = 13.00\\). She paid with $20, so her change is \\(20 - 13 = 7\\).\n\n#### 7"
+    },
+    {
+      "pos": 97,
+      "id": "505",
+      "gold": "1600",
+      "pred": "1600",
+      "correct": true,
+      "e2e_s": 10.622,
+      "credits": 0.16225059701492536,
+      "raw_content": "The \\(2 \\times 8\\) lumber yields sticks at a lower unit cost than the \\(2 \\times 4\\):\n\\[\n\\frac{6}{400} = 0.015 \\quad\\text{versus}\\quad \\frac{4}{200} = 0.02.\n\\]\nThus the \\(2 \\times 8\\) is the cheaper lumber. With a budget of \\(\\$24\\) Frederick can purchase exactly\n\\[\n\\frac{24}{6} = 4\n\\]\npieces of \\(2 \\times 8\\), producing\n\\[\n4 \\times 400 = 1600\n\\]\nsticks. Any mixture that includes one or more \\(2 \\times 4\\) pieces yields strictly fewer sticks.\n\n#### 1600"
+    },
+    {
+      "pos": 98,
+      "id": "1103",
+      "gold": "90",
+      "pred": "90",
+      "correct": true,
+      "e2e_s": 3.557,
+      "credits": 0.32047827529021555,
+      "raw_content": "Let the total number of jellyfish be \\(x\\).\n\nA fifth of them are large, so there are \\(\\frac{1}{5}x\\) large jellyfish.\n\nA third of the large jellyfish change color, so the number that change color is\n\\[\n\\frac{1}{3} \\times \\frac{1}{5}x = \\frac{1}{15}x.\n\\]\n\nThis number equals 6, so\n\\[\n\\frac{1}{15}x = 6 \\implies x = 90.\n\\]\n\n#### 90"
+    },
+    {
+      "pos": 99,
+      "id": "538",
+      "gold": "18",
+      "pred": "18",
+      "correct": true,
+      "e2e_s": 2.534,
+      "credits": 0.2866077943615257,
+      "raw_content": "Emma has made 18 + 21 + 15 = 54 vlogs so far. She needs 72 in total, so she should make 72 - 54 = 18 more. #### 18"
+    }
+  ]
+}

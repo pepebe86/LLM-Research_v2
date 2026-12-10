@@ -1,0 +1,329 @@
+<svg viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nächtliche KI-Forschungswerkstatt">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#05061a"/>
+      <stop offset="0.45" stop-color="#0b1236"/>
+      <stop offset="0.8" stop-color="#1a2350"/>
+      <stop offset="1" stop-color="#2a2f5e"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fdf6d8" stop-opacity="0.9"/>
+      <stop offset="0.35" stop-color="#e9e2b0" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#e9e2b0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coreGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#eafcff" stop-opacity="1"/>
+      <stop offset="0.25" stop-color="#63e6ff" stop-opacity="0.85"/>
+      <stop offset="0.6" stop-color="#2aa8e0" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#2aa8e0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coreInner" cx="0.42" cy="0.38" r="0.65">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.4" stop-color="#8ff0ff"/>
+      <stop offset="1" stop-color="#1f7fbf"/>
+    </radialGradient>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2a1e"/>
+      <stop offset="1" stop-color="#1c130c"/>
+    </linearGradient>
+    <linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a4230"/>
+      <stop offset="1" stop-color="#33241a"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a5568"/>
+      <stop offset="0.5" stop-color="#2b3242"/>
+      <stop offset="1" stop-color="#161b26"/>
+    </linearGradient>
+    <linearGradient id="metalLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c8aa0"/>
+      <stop offset="1" stop-color="#3a4456"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a2233"/>
+      <stop offset="1" stop-color="#041019"/>
+    </linearGradient>
+    <linearGradient id="screenGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#123a52"/>
+      <stop offset="1" stop-color="#08202e"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fe9ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7fe9ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8fd0ff" stop-opacity="0.10"/>
+      <stop offset="0.5" stop-color="#8fd0ff" stop-opacity="0.02"/>
+      <stop offset="1" stop-color="#8fd0ff" stop-opacity="0.08"/>
+    </linearGradient>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="soft2" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- ================= BACKGROUND ================= -->
+  <g id="background">
+    <rect x="0" y="0" width="1200" height="750" fill="#0a0d1c"/>
+    <rect x="0" y="0" width="1200" height="750" fill="url(#sky)"/>
+
+    <!-- stars -->
+    <g fill="#eaf2ff">
+      <circle cx="120" cy="70" r="1.6"/><circle cx="210" cy="120" r="1"/>
+      <circle cx="300" cy="60" r="1.3"/><circle cx="360" cy="150" r="0.9"/>
+      <circle cx="430" cy="90" r="1.5"/><circle cx="520" cy="55" r="1"/>
+      <circle cx="600" cy="130" r="1.2"/><circle cx="680" cy="70" r="1.6"/>
+      <circle cx="760" cy="110" r="0.9"/><circle cx="840" cy="60" r="1.4"/>
+      <circle cx="920" cy="140" r="1"/><circle cx="1000" cy="80" r="1.5"/>
+      <circle cx="1080" cy="120" r="1.1"/><circle cx="1140" cy="60" r="1.3"/>
+      <circle cx="160" cy="200" r="1"/><circle cx="250" cy="240" r="1.4"/>
+      <circle cx="470" cy="210" r="1"/><circle cx="560" cy="250" r="1.2"/>
+      <circle cx="700" cy="200" r="1.5"/><circle cx="880" cy="230" r="1"/>
+      <circle cx="1040" cy="210" r="1.3"/><circle cx="1120" cy="260" r="1"/>
+      <circle cx="90" cy="150" r="1.2"/><circle cx="330" cy="200" r="0.9"/>
+      <circle cx="640" cy="180" r="1.1"/><circle cx="960" cy="180" r="1.4"/>
+    </g>
+    <g fill="#ffffff" opacity="0.9">
+      <circle cx="200" cy="90" r="2.2"/><circle cx="500" cy="120" r="2"/>
+      <circle cx="820" cy="90" r="2.4"/><circle cx="1060" cy="150" r="2"/>
+    </g>
+
+    <!-- moon -->
+    <circle cx="980" cy="150" r="120" fill="url(#moonGlow)"/>
+    <circle cx="980" cy="150" r="46" fill="#f4ecc8"/>
+    <circle cx="965" cy="140" r="9" fill="#e2d8a8" opacity="0.6"/>
+    <circle cx="995" cy="165" r="6" fill="#e2d8a8" opacity="0.5"/>
+    <circle cx="978" cy="172" r="4" fill="#e2d8a8" opacity="0.5"/>
+
+    <!-- distant skyline -->
+    <g fill="#0c1230">
+      <rect x="60" y="300" width="70" height="120"/>
+      <rect x="140" y="250" width="55" height="170"/>
+      <rect x="205" y="320" width="80" height="100"/>
+      <rect x="300" y="270" width="60" height="150"/>
+      <rect x="370" y="330" width="90" height="90"/>
+      <rect x="470" y="240" width="50" height="180"/>
+      <rect x="530" y="300" width="70" height="120"/>
+      <rect x="610" y="260" width="55" height="160"/>
+      <rect x="675" y="320" width="85" height="100"/>
+      <rect x="770" y="280" width="60" height="140"/>
+      <rect x="840" y="330" width="90" height="90"/>
+      <rect x="940" y="250" width="55" height="170"/>
+      <rect x="1005" y="300" width="75" height="120"/>
+      <rect x="1090" y="270" width="60" height="150"/>
+    </g>
+    <g fill="#121a3e">
+      <rect x="140" y="250" width="55" height="170" opacity="0.5"/>
+      <rect x="470" y="240" width="50" height="180" opacity="0.5"/>
+      <rect x="940" y="250" width="55" height="170" opacity="0.5"/>
+    </g>
+    <!-- lit windows -->
+    <g fill="#ffd98a" opacity="0.85">
+      <rect x="150" y="270" width="6" height="8"/><rect x="165" y="270" width="6" height="8"/>
+      <rect x="150" y="290" width="6" height="8"/><rect x="180" y="310" width="6" height="8"/>
+      <rect x="315" y="290" width="6" height="8"/><rect x="330" y="310" width="6" height="8"/>
+      <rect x="480" y="260" width="6" height="8"/><rect x="495" y="280" width="6" height="8"/>
+      <rect x="480" y="300" width="6" height="8"/><rect x="620" y="280" width="6" height="8"/>
+      <rect x="635" y="300" width="6" height="8"/><rect x="785" y="300" width="6" height="8"/>
+      <rect x="950" y="270" width="6" height="8"/><rect x="965" y="290" width="6" height="8"/>
+      <rect x="950" y="310" width="6" height="8"/><rect x="1100" y="290" width="6" height="8"/>
+      <rect x="1115" y="310" width="6" height="8"/><rect x="220" y="340" width="6" height="8"/>
+      <rect x="545" y="320" width="6" height="8"/><rect x="690" y="340" width="6" height="8"/>
+    </g>
+    <g fill="#7fe9ff" opacity="0.7">
+      <rect x="165" y="310" width="6" height="8"/><rect x="330" y="290" width="6" height="8"/>
+      <rect x="495" y="320" width="6" height="8"/><rect x="635" y="280" width="6" height="8"/>
+      <rect x="965" y="330" width="6" height="8"/><rect x="1115" y="290" width="6" height="8"/>
+    </g>
+  </g>
+
+  <!-- ================= WINDOW FRAME ================= -->
+  <g id="window">
+    <rect x="40" y="30" width="1120" height="470" fill="#141a2e"/>
+    <rect x="55" y="45" width="1090" height="440" fill="url(#glass)"/>
+    <rect x="55" y="45" width="1090" height="440" fill="none" stroke="#2a3350" stroke-width="6"/>
+    <rect x="410" y="45" width="10" height="440" fill="#141a2e"/>
+    <rect x="780" y="45" width="10" height="440" fill="#141a2e"/>
+    <rect x="55" y="255" width="1090" height="10" fill="#141a2e"/>
+    <rect x="40" y="490" width="1120" height="26" fill="#1a2138"/>
+    <rect x="40" y="490" width="1120" height="6" fill="#2a3350"/>
+  </g>
+
+  <!-- ================= MIDGROUND: DESK ================= -->
+  <g id="desk">
+    <rect x="0" y="516" width="1200" height="234" fill="url(#desk)"/>
+    <rect x="0" y="516" width="1200" height="16" fill="url(#deskTop)"/>
+    <rect x="0" y="516" width="1200" height="3" fill="#6b5238" opacity="0.7"/>
+    <rect x="0" y="532" width="1200" height="4" fill="#0d0906" opacity="0.6"/>
+    <!-- wood grain -->
+    <g stroke="#241811" stroke-width="1" opacity="0.5">
+      <line x1="0" y1="560" x2="1200" y2="560"/>
+      <line x1="0" y1="600" x2="1200" y2="600"/>
+      <line x1="0" y1="650" x2="1200" y2="650"/>
+      <line x1="0" y1="700" x2="1200" y2="700"/>
+    </g>
+  </g>
+
+  <!-- ================= MIDGROUND: MONITOR ================= -->
+  <g id="monitor">
+    <ellipse cx="250" cy="516" rx="120" ry="14" fill="#000" opacity="0.4"/>
+    <rect x="235" y="470" width="30" height="46" fill="url(#metal)"/>
+    <rect x="200" y="508" width="100" height="12" rx="4" fill="url(#metalLight)"/>
+    <rect x="120" y="300" width="260" height="176" rx="10" fill="#0c111c"/>
+    <rect x="120" y="300" width="260" height="176" rx="10" fill="none" stroke="#2a3350" stroke-width="3"/>
+    <rect x="132" y="312" width="236" height="152" rx="4" fill="url(#screen)"/>
+    <!-- screen content -->
+    <rect x="140" y="320" width="220" height="18" fill="url(#screenGlow)"/>
+    <g fill="#63e6ff" opacity="0.85">
+      <rect x="146" y="326" width="40" height="6"/><rect x="192" y="326" width="24" height="6"/>
+    </g>
+    <g fill="#3a6a86">
+      <rect x="140" y="346" width="150" height="4"/><rect x="140" y="356" width="120" height="4"/>
+      <rect x="140" y="366" width="170" height="4"/><rect x="140" y="376" width="90" height="4"/>
+    </g>
+    <g fill="#63e6ff" opacity="0.7">
+      <rect x="140" y="386" width="60" height="4"/><rect x="140" y="396" width="140" height="4"/>
+    </g>
+    <!-- waveform -->
+    <polyline points="140,430 155,415 170,438 185,410 200,432 215,418 230,440 245,412 260,430 275,420 290,436 305,414 320,430 335,422 350,434"
+      fill="none" stroke="#7fe9ff" stroke-width="2" filter="url(#glow)"/>
+    <!-- bar chart -->
+    <g fill="#2aa8e0">
+      <rect x="150" y="440" width="10" height="18"/><rect x="166" y="432" width="10" height="26"/>
+      <rect x="182" y="446" width="10" height="12"/><rect x="198" y="426" width="10" height="32"/>
+      <rect x="214" y="438" width="10" height="20"/><rect x="230" y="420" width="10" height="38"/>
+      <rect x="246" y="444" width="10" height="14"/><rect x="262" y="430" width="10" height="28"/>
+    </g>
+    <circle cx="360" cy="316" r="3" fill="#63e6ff"/>
+  </g>
+
+  <!-- ================= MIDGROUND: HOLO CORE ================= -->
+  <g id="holoCore">
+    <!-- base -->
+    <ellipse cx="600" cy="516" rx="110" ry="20" fill="#000" opacity="0.45"/>
+    <ellipse cx="600" cy="500" rx="95" ry="22" fill="url(#metal)"/>
+    <ellipse cx="600" cy="494" rx="95" ry="22" fill="url(#metalLight)"/>
+    <ellipse cx="600" cy="494" rx="70" ry="15" fill="#1a2233"/>
+    <ellipse cx="600" cy="494" rx="70" ry="15" fill="none" stroke="#63e6ff" stroke-width="1.5" opacity="0.6"/>
+    <!-- light beam -->
+    <polygon points="560,494 640,494 690,300 510,300" fill="url(#beam)" opacity="0.5"/>
+    <!-- glow -->
+    <circle cx="600" cy="360" r="150" fill="url(#coreGlow)" filter="url(#soft2)"/>
+    <!-- rings -->
+    <g fill="none" stroke="#63e6ff" opacity="0.7">
+      <ellipse cx="600" cy="360" rx="120" ry="40" stroke-width="2"/>
+      <ellipse cx="600" cy="360" rx="95" ry="70" stroke-width="1.5" opacity="0.5"/>
+      <ellipse cx="600" cy="360" rx="130" ry="24" stroke-width="1" opacity="0.4"/>
+    </g>
+    <!-- core -->
+    <circle cx="600" cy="360" r="52" fill="url(#coreInner)" filter="url(#glow)"/>
+    <circle cx="600" cy="360" r="52" fill="none" stroke="#eafcff" stroke-width="1.5" opacity="0.8"/>
+    <circle cx="585" cy="345" r="14" fill="#ffffff" opacity="0.7"/>
+    <!-- orbiting nodes -->
+    <g fill="#eafcff" filter="url(#glow)">
+      <circle cx="720" cy="360" r="5"/><circle cx="480" cy="360" r="5"/>
+      <circle cx="600" cy="290" r="4"/><circle cx="600" cy="430" r="4"/>
+      <circle cx="690" cy="320" r="3"/><circle cx="510" cy="400" r="3"/>
+    </g>
+    <!-- data particles -->
+    <g fill="#7fe9ff" opacity="0.8">
+      <circle cx="560" cy="470" r="2"/><circle cx="640" cy="450" r="2"/>
+      <circle cx="590" cy="440" r="1.5"/><circle cx="620" cy="420" r="2"/>
+      <circle cx="575" cy="410" r="1.5"/><circle cx="615" cy="470" r="1.5"/>
+    </g>
+  </g>
+
+  <!-- ================= MIDGROUND: ROBOT ================= -->
+  <g id="robot">
+    <ellipse cx="900" cy="516" rx="90" ry="16" fill="#000" opacity="0.4"/>
+    <!-- base -->
+    <ellipse cx="900" cy="500" rx="70" ry="18" fill="url(#metal)"/>
+    <ellipse cx="900" cy="494" rx="70" ry="18" fill="url(#metalLight)"/>
+    <ellipse cx="900" cy="494" rx="45" ry="10" fill="#1a2233"/>
+    <!-- body -->
+    <rect x="855" y="400" width="90" height="96" rx="20" fill="url(#metal)"/>
+    <rect x="855" y="400" width="90" height="96" rx="20" fill="none" stroke="#5a6a82" stroke-width="2"/>
+    <rect x="868" y="415" width="64" height="40" rx="8" fill="#0c111c"/>
+    <rect x="868" y="415" width="64" height="40" rx="8" fill="none" stroke="#63e6ff" stroke-width="1.5" opacity="0.6"/>
+    <g fill="#63e6ff" opacity="0.8">
+      <rect x="876" y="424" width="30" height="4"/><rect x="876" y="432" width="46" height="4"/>
+      <rect x="876" y="440" width="20" height="4"/>
+    </g>
+    <circle cx="880" cy="470" r="4" fill="#ff6b6b"/><circle cx="895" cy="470" r="4" fill="#ffd98a"/>
+    <circle cx="910" cy="470" r="4" fill="#63e6ff"/>
+    <!-- neck -->
+    <rect x="888" y="380" width="24" height="24" fill="url(#metalLight)"/>
+    <!-- head -->
+    <rect x="858" y="330" width="84" height="56" rx="16" fill="url(#metal)"/>
+    <rect x="858" y="330" width="84" height="56" rx="16" fill="none" stroke="#5a6a82" stroke-width="2"/>
+    <rect x="868" y="344" width="64" height="26" rx="8" fill="#041019"/>
+    <circle cx="884" cy="357" r="6" fill="#63e6ff" filter="url(#glow)"/>
+    <circle cx="916" cy="357" r="6" fill="#63e6ff" filter="url(#glow)"/>
+    <!-- antenna -->
+    <line x1="900" y1="330" x2="900" y2="308" stroke="#5a6a82" stroke-width="3"/>
+    <circle cx="900" cy="304" r="5" fill="#ff6b6b" filter="url(#glow)"/>
+    <!-- arm reaching to core -->
+    <path d="M860 420 Q800 400 740 380" fill="none" stroke="url(#metalLight)" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="740" cy="380" r="9" fill="url(#metalLight)"/>
+    <circle cx="740" cy="380" r="4" fill="#63e6ff" filter="url(#glow)"/>
+  </g>
+
+  <!-- ================= FOREGROUND: CABLES ================= -->
+  <g id="cables" fill="none" stroke-linecap="round">
+    <path d="M380 470 Q470 500 520 494" stroke="#1a2233" stroke-width="6"/>
+    <path d="M380 470 Q470 500 520 494" stroke="#63e6ff" stroke-width="1.5" opacity="0.5"/>
+    <path d="M690 494 Q760 505 855 470" stroke="#1a2233" stroke-width="6"/>
+    <path d="M690 494 Q760 505 855 470" stroke="#63e6ff" stroke-width="1.5" opacity="0.5"/>
+    <path d="M250 516 Q300 540 360 520" stroke="#1a2233" stroke-width="5"/>
+    <path d="M600 516 Q640 545 700 525" stroke="#1a2233" stroke-width="5"/>
+    <path d="M900 516 Q960 545 1020 520" stroke="#1a2233" stroke-width="5"/>
+    <path d="M360 520 Q420 545 480 520" stroke="#2a3350" stroke-width="4"/>
+  </g>
+
+  <!-- ================= FOREGROUND: DESK ITEMS ================= -->
+  <g id="deskItems">
+    <!-- keyboard -->
+    <rect x="440" y="540" width="200" height="46" rx="6" fill="#12161f"/>
+    <rect x="440" y="540" width="200" height="46" rx="6" fill="none" stroke="#2a3350" stroke-width="2"/>
+    <g fill="#2a3350">
+      <rect x="450" y="548" width="180" height="6" rx="2"/><rect x="450" y="558" width="180" height="6" rx="2"/>
+      <rect x="450" y="568" width="180" height="6" rx="2"/>
+    </g>
+    <!-- mouse -->
+    <ellipse cx="680" cy="560" rx="16" ry="22" fill="#12161f"/>
+    <ellipse cx="680" cy="560" rx="16" ry="22" fill="none" stroke="#2a3350" stroke-width="2"/>
+    <line x1="680" y1="542" x2="680" y2="556" stroke="#2a3350" stroke-width="2"/>
+    <!-- coffee mug -->
+    <rect x="1000" y="470" width="46" height="46" rx="6" fill="#2a3350"/>
+    <rect x="1000" y="470" width="46" height="46" rx="6" fill="none" stroke="#3a4456" stroke-width="2"/>
+    <path d="M1046 482 q18 4 0 24" fill="none" stroke="#3a4456" stroke-width="5"/>
+    <ellipse cx="1023" cy="472" rx="20" ry="6" fill="#1a2233"/>
+    <path d="M1015 460 q-6 -12 0 -22 M1028 460 q6 -12 0 -22" fill="none" stroke="#8fd0ff" stroke-width="2" opacity="0.4"/>
+    <!-- notebook -->
+    <rect x="1080" y="500" width="90" height="16" rx="3" fill="#3a2a1e"/>
+    <rect x="1080" y="494" width="90" height="8" rx="3" fill="#5a4230"/>
+    <!-- small plant -->
+    <rect x="120" y="486" width="34" height="30" rx="4" fill="#3a2a1e"/>
+    <g fill="#2f6b4a">
+      <path d="M137 486 q-14 -20 -4 -34 q10 12 4 34"/>
+      <path d="M137 486 q14 -20 4 -34 q-10 12 -4 34"/>
+      <path d="M137 486 q0 -26 0 -38 q6 16 0 38"/>
+    </g>
+  </g>
+
+  <!-- ================= LIGHT MOOD ================= -->
+  <g id="lightMood">
+    <ellipse cx="600" cy="516" rx="260" ry="40" fill="#63e6ff" opacity="0.12" filter="url(#soft2)"/>
+    <ellipse cx="250" cy="516" rx="150" ry="26" fill="#63e6ff" opacity="0.08" filter="url(#soft2)"/>
+    <ellipse cx="900" cy="516" rx="130" ry="24" fill="#63e6ff" opacity="0.08" filter="url(#soft2)"/>
+    <rect x="0" y="0" width="1200" height="750" fill="url(#glass)" opacity="0.3"/>
+    <!-- vignette -->
+    <rect x="0" y="0" width="1200" height="750" fill="none" stroke="#000" stroke-width="120" opacity="0.25"/>
+  </g>
+</svg>

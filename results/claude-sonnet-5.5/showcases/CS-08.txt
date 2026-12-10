@@ -1,0 +1,11 @@
+**Launch: Benchmark-Portal für lokale LLMs**
+
+Heute geht das Benchmark-Portal für lokal betriebene Sprachmodelle online. Es beantwortet eine praktische Frage: Welches Modell läuft auf meiner Hardware mit welchem Durchsatz und welcher Qualität?
+
+Jeder Eintrag enthält Tokens pro Sekunde (Prefill und Decode getrennt), Latenz bis zum ersten Token, Spitzenverbrauch an VRAM und RAM sowie Ergebnisse aus etablierten Qualitätstests. Die Messungen laufen mit festen Prompts, definierter Kontextlänge und dokumentierter Quantisierung (z. B. Q4_K_M, Q8_0). Runtime, Version, Treiber und Hardware sind pro Messung angegeben, damit Ergebnisse nachvollziehbar bleiben.
+
+Das Messverfahren und die Testskripte sind öffentlich. Jede Messung lässt sich reproduzieren, jede Abweichung lässt sich melden. Ergebnisse lassen sich nach GPU, CPU, Speichergröße und Modellfamilie filtern und direkt vergleichen.
+
+Grenzen: Die Daten decken zum Start nur die Konfigurationen ab, die wir selbst messen konnten. Qualitätstests bilden nicht jeden Anwendungsfall ab. Messwerte schwanken je nach Treiberstand und Kühlung, deshalb nennen wir Streuung und Anzahl der Läufe.
+
+Eigene Messungen können über ein Skript eingereicht werden. Eingereichte Daten werden vor der Veröffentlichung auf Plausibilität geprüft.

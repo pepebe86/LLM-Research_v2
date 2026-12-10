@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synthwave 16-Step Sequencer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090619;
+      --panel: rgba(20, 11, 50, 0.88);
+      --pink: #ff3cac;
+      --cyan: #31f7ff;
+      --purple: #8d55ff;
+      --text: #f4efff;
+      --muted: #aaa0c8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 18%, #321361 0, transparent 34%),
+        linear-gradient(#090619 0 57%, #18052c 57% 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      inset: 57% -20% -30%;
+      opacity: 0.38;
+      background:
+        linear-gradient(90deg, transparent 49.7%, var(--pink) 50%, transparent 50.3%),
+        linear-gradient(transparent 49.5%, var(--purple) 50%, transparent 50.5%);
+      background-size: 70px 100%, 100% 38px;
+      transform: perspective(320px) rotateX(58deg);
+      transform-origin: top;
+      mask-image: linear-gradient(to bottom, black, transparent 90%);
+    }
+
+    .app {
+      width: min(900px, calc(100% - 28px));
+      padding: clamp(20px, 4vw, 38px);
+      border: 1px solid rgba(49, 247, 255, 0.38);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow:
+        0 0 35px rgba(255, 60, 172, 0.17),
+        inset 0 0 35px rgba(141, 85, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 4vw, 2.5rem);
+      line-height: 1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-shadow:
+        2px 0 var(--pink),
+        -2px 0 var(--cyan),
+        0 0 18px rgba(255, 60, 172, 0.65);
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .status {
+      color: var(--cyan);
+      font: 700 0.75rem ui-monospace, monospace;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 22px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    button {
+      min-width: 126px;
+      padding: 14px 22px;
+      border: 1px solid var(--pink);
+      border-radius: 999px;
+      color: white;
+      background: linear-gradient(135deg, #a521a9, #ff357f);
+      box-shadow: 0 0 20px rgba(255, 60, 172, 0.35);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    button:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.playing {
+      border-color: var(--cyan);
+      background: linear-gradient(135deg, #147f9c, #20d6cc);
+      box-shadow: 0 0 20px rgba(49, 247, 255, 0.32);
+    }
+
+    .tempo {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tempo label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    output {
+      min-width: 72px;
+      color: var(--cyan);
+      font: 800 1rem ui-monospace, monospace;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--pink);
+      cursor: pointer;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 230px;
+      border: 1px solid rgba(141, 85, 255, 0.55);
+      border-radius: 14px;
+      background: #070511;
+      box-shadow: inset 0 0 25px rgba(49, 247, 255, 0.05);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 7px;
+      margin-top: 18px;
+    }
+
+    .step {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(141, 85, 255, 0.65);
+      border-radius: 5px;
+      color: #82799a;
+      background: rgba(141, 85, 255, 0.08);
+      font: 600 clamp(0.48rem, 1.4vw, 0.7rem) ui-monospace, monospace;
+      transition: 80ms ease;
+    }
+
+    .step:nth-child(4n + 1) {
+      border-color: rgba(255, 60, 172, 0.75);
+    }
+
+    .step.active {
+      color: #071218;
+      border-color: white;
+      background: var(--cyan);
+      box-shadow: 0 0 16px var(--cyan);
+      transform: translateY(-3px);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 7px var(--pink);
+    }
+
+    .legend span:nth-child(2)::before {
+      background: var(--cyan);
+      box-shadow: 0 0 7px var(--cyan);
+    }
+
+    .legend span:nth-child(3)::before {
+      background: var(--purple);
+      box-shadow: 0 0 7px var(--purple);
+    }
+
+    @media (max-width: 600px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .steps {
+        gap: 3px;
+      }
+
+      canvas {
+        height: 190px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Neon Sequence</h1>
+        <p class="subtitle">16-Step Synthwave Engine</p>
+      </div>
+      <div id="status" class="status">Bereit</div>
+    </header>
+
+    <section class="controls" aria-label="Sequencer-Steuerung">
+      <button id="transport" type="button">▶ Play</button>
+      <div class="tempo">
+        <label for="bpm">BPM</label>
+        <input id="bpm" type="range" min="90" max="140" value="112" step="1">
+        <output id="bpmValue" for="bpm">112 BPM</output>
+      </div>
+    </section>
+
+    <canvas id="scope" aria-label="Echtzeit-Oszilloskop"></canvas>
+
+    <div id="steps" class="steps" aria-label="16 Sequencer-Schritte"></div>
+
+    <div class="legend" aria-hidden="true">
+      <span>Bassline</span>
+      <span>Arpeggio</span>
+      <span>Kick / Snare</span>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const transport = document.getElementById("transport");
+      const bpmInput = document.getElementById("bpm");
+      const bpmValue = document.getElementById("bpmValue");
+      const status = document.getElementById("status");
+      const stepsElement = document.getElementById("steps");
+      const canvas = document.getElementById("scope");
+      const canvasContext = canvas.getContext("2d");
+
+      const stepElements = Array.from({ length: 16 }, (_, index) => {
+        const element = document.createElement("div");
+        element.className = "step";
+        element.textContent = String(index + 1).padStart(2, "0");
+        stepsElement.appendChild(element);
+        return element;
+      });
+
+      let audioContext;
+      let masterGain;
+      let analyser;
+      let delay;
+      let delayFeedback;
+      let noiseBuffer;
+      let schedulerTimer;
+      let playing = false;
+      let currentStep = 0;
+      let nextStepTime = 0;
+      let runId = 0;
+
+      const lookAhead = 25;
+      const scheduleAhead = 0.12;
+
+      const bassPattern = [
+        40, null, 40, 47,
+        36, null, 36, 43,
+        43, null, 43, 50,
+        38, null, 38, 45
+      ];
+
+      const chordArpeggios = [
+        [52, 55, 59, 64],
+        [48, 52, 55, 60],
+        [55, 59, 62, 67],
+        [50, 54, 57, 62]
+      ];
+
+      const midiToFrequency = note => 440 * Math.pow(2, (note - 69) / 12);
+
+      function createAudioEngine() {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        masterGain = audioContext.createGain();
+        masterGain.gain.value = 0.72;
+
+        const compressor = audioContext.createDynamicsCompressor();
+        compressor.threshold.value = -14;
+        compressor.knee.value = 15;
+        compressor.ratio.value = 5;
+        compressor.attack.value = 0.004;
+        compressor.release.value = 0.22;
+
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0.72;
+
+        delay = audioContext.createDelay(1);
+        delay.delayTime.value = 0.27;
+
+        delayFeedback = audioContext.createGain();
+        delayFeedback.gain.value = 0.28;
+
+        const delayOutput = audioContext.createGain();
+        delayOutput.gain.value = 0.32;
+
+        delay.connect(delayFeedback);
+        delayFeedback.connect(delay);
+        delay.connect(delayOutput);
+        delayOutput.connect(masterGain);
+
+        masterGain.connect(compressor);
+        compressor.connect(analyser);
+        analyser.connect(audioContext.destination);
+
+        noiseBuffer = audioContext.createBuffer(
+          1,
+          audioContext.sampleRate,
+          audioContext.sampleRate
+        );
+
+        const noise = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < noise.length; i++) {
+          noise[i] = Math.random() * 2 - 1;
+        }
+      }
+
+      function scheduleBass(note, time, duration) {
+        if (note === null) return;
+
+        const oscillator = audioContext.createOscillator();
+        const sub = audioContext.createOscillator();
+        const filter = audioContext.createBiquadFilter();
+        const gain = audioContext.createGain();
+        const subGain = audioContext.createGain();
+
+        oscillator.type = "sawtooth";
+        oscillator.frequency.setValueAtTime(midiToFrequency(note), time);
+
+        sub.type = "square";
+        sub.frequency.setValueAtTime(midiToFrequency(note - 12), time);
+        subGain.gain.value = 0.22;
+
+        filter.type = "lowpass";
+        filter.Q.value = 7;
+        filter.frequency.setValueAtTime(820, time);
+        filter.frequency.exponentialRampToValueAtTime(170, time + duration);
+
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.exponentialRampToValueAtTime(0.24, time + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.09, time + duration * 0.58);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+        oscillator.connect(filter);
+        sub.connect(subGain);
+        subGain.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        oscillator.start(time);
+        sub.start(time);
+        oscillator.stop(time + duration + 0.03);
+        sub.stop(time + duration + 0.03);
+      }
+
+      function scheduleArpeggio(note, time, duration) {
+        const oscillatorA = audioContext.createOscillator();
+        const oscillatorB = audioContext.createOscillator();
+        const filter = audioContext.createBiquadFilter();
+        const gain = audioContext.createGain();
+        const delaySend = audioContext.createGain();
+
+        oscillatorA.type = "sawtooth";
+        oscillatorB.type = "square";
+        oscillatorA.frequency.setValueAtTime(midiToFrequency(note), time);
+        oscillatorB.frequency.setValueAtTime(midiToFrequency(note + 12), time);
+        oscillatorB.detune.value = 7;
+
+        filter.type = "lowpass";
+        filter.frequency.value = 2400;
+        filter.Q.value = 2.5;
+
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.exponentialRampToValueAtTime(0.095, time + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.035, time + duration * 0.45);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+        delaySend.gain.value = 0.55;
+
+        oscillatorA.connect(filter);
+        oscillatorB.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        gain.connect(delaySend);
+        delaySend.connect(delay);
+
+        oscillatorA.start(time);
+        oscillatorB.start(time);
+        oscillatorA.stop(time + duration + 0.03);
+        oscillatorB.stop(time + duration + 0.03);
+      }
+
+      function scheduleKick(time) {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(155, time);
+        oscillator.frequency.exponentialRampToValueAtTime(46, time + 0.13);
+
+        gain.gain.setValueAtTime(0.9, time);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.34);
+
+        oscillator.connect(gain);
+        gain.connect(masterGain);
+        oscillator.start(time);
+        oscillator.stop(time + 0.36);
+      }
+
+      function scheduleSnare(time) {
+        const noise = audioContext.createBufferSource();
+        const noiseFilter = audioContext.createBiquadFilter();
+        const noiseGain = audioContext.createGain();
+        const body = audioContext.createOscillator();
+        const bodyGain = audioContext.createGain();
+
+        noise.buffer = noiseBuffer;
+        noiseFilter.type = "highpass";
+        noiseFilter.frequency.value = 1200;
+
+        noiseGain.gain.setValueAtTime(0.42, time);
+        noiseGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.19);
+
+        body.type = "triangle";
+        body.frequency.setValueAtTime(185, time);
+        body.frequency.exponentialRampToValueAtTime(105, time + 0.08);
+
+        bodyGain.gain.setValueAtTime(0.22, time);
+        bodyGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.12);
+
+        noise.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(masterGain);
+        noiseGain.connect(delay);
+
+        body.connect(bodyGain);
+        bodyGain.connect(masterGain);
+
+        noise.start(time);
+        noise.stop(time + 0.21);
+        body.start(time);
+        body.stop(time + 0.14);
+      }
+
+      function scheduleStep(step, time, session) {
+        const sixteenth = 60 / Number(bpmInput.value) / 4;
+        const bassDuration = sixteenth * 1.75;
+        const arpeggioDuration = sixteenth * 0.82;
+        const chord = chordArpeggios[Math.floor(step / 4)];
+        const arpeggioNote = chord[step % 4] + 12;
+
+        scheduleBass(bassPattern[step], time, bassDuration);
+        scheduleArpeggio(arpeggioNote, time, arpeggioDuration);
+
+        if (step % 4 === 0) scheduleKick(time);
+        if (step === 4 || step === 12) scheduleSnare(time);
+
+        const delayMilliseconds = Math.max(0, (time - audioContext.currentTime) * 1000);
+        window.setTimeout(() => {
+          if (!playing || session !== runId) return;
+          stepElements.forEach((element, index) => {
+            element.classList.toggle("active", index === step);
+          });
+        }, delayMilliseconds);
+      }
+
+      function scheduler() {
+        while (
+          playing &&
+          nextStepTime < audioContext.currentTime + scheduleAhead
+        ) {
+          scheduleStep(currentStep, nextStepTime, runId);
+          nextStepTime += 60 / Number(bpmInput.value) / 4;
+          currentStep = (currentStep + 1) % 16;
+        }
+      }
+
+      async function start() {
+        if (!audioContext) createAudioEngine();
+        if (audioContext.state === "suspended") await audioContext.resume();
+
+        runId++;
+        playing = true;
+        currentStep = 0;
+        nextStepTime = audioContext.currentTime + 0.06;
+
+        masterGain.gain.cancelScheduledValues(audioContext.currentTime);
+        masterGain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(
+          0.72,
+          audioContext.currentTime + 0.025
+        );
+
+        transport.textContent = "■ Stop";
+        transport.classList.add("playing");
+        status.textContent = "Läuft";
+
+        scheduler();
+        schedulerTimer = window.setInterval(scheduler, lookAhead);
+      }
+
+      function stop() {
+        playing = false;
+        runId++;
+        window.clearInterval(schedulerTimer);
+
+        if (audioContext && masterGain) {
+          const now = audioContext.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(
+            Math.max(masterGain.gain.value, 0.0001),
+            now
+          );
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+        }
+
+        stepElements.forEach(element => element.classList.remove("active"));
+        transport.textContent = "▶ Play";
+        transport.classList.remove("playing");
+        status.textContent = "Gestoppt";
+      }
+
+      transport.addEventListener("click", () => {
+        if (playing) stop();
+        else start();
+      });
+
+      bpmInput.addEventListener("input", () => {
+        bpmValue.value = `${bpmInput.value} BPM`;
+
+        if (audioContext && delay) {
+          const eighth = 60 / Number(bpmInput.value) / 2;
+          delay.delayTime.setTargetAtTime(
+            eighth,
+            audioContext.currentTime,
+            0.02
+          );
+        }
+      });
+
+      function resizeCanvas() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(1, Math.round(rect.width * ratio));
+        const height = Math.max(1, Math.round(rect.height * ratio));
+
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+      }
+
+      function drawScope() {
+        requestAnimationFrame(drawScope);
+        resizeCanvas();
+
+        const width = canvas.width;
+        const height = canvas.height;
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvasContext.fillStyle = "#070511";
+        canvasContext.fillRect(0, 0, width, height);
+
+        canvasContext.lineWidth = ratio;
+        canvasContext.strokeStyle = "rgba(141, 85, 255, 0.16)";
+
+        for (let x = 0; x <= width; x += width / 12) {
+          canvasContext.beginPath();
+          canvasContext.moveTo(x, 0);
+          canvasContext.lineTo(x, height);
+          canvasContext.stroke();
+        }
+
+        for (let y = 0; y <= height; y += height / 6) {
+          canvasContext.beginPath();
+          canvasContext.moveTo(0, y);
+          canvasContext.lineTo(width, y);
+          canvasContext.stroke();
+        }
+
+        if (!analyser) {
+          canvasContext.strokeStyle = "rgba(49, 247, 255, 0.45)";
+          canvasContext.beginPath();
+          canvasContext.moveTo(0, height / 2);
+          canvasContext.lineTo(width, height / 2);
+          canvasContext.stroke();
+          return;
+        }
+
+        const waveform = new Uint8Array(analyser.fftSize);
+        analyser.getByteTimeDomainData(waveform);
+
+        canvasContext.save();
+        canvasContext.shadowBlur = 14 * ratio;
+        canvasContext.shadowColor = "#31f7ff";
+        canvasContext.lineWidth = 2 * ratio;
+        canvasContext.strokeStyle = "#31f7ff";
+        canvasContext.beginPath();
+
+        const sliceWidth = width / (waveform.length - 1);
+
+        for (let i = 0; i < waveform.length; i++) {
+          const x = i * sliceWidth;
+          const y = (waveform[i] / 255) * height;
+
+          if (i === 0) canvasContext.moveTo(x, y);
+          else canvasContext.lineTo(x, y);
+        }
+
+        canvasContext.stroke();
+        canvasContext.restore();
+      }
+
+      drawScope();
+    })();
+  </script>
+</body>
+</html>

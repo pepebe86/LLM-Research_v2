@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modell-Benchmark · Speed × Score × RAM</title>
+<style>
+  :root{
+    --bg:#0a1417; --bg2:#0d1c20;
+    --ink:#eaf3f1; --ink-dim:#93a9a9; --ink-faint:#5f7676;
+    --line:rgba(150,190,190,.14); --line-strong:rgba(150,190,190,.30);
+    --gold:#f4c15a; --gold-soft:#ffe0a0;
+    --teal:#37d6c0; --coral:#ff7d6b; --sky:#5aa9ff; --violet:#b98cff;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code","Roboto Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--sans); color:var(--ink); background:var(--bg);
+    min-height:100vh; padding:clamp(16px,3.5vw,48px);
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-2;
+    background:
+      radial-gradient(1100px 620px at 82% -12%, rgba(55,214,192,.10), transparent 60%),
+      radial-gradient(900px 520px at 6% 112%, rgba(244,193,90,.09), transparent 60%),
+      linear-gradient(180deg,#0b171b,#081114);
+  }
+  body::after{
+    content:""; position:fixed; inset:0; z-index:-1; opacity:.5;
+    background-image:
+      linear-gradient(rgba(150,190,190,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(150,190,190,.045) 1px,transparent 1px);
+    background-size:46px 46px;
+    -webkit-mask-image:radial-gradient(120% 100% at 50% 0%,#000 40%,transparent 100%);
+            mask-image:radial-gradient(120% 100% at 50% 0%,#000 40%,transparent 100%);
+  }
+
+  .wrap{max-width:1180px; margin:0 auto}
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between;
+    gap:24px; padding-bottom:22px; margin-bottom:26px;
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--teal); display:flex; align-items:center; gap:10px; margin:0 0 14px;
+  }
+  .eyebrow::before{content:""; width:26px; height:1px; background:var(--teal); opacity:.7}
+  h1{
+    font-family:var(--mono); font-weight:700; margin:0;
+    font-size:clamp(30px,5.4vw,58px); line-height:.98; letter-spacing:-.02em;
+  }
+  h1 .accent{color:var(--gold)}
+  .sub{margin:16px 0 0; max-width:52ch; color:var(--ink-dim); font-size:15px; line-height:1.55}
+  .sub b{color:var(--ink); font-weight:600}
+
+  .chips{display:flex; gap:10px; flex-wrap:wrap}
+  .chip{
+    font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--ink-dim); border:1px solid var(--line); border-radius:999px;
+    padding:8px 14px; background:rgba(255,255,255,.02);
+  }
+  .chip b{color:var(--gold); font-weight:700}
+
+  /* ---------- Layout ---------- */
+  .grid{display:grid; grid-template-columns:minmax(0,1.62fr) minmax(280px,1fr); gap:22px; align-items:start}
+  @media(max-width:900px){ .grid{grid-template-columns:1fr} }
+
+  .panel{
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+    border:1px solid var(--line); border-radius:16px; padding:18px;
+    box-shadow:0 24px 60px -30px rgba(0,0,0,.7);
+  }
+  .panel-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px}
+  .panel-title{font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-dim); margin:0}
+  .panel-title b{color:var(--ink)}
+
+  /* ---------- Chart ---------- */
+  .chart-wrap{position:relative}
+  svg#chart{width:100%; height:auto; display:block; overflow:visible}
+  .grid-line{stroke:var(--line); stroke-width:1}
+  .grid-line.zero{stroke:var(--line-strong)}
+  .axis-line{stroke:var(--line-strong); stroke-width:1.4}
+  .tick{fill:var(--ink-faint); font-family:var(--mono); font-size:12px}
+  .axis-title{fill:var(--ink-dim); font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase}
+  .axis-title .u{fill:var(--ink-faint)}
+  .axis-arrow{fill:var(--line-strong)}
+  .axis-hint{fill:var(--ink-faint); font-family:var(--mono); font-size:11px; letter-spacing:.06em}
+
+  .pareto-line{fill:none; stroke:var(--gold); stroke-width:1.6; stroke-dasharray:2 7; stroke-linecap:round; opacity:.85}
+  .pareto-glow{fill:none; stroke:var(--gold); stroke-width:6; opacity:.10; filter:blur(3px)}
+  .pareto-label{fill:var(--gold-soft); font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase}
+
+  .bubble{cursor:pointer; transition:opacity .25s ease}
+  .bubble .halo{fill:var(--c); opacity:.16; transition:opacity .25s ease}
+  .bubble .core{fill:var(--c); stroke:rgba(255,255,255,.55); stroke-width:1.2; transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  .bubble .core{transform-box:fill-box; transform-origin:center}
+  .bubble .ring{fill:none; stroke:var(--c); stroke-width:1.4; opacity:0; transition:opacity .25s ease}
+  .bubble .tag{fill:var(--ink); font-family:var(--mono); font-weight:700; font-size:15px; text-anchor:middle; dominant-baseline:central; pointer-events:none}
+  .bubble .tag.sm{fill:#08110f}
+  .bubble .pulse{fill:none; stroke:var(--c); stroke-width:1.5; opacity:0}
+
+  .bubble.is-pareto .core{stroke:var(--gold); stroke-width:2.4}
+  .bubble.is-pareto .halo{opacity:.24}
+  .bubble.is-pareto .ring{opacity:.9}
+  .bubble.is-pareto .pulse{opacity:.55; animation:pulse 2.6s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(1);opacity:.55}70%{opacity:0}100%{transform:scale(2.1);opacity:0}}
+  .bubble.is-pareto .pulse{transform-box:fill-box; transform-origin:center}
+
+  .bubble.is-active .core{transform:scale(1.14)}
+  .bubble.is-active .halo{opacity:.34}
+  .bubble.is-active .ring{opacity:.9}
+  .bubble.is-active .pulse{opacity:.6; animation:pulse 1.6s ease-out infinite}
+
+  .bubble.is-dim{opacity:.24}
+  .bubble.is-dim .halo{opacity:.05}
+
+  /* ---------- Tooltip ---------- */
+  .tooltip{
+    position:absolute; left:0; top:0; z-index:20; pointer-events:none;
+    min-width:186px; padding:12px 14px; border-radius:12px;
+    background:rgba(9,20,23,.94); border:1px solid var(--line-strong);
+    box-shadow:0 18px 40px -14px rgba(0,0,0,.8);
+    opacity:0; transform:translate(-50%,-100%) translateY(-14px) scale(.96);
+    transition:opacity .16s ease, transform .16s ease;
+  }
+  .tooltip.show{opacity:1; transform:translate(-50%,-100%) translateY(-16px) scale(1)}
+  .tooltip::after{
+    content:""; position:absolute; left:50%; bottom:-6px; width:12px; height:12px;
+    transform:translateX(-50%) rotate(45deg);
+    background:rgba(9,20,23,.94); border-right:1px solid var(--line-strong); border-bottom:1px solid var(--line-strong);
+  }
+  .tt-head{display:flex; align-items:center; gap:8px; margin-bottom:9px}
+  .tt-dot{width:11px; height:11px; border-radius:50%; background:var(--c); box-shadow:0 0 10px var(--c)}
+  .tt-name{font-family:var(--mono); font-weight:700; font-size:15px}
+  .tt-badge{margin-left:auto; font-family:var(--mono); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:#08110f; background:var(--gold); padding:2px 7px; border-radius:999px}
+  .tt-row{display:flex; justify-content:space-between; gap:16px; font-size:12.5px; padding:3px 0; color:var(--ink-dim)}
+  .tt-row b{font-family:var(--mono); color:var(--ink); font-weight:600}
+  .tt-row .u{color:var(--ink-faint); font-size:11px; margin-left:3px}
+
+  /* ---------- Legend ---------- */
+  .legend{display:flex; flex-wrap:wrap; gap:10px 18px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line)}
+  .lg{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink-dim)}
+  .lg .sw{width:12px; height:12px; border-radius:50%}
+  .lg .dash{width:22px; height:0; border-top:2px dashed var(--gold)}
+  .lg .ring{width:12px; height:12px; border-radius:50%; border:2px solid var(--gold)}
+  .lg .size{display:flex; align-items:center; gap:5px}
+  .lg .size i{display:block; border-radius:50%; background:rgba(150,190,190,.35)}
+
+  /* ---------- Sidebar ---------- */
+  .side{display:flex; flex-direction:column; gap:22px}
+  .stat{display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px dashed var(--line)}
+  .stat:last-child{border-bottom:0}
+  .stat .k{font-size:13px; color:var(--ink-dim)}
+  .stat .v{font-family:var(--mono); font-weight:700; font-size:19px}
+  .stat .v small{font-size:11px; color:var(--ink-faint); font-weight:400; margin-left:4px}
+  .stat .v .who{color:var(--gold)}
+
+  .rank{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
+  .rank li{
+    display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px;
+    padding:11px 12px; border-radius:12px; border:1px solid var(--line);
+    background:rgba(255,255,255,.02); cursor:pointer;
+    transition:transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .rank li:hover,.rank li.is-active{transform:translateX(4px); border-color:var(--line-strong); background:rgba(255,255,255,.05)}
+  .rank li.is-pareto{border-color:rgba(244,193,90,.5)}
+  .rank .rk{font-family:var(--mono); font-size:12px; color:var(--ink-faint); width:16px}
+  .rank .mid{min-width:0}
+  .rank .nm{display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px}
+  .rank .nm .d{width:10px; height:10px; border-radius:50%; flex:none}
+  .rank .bar{height:5px; border-radius:999px; background:rgba(255,255,255,.08); margin-top:7px; overflow:hidden}
+  .rank .bar i{display:block; height:100%; border-radius:999px; width:0; transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .rank .meta{font-family:var(--mono); font-size:11px; color:var(--ink-dim); text-align:right; line-height:1.5}
+  .rank .meta b{color:var(--ink)}
+  .rank .star{color:var(--gold); font-size:11px}
+
+  .foot{margin-top:26px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; color:var(--ink-faint); font-family:var(--mono); letter-spacing:.04em}
+
+  /* ---------- Reveal ---------- */
+  .reveal{opacity:0; transform:translateY(14px); transition:opacity .7s ease, transform .7s ease}
+  .reveal.in{opacity:1; transform:none}
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important; transition:none!important}
+    .reveal{opacity:1; transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead reveal">
+    <div>
+      <p class="eyebrow">Benchmark · 4 Modelle</p>
+      <h1>Speed <span class="accent">×</span> Score <span class="accent">×</span> RAM</h1>
+      <p class="sub">Interaktives Bubble-Diagramm. <b>X</b> = Tokens/s, <b>Y</b> = Score, <b>Blasengröße</b> = RAM. Die goldene Kurve markiert die <b>Pareto-Front</b> — Modelle, die nicht gleichzeitig von einem anderen in Speed <i>und</i> Score geschlagen werden.</p>
+    </div>
+    <div class="chips">
+      <span class="chip">n = <b>4</b></span>
+      <span class="chip">Pareto <b>3/4</b></span>
+      <span class="chip">SVG · <b>0 CDN</b></span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="panel reveal">
+      <div class="panel-head">
+        <h2 class="panel-title"><b>Scatter</b> / Bubble</h2>
+        <span class="chip">Hover · Highlight</span>
+      </div>
+      <div class="chart-wrap">
+        <svg id="chart" viewBox="0 0 900 560" role="img" aria-label="Bubble-Diagramm: Speed gegen Score, Blasengröße RAM"></svg>
+        <div class="tooltip" id="tip"></div>
+      </div>
+      <div class="legend">
+        <span class="lg"><span class="sw" style="background:var(--teal)"></span>Modell A</span>
+        <span class="lg"><span class="sw" style="background:var(--coral)"></span>Modell B</span>
+        <span class="lg"><span class="sw" style="background:var(--sky)"></span>Modell C</span>
+        <span class="lg"><span class="sw" style="background:var(--violet)"></span>Modell D</span>
+        <span class="lg"><span class="dash"></span>Pareto-Front</span>
+        <span class="lg"><span class="ring"></span>Pareto-Optimum</span>
+        <span class="lg size"><i style="width:8px;height:8px"></i><i style="width:14px;height:14px"></i><i style="width:20px;height:20px"></i>RAM</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="panel reveal">
+        <div class="panel-head"><h2 class="panel-title"><b>Bestwerte</b></h2></div>
+        <div id="stats"></div>
+      </div>
+      <div class="panel reveal">
+        <div class="panel-head"><h2 class="panel-title"><b>Rangliste</b> · Score</h2></div>
+        <ul class="rank" id="rank"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <p class="foot reveal">Pareto-Front = nicht dominierte Modelle · dominiert = existiert ein Modell mit ≥ Speed und ≥ Score (mind. eines strikt).</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const DATA = [
+    {model:"A", tok_s:111, ram:22, score:90.7},
+    {model:"B", tok_s:118, ram:34, score:90.8},
+    {model:"C", tok_s:68,  ram:74, score:93.3},
+    {model:"D", tok_s:15,  ram:21, score:94.3}
+  ];
+  const COLORS = {A:"#37d6c0", B:"#ff7d6b", C:"#5aa9ff", D:"#b98cff"};
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("chart");
+  const tip = document.getElementById("tip");
+  const wrap = svg.parentElement;
+  const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+  // ---- Scales ----
+  const W=900, H=560, M={t:44,r:40,b:78,l:78};
+  const xMin=0, xMax=130, yMin=89, yMax=95;
+  const rMin=16, rMax=46;
+  const px = v => M.l + (v-xMin)/(xMax-xMin)*(W-M.l-M.r);
+  const py = v => (H-M.b) - (v-yMin)/(yMax-yMin)*(H-M.t-M.b);
+  const pr = v => rMin + (v-Math.min(...DATA.map(d=>d.ram)))/(Math.max(...DATA.map(d=>d.ram))-Math.min(...DATA.map(d=>d.ram)))*(rMax-rMin);
+
+  // ---- Pareto (maximize speed & score) ----
+  const pareto = new Set();
+  DATA.forEach(a=>{
+    const dom = DATA.some(b=> b!==a && b.tok_s>=a.tok_s && b.score>=a.score && (b.tok_s>a.tok_s || b.score>a.score));
+    if(!dom) pareto.add(a.model);
+  });
+  const front = DATA.filter(d=>pareto.has(d.model)).sort((a,b)=>a.tok_s-b.tok_s);
+
+  // ---- helpers ----
+  function el(tag, attrs, parent){
+    const n=document.createElementNS(NS,tag);
+    for(const k in attrs) n.setAttribute(k, attrs[k]);
+    if(parent) parent.appendChild(n);
+    return n;
+  }
+  function txt(node, s){ node.textContent=s; return node; }
+
+  // ---- defs ----
+  const defs = el("defs",{},svg);
+  const filt = el("filter",{id:"soft",x:"-60%",y:"-60%",width:"220%",height:"220%"},defs);
+  el("feGaussianBlur",{stdDeviation:"4"},filt);
+
+  // ---- grid + ticks ----
+  const gGrid = el("g",{},svg);
+  for(let v=0; v<=130; v+=20){
+    const x=px(v);
+    el("line",{x1:x,y1:M.t,x2:x,y2:H-M.b,class:"grid-line"+(v===0?" zero":""),pathLength:100},gGrid);
+    txt(el("text",{x:x,y:H-M.b+22,class:"tick","text-anchor":"middle"},gGrid), v);
+  }
+  for(let v=89; v<=95; v+=1){
+    const y=py(v);
+    el("line",{x1:M.l,y1:y,x2:W-M.r,y2:y,class:"grid-line"+(v===89?" zero":""),pathLength:100},gGrid);
+    txt(el("text",{x:M.l-12,y:y+4,class:"tick","text-anchor":"end"},gGrid), v.toFixed(0));
+  }
+
+  // ---- axes ----
+  const gAx = el("g",{},svg);
+  el("line",{x1:M.l,y1:H-M.b,x2:W-M.r,y2:H-M.b,class:"axis-line"},gAx);
+  el("line",{x1:M.l,y1:M.t,x2:M.l,y2:H-M.b,class:"axis-line"},gAx);
+  el("path",{d:`M${W-M.r},${H-M.b} l-9,-5 l0,10 z`,class:"axis-arrow"},gAx);
+  el("path",{d:`M${M.l},${M.t} l-5,9 l10,0 z`,class:"axis-arrow"},gAx);
+  txt(el("text",{x:(M.l+W-M.r)/2,y:H-24,class:"axis-title","text-anchor":"middle"},gAx),"Speed");
+  txt(el("text",{x:(M.l+W-M.r)/2,y:H-8,class:"axis-hint","text-anchor":"middle"},gAx),"tokens / s →");
+  const yt = el("text",{x:22,y:(M.t+H-M.b)/2,class:"axis-title","text-anchor":"middle",transform:`rotate(-90 22 ${(M.t+H-M.b)/2})`},gAx);
+  txt(yt,"Score");
+  txt(el("text",{x:M.l+14,y:M.t-16,class:"axis-hint"},gAx),"↑ Qualität");
+
+  // ---- pareto front ----
+  const gP = el("g",{},svg);
+  const dPath = front.map((d,i)=>`${i?"L":"M"}${px(d.tok_s).toFixed(1)},${py(d.score).toFixed(1)}`).join(" ");
+  el("path",{d:dPath,class:"pareto-glow",pathLength:100},gP);
+  const pLine = el("path",{d:dPath,class:"pareto-line",pathLength:100},gP);
+  const lbl = front[1];
+  txt(el("text",{x:px(lbl.tok_s)+14,y:py(lbl.score)-14,class:"pareto-label"},gP),"Pareto-Front");
+
+  // ---- bubbles ----
+  const gB = el("g",{},svg);
+  const nodes = {};
+  DATA.forEach(d=>{
+    const cx=px(d.tok_s), cy=py(d.score), r=pr(d.ram), c=COLORS[d.model];
+    const g = el("g",{class:"bubble"+(pareto.has(d.model)?" is-pareto":""),tabindex:"0",role:"button","aria-label":`Modell ${d.model}: ${d.tok_s} tok/s, Score ${d.score}, ${d.ram} GB RAM`},gB);
+    g.style.setProperty("--c",c);
+    el("circle",{cx,cy,r:r*1.9,class:"halo",filter:"url(#soft)"},g);
+    if(pareto.has(d.model)) el("circle",{cx,cy,r:r+7,class:"pulse"},g);
+    el("circle",{cx,cy,r:r+7,class:"ring"},g);
+    el("circle",{cx,cy,r:r,class:"core"},g);
+    txt(el("text",{x:cx,y:cy,class:"tag"+(d.model==="D"?" sm":"")},g), d.model);
+    nodes[d.model]=g;
+
+    g.addEventListener("mouseenter",()=>activate(d.model));
+    g.addEventListener("mouseleave",deactivate);
+    g.addEventListener("focus",()=>activate(d.model));
+    g.addEventListener("blur",deactivate);
+  });
+
+  // ---- tooltip ----
+  function showTip(d){
+    tip.style.setProperty("--c",COLORS[d.model]);
+    tip.innerHTML =
+      `<div class="tt-head"><span class="tt-dot"></span><span class="tt-name">Modell ${d.model}</span>`+
+      (pareto.has(d.model)?`<span class="tt-badge">Pareto</span>`:``)+`</div>`+
+      `<div class="tt-row"><span>Speed</span><b>${d.tok_s}<span class="u">tok/s</span></b></div>`+
+      `<div class="tt-row"><span>Score</span><b>${d.score.toFixed(1)}</b></div>`+
+      `<div class="tt-row"><span>RAM</span><b>${d.ram}<span class="u">GB</span></b></div>`;
+    const cx=px(d.tok_s), cy=py(d.score);
+    const sx=cx*(wrap.clientWidth/W), sy=cy*(wrap.clientHeight/H);
+    tip.style.left=sx+"px"; tip.style.top=sy+"px";
+    tip.classList.add("show");
+  }
+  function hideTip(){ tip.classList.remove("show"); }
+
+  // ---- activate / deactivate ----
+  function activate(model){
+    DATA.forEach(d=>{
+      const g=nodes[d.model];
+      g.classList.toggle("is-active", d.model===model);
+      g.classList.toggle("is-dim", d.model!==model);
+    });
+    document.querySelectorAll(".rank li").forEach(li=>li.classList.toggle("is-active", li.dataset.model===model));
+    const d=DATA.find(x=>x.model===model); showTip(d);
+  }
+  function deactivate(){
+    DATA.forEach(d=>{ nodes[d.model].classList.remove("is-active","is-dim"); });
+    document.querySelectorAll(".rank li").forEach(li=>li.classList.remove("is-active"));
+    hideTip();
+  }
+
+  // ---- stats ----
+  const byScore=[...DATA].sort((a,b)=>b.score-a.score);
+  const bySpeed=[...DATA].sort((a,b)=>b.tok_s-a.tok_s);
+  const byRam  =[...DATA].sort((a,b)=>a.ram-b.ram);
+  const stats=[
+    {k:"Höchster Score", v:byScore[0].score.toFixed(1), who:byScore[0].model},
+    {k:"Schnellstes Modell", v:bySpeed[0].tok_s, u:"tok/s", who:bySpeed[0].model},
+    {k:"Sparsamstes Modell", v:byRam[0].ram, u:"GB", who:byRam[0].model},
+    {k:"Pareto-Optima", v:pareto.size, u:"von 4", who:"A·B·C·D".slice(0,0)||""}
+  ];
+  document.getElementById("stats").innerHTML = stats.map(s=>
+    `<div class="stat"><span class="k">${s.k}</span><span class="v">${s.v}${s.u?`<small>${s.u}</small>`:""}${s.who?`<small class="who">· ${s.who}</small>`:""}</span></div>`
+  ).join("");
+
+  // ---- rank list ----
+  const maxScore=Math.max(...DATA.map(d=>d.score));
+  const rankEl=document.getElementById("rank");
+  rankEl.innerHTML = byScore.map((d,i)=>{
+    const pct=((d.score-89)/(95-89)*100).toFixed(1);
+    return `<li data-model="${d.model}" class="${pareto.has(d.model)?"is-pareto":""}">
+      <span class="rk">${i+1}</span>
+      <div class="mid">
+        <div class="nm"><span class="d" style="background:${COLORS[d.model]}"></span>Modell ${d.model}${pareto.has(d.model)?` <span class="star">★ Pareto</span>`:""}</div>
+        <div class="bar"><i data-w="${pct}" style="background:${COLORS[d.model]}"></i></div>
+      </div>
+      <div class="meta"><b>${d.score.toFixed(1)}</b> score<br>${d.tok_s} tok/s · ${d.ram} GB</div>
+    </li>`;
+  }).join("");
+  rankEl.querySelectorAll("li").forEach(li=>{
+    li.addEventListener("mouseenter",()=>activate(li.dataset.model));
+    li.addEventListener("mouseleave",deactivate);
+  });
+
+  // ---- reveal + entrance ----
+  const io=new IntersectionObserver((es)=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.15});
+  document.querySelectorAll(".reveal").forEach(n=>io.observe(n));
+
+  function animateIn(){
+    if(reduce){
+      pLine.style.strokeDasharray="none";
+      document.querySelectorAll(".rank .bar i").forEach(i=>i.style.width=i.dataset.w+"%");
+      return;
+    }
+    pLine.style.strokeDasharray="100"; pLine.style.strokeDashoffset="100";
+    pLine.style.transition="stroke-dashoffset 1.4s ease .3s";
+    requestAnimationFrame(()=>{ pLine.style.strokeDashoffset="0"; });
+    Object.values(nodes).forEach((g,i)=>{
+      g.style.opacity="0"; g.style.transform="scale(.4)"; g.style.transformBox="fill-box"; g.style.transformOrigin="center";
+      g.style.transition=`opacity .5s ease ${.35+i*.12}s, transform .6s cubic-bezier(.2,.9,.25,1) ${.35+i*.12}s`;
+      requestAnimationFrame(()=>{ g.style.opacity=""; g.style.transform=""; });
+    });
+    setTimeout(()=>document.querySelectorAll(".rank .bar i").forEach(i=>i.style.width=i.dataset.w+"%"),400);
+  }
+  animateIn();
+})();
+</script>
+</body>
+</html>

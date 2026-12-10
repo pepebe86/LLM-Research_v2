@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modellvergleich: Geschwindigkeit vs. Score</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2933;
+    --muted: #6b7785;
+    --grid: #e4e8ec;
+    --axis: #9aa5b1;
+    --base: #7a8ca3;
+    --pareto: #e8590c;
+    --card: #ffffff;
+    --shadow: 0 4px 14px rgba(0,0,0,.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181d;
+      --fg: #e6eaee;
+      --muted: #97a3b0;
+      --grid: #2a3139;
+      --axis: #5b6773;
+      --base: #6f86a3;
+      --pareto: #ff922b;
+      --card: #1e242b;
+      --shadow: 0 4px 14px rgba(0,0,0,.6);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px;
+    background: var(--bg);
+    color: var(--fg);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 960px; margin: 0 auto; position: relative; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  p.sub { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin-bottom: 8px; font-size: .9rem; }
+  .controls label { cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .legend { display: inline-flex; gap: 14px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--fg); font-family: inherit; }
+  .tick text { fill: var(--muted); font-size: 12px; }
+  .axis-title { font-size: 13px; font-weight: 600; }
+  .grid line { stroke: var(--grid); }
+  .axis line, .axis path { stroke: var(--axis); }
+  .bubble { cursor: pointer; transition: opacity .15s, stroke-width .15s; outline: none; }
+  .bubble.base { fill: var(--base); fill-opacity: .55; stroke: var(--base); stroke-width: 1.5; }
+  .bubble.pareto { fill: var(--pareto); fill-opacity: .6; stroke: var(--pareto); stroke-width: 3; }
+  .bubble:hover, .bubble:focus { fill-opacity: .85; stroke-width: 4; }
+  svg.hovering .bubble:not(.active) { opacity: .35; }
+  .front { fill: none; stroke: var(--pareto); stroke-width: 2; stroke-dasharray: 6 5; opacity: .8; }
+  .label { font-size: 13px; font-weight: 700; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
+  #tip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--card);
+    color: var(--fg);
+    border: 1px solid var(--grid);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 8px 12px;
+    font-size: .85rem;
+    line-height: 1.5;
+    opacity: 0;
+    transition: opacity .12s;
+    z-index: 5;
+    white-space: nowrap;
+  }
+  #tip strong { font-size: .95rem; }
+  #tip .badge { color: var(--pareto); font-weight: 700; }
+  .note { margin-top: 8px; color: var(--muted); font-size: .8rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Modellvergleich: Geschwindigkeit vs. Score</h1>
+  <p class="sub">Bubble-Fläche entspricht dem RAM-Bedarf. Fahre mit der Maus über eine Bubble oder fokussiere sie per Tab-Taste.</p>
+
+  <div class="controls">
+    <label><input type="checkbox" id="ramToggle"> RAM als Pareto-Kriterium einbeziehen (weniger ist besser)</label>
+    <span class="legend">
+      <span><i class="dot" style="background:var(--pareto)"></i>Pareto-optimal</span>
+      <span><i class="dot" style="background:var(--base)"></i>dominiert</span>
+    </span>
+  </div>
+
+  <svg id="chart" viewBox="0 0 900 540" role="img" aria-label="Bubble-Diagramm: Geschwindigkeit gegen Score, Größe gleich RAM"></svg>
+  <div id="tip" role="tooltip"></div>
+
+  <p class="note">Pareto-Kriterien: höhere Geschwindigkeit und höherer Score. Optional zusätzlich niedrigerer RAM. Die Y-Achse beginnt bei 90 und nicht bei 0.</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var data = [
+    { model: "A", tok_s: 111, ram: 22, score: 90.7 },
+    { model: "B", tok_s: 118, ram: 34, score: 90.8 },
+    { model: "C", tok_s: 68,  ram: 74, score: 93.3 },
+    { model: "D", tok_s: 15,  ram: 21, score: 94.3 }
+  ];
+
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.getElementById("chart");
+  var tip = document.getElementById("tip");
+  var ramToggle = document.getElementById("ramToggle");
+  var main = document.querySelector("main");
+
+  var W = 900, H = 540;
+  var m = { top: 24, right: 30, bottom: 66, left: 78 };
+  var pw = W - m.left - m.right;
+  var ph = H - m.top - m.bottom;
+
+  var xMin = 0, xMax = 140, yMin = 90, yMax = 95;
+  var rMax = 36;
+  var maxRam = Math.max.apply(null, data.map(function (d) { return d.ram; }));
+
+  function sx(v) { return m.left + (v - xMin) / (xMax - xMin) * pw; }
+  function sy(v) { return m.top + ph - (v - yMin) / (yMax - yMin) * ph; }
+  function sr(ram) { return rMax * Math.sqrt(ram / maxRam); }
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) { if (attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]); }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function isDominated(p, useRam) {
+    return data.some(function (q) {
+      if (q === p) return false;
+      var ge = q.tok_s >= p.tok_s && q.score >= p.score && (!useRam || q.ram <= p.ram);
+      var gt = q.tok_s > p.tok_s || q.score > p.score || (useRam && q.ram < p.ram);
+      return ge && gt;
+    });
+  }
+
+  function fmt(n, d) {
+    return n.toLocaleString("de-DE", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+
+  function render() {
+    var useRam = ramToggle.checked;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.classList.remove("hovering");
+
+    data.forEach(function (d) { d.pareto = !isDominated(d, useRam); });
+
+    // Gitter
+    var grid = el("g", { "class": "grid" }, svg);
+    var i, v;
+    for (v = xMin; v <= xMax; v += 20) {
+      el("line", { x1: sx(v), x2: sx(v), y1: m.top, y2: m.top + ph }, grid);
+    }
+    for (v = yMin; v <= yMax; v += 1) {
+      el("line", { x1: m.left, x2: m.left + pw, y1: sy(v), y2: sy(v) }, grid);
+    }
+
+    // Achsen
+    var axis = el("g", { "class": "axis" }, svg);
+    el("line", { x1: m.left, x2: m.left + pw, y1: m.top + ph, y2: m.top + ph }, axis);
+    el("line", { x1: m.left, x2: m.left, y1: m.top, y2: m.top + ph }, axis);
+
+    for (v = xMin; v <= xMax; v += 20) {
+      var tx = el("g", { "class": "tick" }, svg);
+      el("line", { x1: sx(v), x2: sx(v), y1: m.top + ph, y2: m.top + ph + 6, stroke: "var(--axis)" }, tx);
+      var t1 = el("text", { x: sx(v), y: m.top + ph + 22, "text-anchor": "middle" }, tx);
+      t1.textContent = v;
+    }
+    for (v = yMin; v <= yMax; v += 1) {
+      var ty = el("g", { "class": "tick" }, svg);
+      el("line", { x1: m.left - 6, x2: m.left, y1: sy(v), y2: sy(v), stroke: "var(--axis)" }, ty);
+      var t2 = el("text", { x: m.left - 10, y: sy(v), "text-anchor": "end", "dominant-baseline": "central" }, ty);
+      t2.textContent = v;
+    }
+
+    // Achsentitel
+    var xt = el("text", { "class": "axis-title", x: m.left + pw / 2, y: H - 14, "text-anchor": "middle" }, svg);
+    xt.textContent = "Geschwindigkeit (Tokens pro Sekunde)";
+    var yt = el("text", {
+      "class": "axis-title",
+      transform: "translate(20," + (m.top + ph / 2) + ") rotate(-90)",
+      "text-anchor": "middle"
+    }, svg);
+    yt.textContent = "Score (Punkte)";
+
+    // Pareto-Front-Linie
+    var front = data.filter(function (d) { return d.pareto; })
+      .sort(function (a, b) { return a.tok_s - b.tok_s; });
+    if (front.length > 1) {
+      el("polyline", {
+        "class": "front",
+        points: front.map(function (d) { return sx(d.tok_s) + "," + sy(d.score); }).join(" ")
+      }, svg);
+    }
+
+    // Bubbles: große zuerst, damit kleine oben liegen
+    var sorted = data.slice().sort(function (a, b) { return b.ram - a.ram; });
+    var bubbles = el("g", {}, svg);
+    sorted.forEach(function (d) {
+      var g = el("g", {}, bubbles);
+      var c = el("circle", {
+        "class": "bubble " + (d.pareto ? "pareto" : "base"),
+        cx: sx(d.tok_s), cy: sy(d.score), r: sr(d.ram),
+        tabindex: 0,
+        role: "img",
+        "aria-label": "Modell " + d.model + ": " + d.tok_s + " Tokens pro Sekunde, Score " +
+          fmt(d.score, 1) + ", " + d.ram + " GB RAM" + (d.pareto ? ", Pareto-optimal" : "")
+      }, g);
+      var lbl = el("text", { "class": "label", x: sx(d.tok_s), y: sy(d.score) }, g);
+      lbl.textContent = d.model;
+
+      function show(evt) {
+        svg.classList.add("hovering");
+        c.classList.add("active");
+        tip.innerHTML =
+          "<strong>Modell " + d.model + "</strong>" +
+          (d.pareto ? " <span class='badge'>★ Pareto-optimal</span>" : "") + "<br>" +
+          "Speed: " + d.tok_s + " Tokens/s<br>" +
+          "Score: " + fmt(d.score, 1) + "<br>" +
+          "RAM: " + d.ram + " GB";
+        tip.style.opacity = 1;
+        move(evt, c);
+      }
+      function hide() {
+        svg.classList.remove("hovering");
+        c.classList.remove("active");
+        tip.style.opacity = 0;
+      }
+      c.addEventListener("pointerenter", show);
+      c.addEventListener("pointermove", function (e) { move(e, c); });
+      c.addEventListener("pointerleave", hide);
+      c.addEventListener("focus", function () { show(null); });
+      c.addEventListener("blur", hide);
+    });
+  }
+
+  // Tooltip positionieren (Maus oder Fokus)
+  function move(evt, circle) {
+    var host = main.getBoundingClientRect();
+    var x, y;
+    if (evt && typeof evt.clientX === "number") {
+      x = evt.clientX - host.left + 16;
+      y = evt.clientY - host.top + 16;
+    } else {
+      var b = circle.getBoundingClientRect();
+      x = b.right - host.left + 8;
+      y = b.top - host.top;
+    }
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    if (x + tw > host.width) x = Math.max(0, x - tw - 32);
+    if (y + th > host.height) y = Math.max(0, y - th - 32);
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  }
+
+  ramToggle.addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>

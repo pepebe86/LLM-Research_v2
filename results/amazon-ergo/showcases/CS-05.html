@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modellvergleich – Speed, Score und RAM</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d18;
+      --panel: rgba(17, 26, 44, 0.88);
+      --border: rgba(148, 163, 184, 0.17);
+      --text: #edf4ff;
+      --muted: #94a3b8;
+      --cyan: #67e8f9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(34, 211, 238, 0.09), transparent 34rem),
+        radial-gradient(circle at 90% 90%, rgba(168, 85, 247, 0.08), transparent 32rem),
+        var(--bg);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 40px auto;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 3vw, 2.45rem);
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .pareto-summary {
+      flex: none;
+      padding: 11px 15px;
+      border: 1px solid rgba(103, 232, 249, 0.24);
+      border-radius: 14px;
+      background: rgba(103, 232, 249, 0.06);
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .pareto-summary strong {
+      display: block;
+      margin-top: 3px;
+      color: var(--cyan);
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--panel);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(14px);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 24px;
+      padding: 17px 22px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .front-sample {
+      width: 29px;
+      border-top: 3px dashed var(--cyan);
+    }
+
+    .optimal-sample {
+      width: 15px;
+      height: 15px;
+      border: 1px dashed #f8fafc;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(103, 232, 249, 0.3);
+    }
+
+    .area-sample {
+      width: 14px;
+      height: 14px;
+      border: 1px solid #94a3b8;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.16);
+    }
+
+    .chart-scroll { overflow-x: auto; }
+
+    .canvas {
+      position: relative;
+      min-width: 760px;
+      padding: 6px 10px 0;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .grid-line {
+      stroke: rgba(148, 163, 184, 0.11);
+      stroke-width: 1;
+    }
+
+    .axis-line {
+      stroke: rgba(203, 213, 225, 0.35);
+      stroke-width: 1.2;
+    }
+
+    .tick-label {
+      fill: #94a3b8;
+      font-size: 12px;
+    }
+
+    .axis-title {
+      fill: #cbd5e1;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .front-line {
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 9 8;
+      filter: url(#frontGlow);
+    }
+
+    .bubble {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .bubble .core {
+      transition: stroke-width 160ms ease, filter 160ms ease;
+    }
+
+    .bubble .pareto-ring,
+    .bubble .focus-ring {
+      fill: none;
+      pointer-events: none;
+    }
+
+    .bubble .focus-ring {
+      stroke: #ffffff;
+      stroke-width: 2;
+      opacity: 0;
+    }
+
+    .bubble:hover .core,
+    .bubble:focus .core {
+      stroke-width: 4;
+      filter: url(#bubbleGlow);
+    }
+
+    .bubble:focus .focus-ring { opacity: 0.9; }
+
+    .bubble.is-dominated { opacity: 0.64; }
+    .bubble.is-dominated:hover,
+    .bubble.is-dominated:focus { opacity: 1; }
+
+    .model-label {
+      fill: #f8fafc;
+      font-weight: 750;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .size-legend text {
+      fill: #94a3b8;
+      font-size: 11px;
+    }
+
+    .size-legend .legend-title {
+      fill: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .size-legend circle {
+      fill: rgba(148, 163, 184, 0.09);
+      stroke: rgba(148, 163, 184, 0.46);
+    }
+
+    .tooltip {
+      position: absolute;
+      z-index: 10;
+      width: 224px;
+      padding: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.27);
+      border-radius: 14px;
+      background: rgba(5, 11, 22, 0.96);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.46);
+      pointer-events: none;
+      font-size: 0.82rem;
+    }
+
+    .tooltip[hidden] { display: none; }
+
+    .tooltip-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 11px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .tooltip-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .status {
+      margin-left: auto;
+      padding: 3px 6px;
+      border-radius: 6px;
+      font-size: 0.62rem;
+      font-weight: 650;
+    }
+
+    .status.optimal {
+      color: #a7f3d0;
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    .status.dominated {
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0;
+      color: var(--muted);
+    }
+
+    .tooltip-row strong {
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+
+    .dominance-note {
+      margin: 9px 0 0;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      color: #94a3b8;
+      font-size: 0.72rem;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 22px 17px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.76rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 700px) {
+      main { margin: 24px auto; }
+      header { align-items: flex-start; flex-direction: column; }
+      footer { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bubble .core { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Modellvergleich</h1>
+        <p class="subtitle">
+          Speed gegen Score · Die Bubble-Fläche ist proportional zum RAM-Verbrauch.
+        </p>
+      </div>
+      <div class="pareto-summary">
+        Pareto-optimale Modelle
+        <strong id="pareto-list">–</strong>
+      </div>
+    </header>
+
+    <section class="card" aria-label="Interaktives Bubble-Diagramm">
+      <div class="toolbar" aria-label="Legende">
+        <span class="legend-item">
+          <span class="front-sample" aria-hidden="true"></span>
+          Pareto-Front
+        </span>
+        <span class="legend-item">
+          <span class="optimal-sample" aria-hidden="true"></span>
+          Pareto-optimal
+        </span>
+        <span class="legend-item">
+          <span class="area-sample" aria-hidden="true"></span>
+          Bubble-Fläche ∝ RAM
+        </span>
+        <span>Fahren Sie mit dem Zeiger über eine Bubble oder fokussieren Sie sie per Tastatur.</span>
+      </div>
+
+      <div class="chart-scroll">
+        <div class="canvas" id="canvas">
+          <svg id="chart" viewBox="0 0 1000 620" role="img"
+               aria-labelledby="svg-title svg-desc">
+            <title id="svg-title">Bubble-Diagramm der Modelle A, B, C und D</title>
+            <desc id="svg-desc">
+              X-Achse Speed in Token pro Sekunde, Y-Achse Score. Die Bubble-Fläche
+              zeigt den RAM-Verbrauch. B, C und D bilden die Pareto-Front;
+              A wird von B dominiert.
+            </desc>
+            <defs id="defs">
+              <filter id="frontGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+              <filter id="bubbleGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feDropShadow dx="0" dy="0" stdDeviation="6"
+                              flood-color="#bae6fd" flood-opacity="0.38"/>
+              </filter>
+            </defs>
+            <g id="grid-layer"></g>
+            <g id="axis-layer"></g>
+            <g id="front-layer"></g>
+            <g id="legend-layer"></g>
+            <g id="bubble-layer"></g>
+          </svg>
+          <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+        </div>
+      </div>
+
+      <footer>
+        <span><strong>Pareto-Kriterium:</strong> Speed und Score maximieren; RAM dient hier nur der Bubble-Darstellung.</span>
+        <span>Modell A wird von B dominiert: höherer Speed und höherer Score.</span>
+      </footer>
+    </section>
+
+    <noscript>Bitte aktivieren Sie JavaScript, um das Diagramm anzuzeigen.</noscript>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const data = [
+        { model: "A", tok_s: 111, ram: 22, score: 90.7, color: "#94a3b8" },
+        { model: "B", tok_s: 118, ram: 34, score: 90.8, color: "#34d399" },
+        { model: "C", tok_s: 68,  ram: 74, score: 93.3, color: "#fbbf24" },
+        { model: "D", tok_s: 15,  ram: 21, score: 94.3, color: "#fb7185" }
+      ];
+
+      const NS = "http://www.w3.org/2000/svg";
+      const width = 1000;
+      const height = 620;
+      const margin = { top: 44, right: 44, bottom: 86, left: 82 };
+      const innerWidth = width - margin.left - margin.right;
+      const innerHeight = height - margin.top - margin.bottom;
+
+      const x = value => margin.left + (value / 140) * innerWidth;
+      const y = value => margin.top + innerHeight - ((value - 90) / 5) * innerHeight;
+      const radius = ram => 4.2 * Math.sqrt(ram);
+
+      const scoreFormat = new Intl.NumberFormat("de-DE", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      });
+
+      function svgNode(name, attributes = {}, parent, text) {
+        const element = document.createElementNS(NS, name);
+        Object.entries(attributes).forEach(([key, value]) => {
+          element.setAttribute(key, value);
+        });
+        if (text !== undefined) element.textContent = text;
+        if (parent) parent.appendChild(element);
+        return element;
+      }
+
+      // Ein Punkt ist dominiert, wenn ein anderes Modell bei Speed und Score
+      // mindestens gleich gut und in mindestens einer Dimension besser ist.
+      data.forEach(point => {
+        point.dominators = data.filter(other =>
+          other !== point &&
+          other.tok_s >= point.tok_s &&
+          other.score >= point.score &&
+          (other.tok_s > point.tok_s || other.score > point.score)
+        );
+        point.pareto = point.dominators.length === 0;
+      });
+
+      const front = data
+        .filter(point => point.pareto)
+        .sort((a, b) => a.tok_s - b.tok_s);
+
+      document.getElementById("pareto-list").textContent =
+        front.map(point => point.model).sort().join(" · ");
+
+      const gridLayer = document.getElementById("grid-layer");
+      const axisLayer = document.getElementById("axis-layer");
+      const frontLayer = document.getElementById("front-layer");
+      const legendLayer = document.getElementById("legend-layer");
+      const bubbleLayer = document.getElementById("bubble-layer");
+      const defs = document.getElementById("defs");
+      const tooltip = document.getElementById("tooltip");
+      const canvas = document.getElementById("canvas");
+
+      // Vertikales Raster und X-Achse.
+      for (let tick = 0; tick <= 140; tick += 20) {
+        const px = x(tick);
+        svgNode("line", {
+          x1: px, y1: margin.top,
+          x2: px, y2: margin.top + innerHeight,
+          class: "grid-line"
+        }, gridLayer);
+        svgNode("text", {
+          x: px,
+          y: margin.top + innerHeight + 30,
+          class: "tick-label",
+          "text-anchor": "middle"
+        }, axisLayer, tick);
+      }
+
+      // Horizontales Raster und Y-Achse.
+      for (let tick = 90; tick <= 95; tick += 1) {
+        const py = y(tick);
+        svgNode("line", {
+          x1: margin.left, y1: py,
+          x2: margin.left + innerWidth, y2: py,
+          class: "grid-line"
+        }, gridLayer);
+        svgNode("text", {
+          x: margin.left - 16,
+          y: py,
+          class: "tick-label",
+          "text-anchor": "end",
+          "dominant-baseline": "central"
+        }, axisLayer, tick);
+      }
+
+      svgNode("line", {
+        x1: margin.left, y1: margin.top + innerHeight,
+        x2: margin.left + innerWidth, y2: margin.top + innerHeight,
+        class: "axis-line"
+      }, axisLayer);
+
+      svgNode("line", {
+        x1: margin.left, y1: margin.top,
+        x2: margin.left, y2: margin.top + innerHeight,
+        class: "axis-line"
+      }, axisLayer);
+
+      svgNode("text", {
+        x: margin.left + innerWidth / 2,
+        y: height - 24,
+        class: "axis-title",
+        "text-anchor": "middle"
+      }, axisLayer, "Speed (tok_s) · höher ist besser");
+
+      svgNode("text", {
+        x: 24,
+        y: margin.top + innerHeight / 2,
+        class: "axis-title",
+        "text-anchor": "middle",
+        transform: `rotate(-90 24 ${margin.top + innerHeight / 2})`
+      }, axisLayer, "Score · höher ist besser");
+
+      // Pareto-Front: D → C → B.
+      const frontPath = front.map((point, index) =>
+        `${index === 0 ? "M" : "L"} ${x(point.tok_s)} ${y(point.score)}`
+      ).join(" ");
+
+      svgNode("path", {
+        d: frontPath,
+        class: "front-line"
+      }, frontLayer);
+
+      // RAM-Größenlegende.
+      const sizeLegend = svgNode("g", {
+        class: "size-legend",
+        transform: "translate(852 76)"
+      }, legendLayer);
+
+      svgNode("text", {
+        x: 0, y: 0, class: "legend-title"
+      }, sizeLegend, "RAM (GB)");
+
+      [20, 40, 70].forEach((value, index) => {
+        const cy = 40 + index * 52;
+        svgNode("circle", {
+          cx: 28, cy, r: radius(value)
+        }, sizeLegend);
+        svgNode("text", {
+          x: 66, y: cy, "dominant-baseline": "central"
+        }, sizeLegend, `${value} GB`);
+      });
+
+      function moveTooltip(clientX, clientY) {
+        const bounds = canvas.getBoundingClientRect();
+        const tipWidth = tooltip.offsetWidth;
+        const tipHeight = tooltip.offsetHeight;
+        const localX = clientX - bounds.left;
+        const localY = clientY - bounds.top;
+
+        const left = Math.max(
+          8,
+          Math.min(localX + 18, bounds.width - tipWidth - 8)
+        );
+        const top = Math.max(
+          8,
+          Math.min(localY + 18, bounds.height - tipHeight - 8)
+        );
+
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+      }
+
+      function showTooltip(point, clientX, clientY) {
+        const status = point.pareto
+          ? '<span class="status optimal">Pareto-optimal</span>'
+          : '<span class="status dominated">Dominiert</span>';
+
+        const dominanceNote = point.pareto ? "" : `
+          <p class="dominance-note">
+            Dominiert von ${point.dominators.map(item => `Modell ${item.model}`).join(", ")}
+          </p>`;
+
+        tooltip.innerHTML = `
+          <div class="tooltip-header">
+            <span class="tooltip-dot" style="background:${point.color}"></span>
+            Modell ${point.model}
+            ${status}
+          </div>
+          <div class="tooltip-row">
+            <span>Speed</span><strong>${point.tok_s} tok_s</strong>
+          </div>
+          <div class="tooltip-row">
+            <span>Score</span><strong>${scoreFormat.format(point.score)}</strong>
+          </div>
+          <div class="tooltip-row">
+            <span>RAM</span><strong>${point.ram} GB</strong>
+          </div>
+          ${dominanceNote}
+        `;
+        tooltip.hidden = false;
+        moveTooltip(clientX, clientY);
+      }
+
+      function hideTooltip() {
+        tooltip.hidden = true;
+      }
+
+      data.forEach(point => {
+        const cx = x(point.tok_s);
+        const cy = y(point.score);
+        const r = radius(point.ram);
+
+        const gradient = svgNode("radialGradient", {
+          id: `bubble-fill-${point.model}`,
+          cx: "32%", cy: "26%", r: "78%"
+        }, defs);
+
+        svgNode("stop", {
+          offset: "0%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.48"
+        }, gradient);
+        svgNode("stop", {
+          offset: "36%",
+          "stop-color": point.color,
+          "stop-opacity": "0.38"
+        }, gradient);
+        svgNode("stop", {
+          offset: "100%",
+          "stop-color": point.color,
+          "stop-opacity": "0.18"
+        }, gradient);
+
+        const label = `Modell ${point.model}: ${point.tok_s} Token pro Sekunde, ` +
+          `Score ${scoreFormat.format(point.score)}, ${point.ram} Gigabyte RAM. ` +
+          (point.pareto
+            ? "Pareto-optimal."
+            : `Dominiert von ${point.dominators.map(item => item.model).join(", ")}.`);
+
+        const group = svgNode("g", {
+          class: `bubble${point.pareto ? "" : " is-dominated"}`,
+          transform: `translate(${cx} ${cy})`,
+          tabindex: "0",
+          role: "img",
+          "aria-label": label
+        }, bubbleLayer);
+
+        if (point.pareto) {
+          svgNode("circle", {
+            r: r + 8,
+            class: "pareto-ring",
+            stroke: "#f8fafc",
+            "stroke-width": 1.4,
+            "stroke-dasharray": "3 4",
+            opacity: 0.86
+          }, group);
+        }
+
+        svgNode("circle", {
+          r: r + 4,
+          class: "focus-ring"
+        }, group);
+
+        svgNode("circle", {
+          r,
+          class: "core",
+          fill: `url(#bubble-fill-${point.model})`,
+          stroke: point.color,
+          "stroke-width": 2.2
+        }, group);
+
+        svgNode("text", {
+          y: 1,
+          class: "model-label",
+          "font-size": r > 30 ? 18 : 16
+        }, group, point.model);
+
+        group.addEventListener("pointerenter", event => {
+          showTooltip(point, event.clientX, event.clientY);
+        });
+
+        group.addEventListener("pointermove", event => {
+          moveTooltip(event.clientX, event.clientY);
+        });
+
+        group.addEventListener("pointerleave", hideTooltip);
+
+        group.addEventListener("focus", () => {
+          const bounds = group.getBoundingClientRect();
+          showTooltip(
+            point,
+            bounds.left + bounds.width / 2,
+            bounds.top + bounds.height / 2
+          );
+        });
+
+        group.addEventListener("blur", hideTooltip);
+        group.addEventListener("keydown", event => {
+          if (event.key === "Escape") {
+            hideTooltip();
+            group.blur();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

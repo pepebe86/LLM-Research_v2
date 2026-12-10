@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthwave Sequencer</title>
+<style>
+  :root {
+    --bg1: #0b0221;
+    --bg2: #2a0845;
+    --pink: #ff2a9d;
+    --cyan: #19e6ff;
+    --violet: #8a5cff;
+    --text: #e9defc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(ellipse at 50% 110%, rgba(255, 42, 157, .35), transparent 60%),
+      linear-gradient(180deg, var(--bg1), var(--bg2));
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 40px;
+  }
+  main { width: 100%; max-width: 860px; }
+  h1 {
+    margin: 0 0 4px;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 0 8px var(--pink), 0 0 22px var(--pink), 0 0 40px var(--violet);
+  }
+  .sub { margin: 0 0 20px; opacity: .7; font-size: .9rem; letter-spacing: .08em; }
+  .panel {
+    background: rgba(12, 4, 36, .65);
+    border: 1px solid rgba(138, 92, 255, .45);
+    border-radius: 12px;
+    box-shadow: 0 0 24px rgba(138, 92, 255, .25), inset 0 0 30px rgba(0, 0, 0, .35);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+  #playBtn {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    min-width: 130px;
+    padding: 12px 22px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: #fff;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pink), var(--violet));
+    box-shadow: 0 0 18px rgba(255, 42, 157, .6);
+    transition: transform .08s, box-shadow .2s;
+  }
+  #playBtn:hover { box-shadow: 0 0 28px rgba(255, 42, 157, .9); }
+  #playBtn:active { transform: scale(.96); }
+  #playBtn:focus-visible, input[type=range]:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  #playBtn.playing { background: linear-gradient(90deg, #ff4d4d, var(--pink)); }
+  .bpm { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; }
+  .bpm label { font-weight: 600; letter-spacing: .08em; }
+  .bpm input { flex: 1; accent-color: var(--cyan); }
+  #bpmVal {
+    min-width: 3.2ch;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.4rem;
+    color: var(--cyan);
+    text-shadow: 0 0 10px var(--cyan);
+  }
+  #chordInfo { margin-left: auto; font-variant-numeric: tabular-nums; opacity: .85; letter-spacing: .08em; }
+  #chordInfo b { color: var(--pink); text-shadow: 0 0 8px var(--pink); font-size: 1.2rem; }
+
+  .grid { display: grid; gap: 6px; }
+  .lane { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 8px; }
+  .lane span.name { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+  .cells { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; }
+  .cell {
+    height: 22px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .06);
+    transition: background .06s, box-shadow .06s;
+  }
+  .cell:nth-child(4n+1) { margin-left: 4px; }
+  .cell:nth-child(1) { margin-left: 0; }
+  .lane[data-lane="kick"]  .cell.on { background: var(--pink);   box-shadow: 0 0 8px var(--pink); }
+  .lane[data-lane="snare"] .cell.on { background: #ffd23f;       box-shadow: 0 0 8px #ffd23f; }
+  .lane[data-lane="bass"]  .cell.on { background: var(--violet); box-shadow: 0 0 8px var(--violet); }
+  .lane[data-lane="arp"]   .cell.on { background: var(--cyan);   box-shadow: 0 0 8px var(--cyan); }
+  .cell.now { outline: 2px solid #fff; outline-offset: 1px; filter: brightness(1.5); }
+
+  canvas#scope {
+    display: block;
+    width: 100%;
+    height: 240px;
+    border-radius: 8px;
+    background: #080318;
+    border: 1px solid rgba(25, 230, 255, .35);
+    box-shadow: 0 0 20px rgba(25, 230, 255, .2);
+  }
+  .hint { font-size: .78rem; opacity: .55; margin: 8px 2px 0; }
+  @media (max-width: 560px) {
+    .lane { grid-template-columns: 44px 1fr; }
+    .cell { height: 18px; }
+    #chordInfo { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Synthwave Sequencer</h1>
+  <p class="sub">16 Steps · Bass · Arpeggio · Kick &amp; Snare · reine WebAudio-Synthese</p>
+
+  <section class="panel">
+    <div class="controls">
+      <button id="playBtn" type="button" aria-pressed="false">▶ Play</button>
+      <div class="bpm">
+        <label for="bpm">BPM</label>
+        <input id="bpm" type="range" min="90" max="140" step="1" value="108">
+        <span id="bpmVal">108</span>
+      </div>
+      <div id="chordInfo" aria-live="off">Akkord <b>–</b> · Takt – / 4</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="grid" id="grid" aria-label="Step-Anzeige"></div>
+  </section>
+
+  <section class="panel">
+    <canvas id="scope" aria-label="Oszilloskop"></canvas>
+    <p class="hint">Leertaste = Play/Stop. Die Muster werden prozedural aus einem festen Seed erzeugt und wechseln alle 4 Takte (Am – F – C – G).</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Konstanten & Musiktheorie ----------
+  const STEPS = 16;
+  const LOOKAHEAD = 0.15;   // Sekunden, die im Voraus geplant werden
+  const TICK_MS = 25;       // Intervall des Schedulers
+  const PROG = [
+    { name: 'Am', bass: 33, third: 3 }, // A1
+    { name: 'F',  bass: 29, third: 4 }, // F1
+    { name: 'C',  bass: 36, third: 4 }, // C2
+    { name: 'G',  bass: 31, third: 4 }  // G1
+  ];
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const pingpong = (n, len) => { const p = 2 * (len - 1), m = n % p; return m < len ? m : p - m; };
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- Prozeduraler Mustergenerator ----------
+  // Liefert 4 Takte (je 16 Steps) passend zur Akkordfolge.
+  function makeCycle(cycle) {
+    const rnd = mulberry32(0x5EED + (cycle % 4) * 7919);
+    const pick = a => a[Math.floor(rnd() * a.length)];
+
+    // Bass-Rhythmus: Achtel mit gelegentlichen Oktavsprüngen und 16tel-Ghost-Noten
+    const bassRhy = Array.from({ length: STEPS }, (_, i) => {
+      if (i % 2 === 0) return rnd() < 0.25 ? 12 : 0;
+      return rnd() < 0.18 ? pick([7, 12]) : null;
+    });
+
+    // Arpeggio-Kontur: Ping-Pong über 6 Akkordtöne
+    const stride = pick([1, 1, 2]);
+    const offset = Math.floor(rnd() * 3);
+    const rest = Array.from({ length: STEPS }, (_, i) => i % 4 !== 0 && rnd() < 0.12);
+    const octUp = Array.from({ length: STEPS }, () => rnd() < 0.1);
+
+    // Drum-Variationen
+    const extra10 = rnd() < 0.5;
+    const extra15 = rnd() < 0.25;
+    const fill = rnd() < 0.7;
+
+    return PROG.map((ch, b) => {
+      const tones = [0, ch.third, 7, 12, 12 + ch.third, 19];
+      const kick = new Array(STEPS).fill(0);
+      const snare = new Array(STEPS).fill(0);
+      [0, 4, 8, 12].forEach(i => kick[i] = 1);
+      if (extra10 && b % 2 === 1) kick[10] = 0.8;
+      if (extra15 && b === 3 && !fill) kick[15] = 0.8;
+      snare[4] = 1; snare[12] = 1;
+      if (b === 3 && fill) { snare[14] = 0.6; snare[15] = 0.85; }
+
+      const bass = bassRhy.map(off => off === null ? null : ch.bass + off);
+      const arp = Array.from({ length: STEPS }, (_, i) => {
+        if (rest[i]) return null;
+        const n = ch.bass + 24 + tones[pingpong(i * stride + offset, tones.length)];
+        return n + (octUp[i] ? 12 : 0);
+      });
+      return { chord: ch, index: b, kick, snare, bass, arp };
+    });
+  }
+
+  // ---------- Audio-Zustand ----------
+  let ctx = null, master = null, analyser = null;
+  let noiseBuf = null, irBuf = null;
+  let session = null;
+  let running = false;
+  let timer = null;
+  let nextTime = 0, step = 0, barCount = 0;
+  let curCycle = -1, bars = null;
+  let bpm = 108;
+  const uiQueue = [];
+
+  function ensureAudio() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC({ latencyHint: 'interactive' });
+
+    master = ctx.createGain();
+    master.gain.value = 0.8;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 20; comp.ratio.value = 4;
+    comp.attack.value = 0.005; comp.release.value = 0.15;
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0;
+    master.connect(comp); comp.connect(analyser); analyser.connect(ctx.destination);
+
+    // Weißes Rauschen (Snare)
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+    // Prozeduraler Hall-Impuls (abklingendes Rauschen)
+    const len = Math.floor(ctx.sampleRate * 2.2);
+    irBuf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = irBuf.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+  }
+
+  // Pro Play-Vorgang ein eigener Effekt-Graph, damit Stop sauber verstummt
+  function buildSession() {
+    const S = {};
+    S.out = ctx.createGain();
+    S.out.gain.value = 0.0001;
+    S.out.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.03);
+    S.out.connect(master);
+
+    S.drum = ctx.createGain(); S.drum.gain.value = 0.95; S.drum.connect(S.out);
+    S.synth = ctx.createGain(); S.synth.gain.setValueAtTime(1, ctx.currentTime); S.synth.connect(S.out);
+
+    // Hall
+    S.verbIn = ctx.createGain(); S.verbIn.gain.value = 0.3;
+    const conv = ctx.createConvolver(); conv.buffer = irBuf;
+    S.verbIn.connect(conv); conv.connect(S.out);
+
+    // Punktiertes Achtel-Delay für das Arpeggio
+    S.delaySend = ctx.createGain(); S.delaySend.gain.value = 0.32;
+    S.delay = ctx.createDelay(2);
+    S.delay.delayTime.value = 3 * (60 / bpm / 4);
+    const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 2600;
+    const fb = ctx.createGain(); fb.gain.value = 0.4;
+    S.synth.connect(S.delaySend); S.delaySend.connect(S.delay);
+    S.delay.connect(dlp); dlp.connect(S.out);
+    dlp.connect(fb); fb.connect(S.delay);
+    return S;
+  }
+
+  // ---------- Stimmen ----------
+  function voice(type, freq, detune, gain, t0, t1, dest) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq; o.detune.value = detune;
+    g.gain.value = gain;
+    o.connect(g); g.connect(dest);
+    o.start(t0); o.stop(t1);
+  }
+
+  function playKick(S, t, v) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(170, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+    o.connect(g); g.connect(S.drum);
+    o.start(t); o.stop(t + 0.45);
+  }
+
+  function playSnare(S, t, v) {
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1100;
+    const bp = ctx.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 3000; bp.gain.value = 6;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.65 * v, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    n.connect(hp); hp.connect(bp); bp.connect(g);
+    g.connect(S.drum); g.connect(S.verbIn);
+    n.start(t, Math.random() * 0.5); n.stop(t + 0.28);
+
+    const o = ctx.createOscillator(), og = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(230, t);
+    o.frequency.exponentialRampToValueAtTime(130, t + 0.1);
+    og.gain.setValueAtTime(0.45 * v, t);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o.connect(og); og.connect(S.drum);
+    o.start(t); o.stop(t + 0.15);
+  }
+
+  function playBass(S, t, midi, dur, v) {
+    const f = mtof(midi);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 5;
+    lp.frequency.setValueAtTime(1500, t);
+    lp.frequency.exponentialRampToValueAtTime(260, t + dur * 0.8);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.linearRampToValueAtTime(v, t + 0.008);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    lp.connect(env); env.connect(S.synth);
+    const end = t + dur + 0.05;
+    voice('sawtooth', f, -6, 0.3, t, end, lp);
+    voice('sawtooth', f,  6, 0.3, t, end, lp);
+    voice('sine',     f,  0, 0.5, t, end, lp);
+  }
+
+  function playArp(S, t, midi, dur, v) {
+    const f = mtof(midi);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4;
+    lp.frequency.setValueAtTime(4200, t);
+    lp.frequency.exponentialRampToValueAtTime(700, t + dur);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.linearRampToValueAtTime(0.16 * v, t + 0.004);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    lp.connect(env); env.connect(S.synth);
+    const end = t + dur + 0.05;
+    voice('sawtooth', f, -9, 0.5, t, end, lp);
+    voice('sawtooth', f,  9, 0.5, t, end, lp);
+  }
+
+  function playPad(S, t, chord, dur) {
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 800; lp.Q.value = 0.7;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.linearRampToValueAtTime(0.06, t + 0.4);
+    env.gain.setValueAtTime(0.06, t + dur - 0.4);
+    env.gain.linearRampToValueAtTime(0.0001, t + dur + 0.2);
+    lp.connect(env); env.connect(S.synth); env.connect(S.verbIn);
+    [0, chord.third, 7].forEach(iv => {
+      const f = mtof(chord.bass + 24 + iv);
+      voice('sawtooth', f, -8, 0.5, t, t + dur + 0.25, lp);
+      voice('sawtooth', f,  8, 0.5, t, t + dur + 0.25, lp);
+    });
+  }
+
+  // ---------- Scheduler ----------
+  function getBar(n) {
+    const cycle = Math.floor(n / 4);
+    if (cycle !== curCycle) { bars = makeCycle(cycle); curCycle = cycle; }
+    return bars[n % 4];
+  }
+
+  function scheduleStep(S, i, t, bar, stepDur) {
+    // Delay-Zeit dem Tempo nachführen (dotted 8th = 3 Sechzehntel)
+    S.delay.delayTime.setTargetAtTime(3 * stepDur, t, 0.05);
+
+    if (i === 0) playPad(S, t, bar.chord, stepDur * STEPS);
+
+    if (bar.kick[i] > 0) {
+      playKick(S, t, bar.kick[i]);
+      // Sidechain-Pumpen der Synth-Bus-Lautstärke
+      const g = S.synth.gain;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(0.3, t);
+      g.linearRampToValueAtTime(1, t + stepDur * 2.5);
+    }
+    if (bar.snare[i] > 0) playSnare(S, t, bar.snare[i]);
+
+    const b = bar.bass[i];
+    if (b !== null) playBass(S, t, b, stepDur * (i % 2 === 0 ? 1.8 : 0.9), i % 4 === 0 ? 0.75 : 0.6);
+
+    const a = bar.arp[i];
+    if (a !== null) playArp(S, t, a, stepDur * 2.2, i % 4 === 0 ? 1 : 0.72);
+  }
+
+  function scheduler() {
+    if (!running) return;
+    if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; // nach Tab-Pause neu aufsetzen
+    while (nextTime < ctx.currentTime + LOOKAHEAD) {
+      const stepDur = 60 / bpm / 4;
+      const bar = getBar(barCount);
+      scheduleStep(session, step, nextTime, bar, stepDur);
+      uiQueue.push({ time: nextTime, step, bar });
+      nextTime += stepDur;
+      if (++step === STEPS) { step = 0; barCount++; }
+    }
+  }
+
+  async function start() {
+    ensureAudio();
+    if (ctx.state !== 'running') await ctx.resume();
+    session = buildSession();
+    step = 0; barCount = 0; curCycle = -1;
+    uiQueue.length = 0;
+    nextTime = ctx.currentTime + 0.08;
+    running = true;
+    scheduler();
+    timer = setInterval(scheduler, TICK_MS);
+    setButton(true);
+  }
+
+  function stop() {
+    if (!running) return;
+    running = false;
+    clearInterval(timer);
+    const S = session, now = ctx.currentTime;
+    S.out.gain.cancelScheduledValues(now);
+    S.out.gain.setValueAtTime(S.out.gain.value, now);
+    S.out.gain.linearRampToValueAtTime(0.0001, now + 0.08);
+    setTimeout(() => { try { S.out.disconnect(); } catch (e) {} }, 200);
+    session = null;
+    uiQueue.length = 0;
+    clearNow();
+    setButton(false);
+  }
+
+  // ---------- UI ----------
+  const $ = id => document.getElementById(id);
+  const playBtn = $('playBtn'), bpmEl = $('bpm'), bpmVal = $('bpmVal'), chordInfo = $('chordInfo');
+  const LANES = [['kick', 'Kick'], ['snare', 'Snare'], ['bass', 'Bass'], ['arp', 'Arp']];
+  const cells = {};
+  let shownBar = null, nowStep = -1;
+
+  (function buildGrid() {
+    const grid = $('grid');
+    LANES.forEach(([key, label]) => {
+      const lane = document.createElement('div');
+      lane.className = 'lane'; lane.dataset.lane = key;
+      const name = document.createElement('span');
+      name.className = 'name'; name.textContent = label;
+      const wrap = document.createElement('div');
+      wrap.className = 'cells';
+      cells[key] = [];
+      for (let i = 0; i < STEPS; i++) {
+        const c = document.createElement('div');
+        c.className = 'cell';
+        wrap.appendChild(c);
+        cells[key].push(c);
+      }
+      lane.append(name, wrap);
+      grid.appendChild(lane);
+    });
+  })();
+
+  function renderBar(bar) {
+    shownBar = bar;
+    for (let i = 0; i < STEPS; i++) {
+      cells.kick[i].classList.toggle('on', bar.kick[i] > 0);
+      cells.snare[i].classList.toggle('on', bar.snare[i] > 0);
+      cells.bass[i].classList.toggle('on', bar.bass[i] !== null);
+      cells.arp[i].classList.toggle('on', bar.arp[i] !== null);
+    }
+    chordInfo.innerHTML = 'Akkord <b>' + bar.chord.name + '</b> · Takt ' + (bar.index + 1) + ' / 4';
+  }
+
+  function setNow(i) {
+    if (nowStep === i) return;
+    clearNow();
+    nowStep = i;
+    LANES.forEach(([k]) => cells[k][i].classList.add('now'));
+  }
+  function clearNow() {
+    if (nowStep < 0) return;
+    LANES.forEach(([k]) => cells[k][nowStep].classList.remove('now'));
+    nowStep = -1;
+  }
+
+  function setButton(on) {
+    playBtn.textContent = on ? '■ Stop' : '▶ Play';
+    playBtn.classList.toggle('playing', on);
+    playBtn.setAttribute('aria-pressed', String(on));
+  }
+
+  playBtn.addEventListener('click', () => { running ? stop() : start(); });
+  bpmEl.addEventListener('input', () => {
+    bpm = Math.min(140, Math.max(90, parseInt(bpmEl.value, 10) || 108));
+    bpmVal.textContent = bpm;
+  });
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      running ? stop() : start();
+    }
+  });
+
+  // ---------- Oszilloskop ----------
+  const cv = $('scope'), g2 = cv.getContext('2d');
+  let dpr = 1, W = 0, H = 0;
+  let wave = null;
+
+  function resize() {
+    dpr = Math.max(1, window.devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    g2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g2.fillStyle = '#080318';
+    g2.fillRect(0, 0, W, H);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function drawGrid() {
+    g2.lineWidth = 1;
+    g2.strokeStyle = 'rgba(138, 92, 255, 0.18)';
+    g2.beginPath();
+    for (let i = 1; i < 10; i++) { const x = Math.round(W * i / 10) + 0.5; g2.moveTo(x, 0); g2.lineTo(x, H); }
+    for (let i = 1; i < 6; i++)  { const y = Math.round(H * i / 6) + 0.5;  g2.moveTo(0, y); g2.lineTo(W, y); }
+    g2.stroke();
+    g2.strokeStyle = 'rgba(25, 230, 255, 0.35)';
+    g2.beginPath();
+    g2.moveTo(0, Math.round(H / 2) + 0.5); g2.lineTo(W, Math.round(H / 2) + 0.5);
+    g2.stroke();
+  }
+
+  function frame() {
+    requestAnimationFrame(frame);
+
+    // Step-Anzeige synchron zur hörbaren Position
+    if (ctx && running) {
+      const now = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+      let cur = null;
+      while (uiQueue.length && uiQueue[0].time <= now) cur = uiQueue.shift();
+      if (cur) {
+        if (cur.bar !== shownBar) renderBar(cur.bar);
+        setNow(cur.step);
+      }
+    }
+
+    // Phosphor-Nachleuchten
+    g2.fillStyle = 'rgba(8, 3, 24, 0.38)';
+    g2.fillRect(0, 0, W, H);
+    drawGrid();
+
+    const mid = H / 2;
+    const grad = g2.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, '#19e6ff');
+    grad.addColorStop(0.5, '#8a5cff');
+    grad.addColorStop(1, '#ff2a9d');
+    g2.strokeStyle = grad;
+    g2.lineWidth = 2;
+    g2.lineJoin = 'round';
+    g2.shadowColor = '#19e6ff';
+    g2.shadowBlur = 12;
+    g2.beginPath();
+
+    if (analyser) {
+      if (!wave) wave = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(wave);
+      // Trigger: steigender Nulldurchgang für ein ruhigeres Bild
+      let start = 0;
+      for (let i = 1; i < wave.length / 2; i++) {
+        if (wave[i - 1] <= 0 && wave[i] > 0) { start = i; break; }
+      }
+      const N = wave.length / 2;
+      for (let j = 0; j < N; j++) {
+        const x = j / (N - 1) * W;
+        const y = mid - Math.max(-1, Math.min(1, wave[start + j])) * mid * 0.9;
+        j === 0 ? g2.moveTo(x, y) : g2.lineTo(x, y);
+      }
+    } else {
+      g2.moveTo(0, mid); g2.lineTo(W, mid);
+    }
+    g2.stroke();
+    g2.shadowBlur = 0;
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

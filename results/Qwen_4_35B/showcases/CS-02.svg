@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#06061a"/>
+      <stop offset="100%" stop-color="#0e0e2a"/>
+    </linearGradient>
+    <linearGradient id="deskTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2c2c3e"/>
+      <stop offset="100%" stop-color="#1a1a28"/>
+    </linearGradient>
+    <linearGradient id="deskFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#16162a"/>
+      <stop offset="100%" stop-color="#0c0c1a"/>
+    </linearGradient>
+    <linearGradient id="deskRight" x1="0" y1="0" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#1e1e32"/>
+      <stop offset="100%" stop-color="#121222"/>
+    </linearGradient>
+    <linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d8d8e4"/>
+      <stop offset="100%" stop-color="#b0b0c0"/>
+    </linearGradient>
+    <linearGradient id="cubeFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a0a0b2"/>
+      <stop offset="100%" stop-color="#808092"/>
+    </linearGradient>
+    <linearGradient id="cubeRight" x1="0" y1="0" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#909098"/>
+      <stop offset="100%" stop-color="#707078"/>
+    </linearGradient>
+    <radialGradient id="holoGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#00b8d4" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#006080" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="chipGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00ffcc" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#00cc99" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="bigGlow">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#bg)"/>
+
+  <!-- Ambient grid lines -->
+  <g opacity="0.04" stroke="#00ccff" stroke-width="0.5" fill="none">
+    <line x1="0" y1="100" x2="800" y2="100"/>
+    <line x1="0" y1="200" x2="800" y2="200"/>
+    <line x1="0" y1="300" x2="800" y2="300"/>
+    <line x1="0" y1="400" x2="800" y2="400"/>
+    <line x1="100" y1="0" x2="100" y2="500"/>
+    <line x1="200" y1="0" x2="200" y2="500"/>
+    <line x1="300" y1="0" x2="300" y2="500"/>
+    <line x1="400" y1="0" x2="400" y2="500"/>
+    <line x1="500" y1="0" x2="500" y2="500"/>
+    <line x1="600" y1="0" x2="600" y2="500"/>
+    <line x1="700" y1="0" x2="700" y2="500"/>
+  </g>
+
+  <!-- ===== DESK (isometric) ===== -->
+  <!-- Desk top surface -->
+  <polygon points="160,370 400,290 640,370 400,450" fill="url(#deskTop)" stroke="#3a3a50" stroke-width="1"/>
+  <!-- Desk front-left face -->
+  <polygon points="160,370 400,450 400,480 160,400" fill="url(#deskFront)" stroke="#2a2a3a" stroke-width="0.5"/>
+  <!-- Desk front-right face -->
+  <polygon points="640,370 400,450 400,480 640,400" fill="url(#deskRight)" stroke="#2a2a3a" stroke-width="0.5"/>
+
+  <!-- Desk edge highlight -->
+  <line x1="160" y1="370" x2="400" y2="290" stroke="#4a4a60" stroke-width="0.5" opacity="0.6"/>
+  <line x1="400" y1="290" x2="640" y2="370" stroke="#4a4a60" stroke-width="0.5" opacity="0.6"/>
+
+  <!-- ===== MAC STUDIO CUBE (isometric) ===== -->
+  <!-- Shadow on desk -->
+  <ellipse cx="400" cy="380" rx="55" ry="22" fill="#000" opacity="0.35"/>
+
+  <!-- Cube front face -->
+  <polygon points="365,310 400,330 400,380 365,360" fill="url(#cubeFront)" stroke="#6a6a7a" stroke-width="0.8"/>
+  <!-- Cube right face -->
+  <polygon points="435,310 400,330 400,380 435,360" fill="url(#cubeRight)" stroke="#6a6a7a" stroke-width="0.8"/>
+  <!-- Cube top face -->
+  <polygon points="365,310 400,290 435,310 400,330" fill="url(#cubeTop)" stroke="#8a8a9a" stroke-width="0.8"/>
+
+  <!-- Apple logo hint on front face -->
+  <circle cx="382" cy="340" r="4" fill="#c8c8d4" opacity="0.5"/>
+
+  <!-- Power LED -->
+  <circle cx="382" cy="355" r="1.5" fill="#00ff88" opacity="0.9" filter="url(#glow)"/>
+
+  <!-- Vent lines on right face -->
+  <g stroke="#606070" stroke-width="0.5" opacity="0.4">
+    <line x1="408" y1="345" x2="430" y2="335"/>
+    <line x1="408" y1="350" x2="430" y2="340"/>
+    <line x1="408" y1="355" x2="430" y2="345"/>
+    <line x1="408" y1="360" x2="430" y2="350"/>
+  </g>
+
+  <!-- ===== HOLOGRAPHIC CHIP ===== -->
+  <!-- Large ambient glow -->
+  <ellipse cx="400" cy="220" rx="100" ry="80" fill="url(#holoGlow)" filter="url(#bigGlow)"/>
+
+  <!-- Light beam from cube to chip -->
+  <polygon points="395,290 405,290 420,240 380,240" fill="#00e5ff" opacity="0.06"/>
+  <polygon points="397,290 403,290 415,245 385,245" fill="#00e5ff" opacity="0.08"/>
+
+  <!-- Chip outer glow -->
+  <rect x="370" y="200" width="60" height="40" rx="4" fill="#00e5ff" opacity="0.15" filter="url(#softGlow)"/>
+
+  <!-- Chip body -->
+  <rect x="378" y="208" width="44" height="28" rx="3" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.8" filter="url(#glow)"/>
+
+  <!-- Chip inner die -->
+  <rect x="388" y="215" width="24" height="14" rx="1" fill="#00e5ff" opacity="0.15" stroke="#00ffcc" stroke-width="0.8"/>
+
+  <!-- Chip die grid -->
+  <g stroke="#00ffcc" stroke-width="0.4" opacity="0.5">
+    <line x1="394" y1="215" x2="394" y2="229"/>
+    <line x1="400" y1="215" x2="400" y2="229"/>
+    <line x1="406" y1="215" x2="406" y2="229"/>
+    <line x1="388" y1="219" x2="412" y2="219"/>
+    <line x1="388" y1="222" x2="412" y2="222"/>
+    <line x1="388" y1="225" x2="412" y2="225"/>
+  </g>
+
+  <!-- Chip pins - top -->
+  <g stroke="#00e5ff" stroke-width="1" opacity="0.6">
+    <line x1="385" y1="208" x2="385" y2="202"/>
+    <line x1="391" y1="208" x2="391" y2="202"/>
+    <line x1="397" y1="208" x2="397" y2="202"/>
+    <line x1="403" y1="208" x2="403" y2="202"/>
+    <line x1="409" y1="208" x2="409" y2="202"/>
+    <line x1="415" y1="208" x2="415" y2="202"/>
+  </g>
+  <!-- Chip pins - bottom -->
+  <g stroke="#00e5ff" stroke-width="1" opacity="0.6">
+    <line x1="385" y1="236" x2="385" y2="242"/>
+    <line x1="391" y1="236" x2="391" y2="242"/>
+    <line x1="397" y1="236" x2="397" y2="242"/>
+    <line x1="403" y1="236" x2="403" y2="242"/>
+    <line x1="409" y1="236" x2="409" y2="242"/>
+    <line x1="415" y1="236" x2="415" y2="242"/>
+  </g>
+  <!-- Chip pins - left -->
+  <g stroke="#00e5ff" stroke-width="1" opacity="0.6">
+    <line x1="378" y1="214" x2="372" y2="214"/>
+    <line x1="378" y1="220" x2="372" y2="220"/>
+    <line x1="378" y1="226" x2="372" y2="226"/>
+    <line x1="378" y1="232" x2="372" y2="232"/>
+  </g>
+  <!-- Chip pins - right -->
+  <g stroke="#00e5ff" stroke-width="1" opacity="0.6">
+    <line x1="422" y1="214" x2="428" y2="214"/>
+    <line x1="422" y1="220" x2="428" y2="220"/>
+    <line x1="422" y1="226" x2="428" y2="226"/>
+    <line x1="422" y1="232" x2="428" y2="232"/>
+  </g>
+
+  <!-- Chip label -->
+  <text x="400" y="198" text-anchor="middle" fill="#00e5ff" font-family="monospace" font-size="7" opacity="0.7" filter="url(#glow)">M-CHIP</text>
+
+  <!-- ===== DATA LINES ===== -->
+  <!-- Left data stream -->
+  <g stroke="#00ccff" fill="none" opacity="0.25" stroke-width="0.8">
+    <path d="M 120,180 Q 200,175 280,200 Q 330,215 372,218"/>
+    <path d="M 100,220 Q 180,210 260,230 Q 320,245 372,225"/>
+    <path d="M 140,260 Q 220,250 300,240 Q 340,235 372,230"/>
+  </g>
+
+  <!-- Right data stream -->
+  <g stroke="#00ffcc" fill="none" opacity="0.25" stroke-width="0.8">
+    <path d="M 680,180 Q 600,175 520,200 Q 470,215 428,218"/>
+    <path d="M 700,220 Q 620,210 540,230 Q 480,245 428,225"/>
+    <path d="M 660,260 Q 580,250 500,240 Q 460,235 428,230"/>
+  </g>
+
+  <!-- Data flow dots - left -->
+  <g fill="#00ccff" opacity="0.6">
+    <circle cx="180" cy="178" r="1.5"><animate attributeName="opacity" values="0.6;0.1;0.6" dur="2s" repeatCount="indefinite"/></circle>
+    <circle cx="250" cy="195" r="1.2"><animate attributeName="opacity" values="0.3;0.8;0.3" dur="1.5s" repeatCount="indefinite"/></circle>
+    <circle cx="310" cy="215" r="1.8"><animate attributeName="opacity" values="0.5;0.2;0.5" dur="1.8s" repeatCount="indefinite"/></circle>
+    <circle cx="150" cy="215" r="1.3"><animate attributeName="opacity" values="0.4;0.9;0.4" dur="2.2s" repeatCount="indefinite"/></circle>
+    <circle cx="230" cy="225" r="1.0"><animate attributeName="opacity" values="0.7;0.2;0.7" dur="1.3s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- Data flow dots - right -->
+  <g fill="#00ffcc" opacity="0.6">
+    <circle cx="620" cy="178" r="1.5"><animate attributeName="opacity" values="0.6;0.1;0.6" dur="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="550" cy="195" r="1.2"><animate attributeName="opacity" values="0.3;0.8;0.3" dur="1.6s" repeatCount="indefinite"/></circle>
+    <circle cx="490" cy="215" r="1.8"><animate attributeName="opacity" values="0.5;0.2;0.5" dur="1.9s" repeatCount="indefinite"/></circle>
+    <circle cx="650" cy="215" r="1.3"><animate attributeName="opacity" values="0.4;0.9;0.4" dur="2.3s" repeatCount="indefinite"/></circle>
+    <circle cx="570" cy="225" r="1.0"><animate attributeName="opacity" values="0.7;0.2;0.7" dur="1.4s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- Floating data particles -->
+  <g fill="#00e5ff" opacity="0.3">
+    <circle cx="340" cy="170" r="1"><animate attributeName="cy" values="170;160;170" dur="3s" repeatCount="indefinite"/></circle>
+    <circle cx="460" cy="175" r="0.8"><animate attributeName="cy" values="175;165;175" dur="2.5s" repeatCount="indefinite"/></circle>
+    <circle cx="350" cy="260" r="1.2"><animate attributeName="cy" values="260;250;260" dur="2.8s" repeatCount="indefinite"/></circle>
+    <circle cx="450" cy="255" r="0.9"><animate attributeName="cy" values="255;245;255" dur="3.2s" repeatCount="indefinite"/></circle>
+    <circle cx="300" cy="200" r="0.7"><animate attributeName="cy" values="200;192;200" dur="2.6s" repeatCount="indefinite"/></circle>
+    <circle cx="500" cy="205" r="1.1"><animate attributeName="cy" values="205;197;205" dur="2.9s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- Hex data readout - left -->
+  <g fill="#00ccff" font-family="monospace" font-size="6" opacity="0.2">
+    <text x="100" y="150">0xF4A2</text>
+    <text x="130" y="160">0x8B1C</text>
+    <text x="110" y="280">0x3D7E</text>
+    <text x="140" y="290">0xC905</text>
+  </g>
+
+  <!-- Hex data readout - right -->
+  <g fill="#00ffcc" font-family="monospace" font-size="6" opacity="0.2">
+    <text x="660" y="150">0x7E3B</text>
+    <text x="640" y="160">0xA1F8</text>
+    <text x="650" y="280">0x2C6D</text>
+    <text x="670" y="290">0x904A</text>
+  </g>
+
+  <!-- Circular holographic rings around chip -->
+  <ellipse cx="400" cy="222" rx="50" ry="18" fill="none" stroke="#00e5ff" stroke-width="0.5" opacity="0.2">
+    <animateTransform attributeName="transform" type="rotate" values="0 400 222;360 400 222" dur="12s" repeatCount="indefinite"/>
+  </ellipse>
+  <ellipse cx="400" cy="222" rx="60" ry="22" fill="none" stroke="#00ffcc" stroke-width="0.4" opacity="0.12">
+    <animateTransform attributeName="transform" type="rotate" values="360 400 222;0 400 222" dur="16s" repeatCount="indefinite"/>
+  </ellipse>
+
+  <!-- Small indicator LEDs on desk -->
+  <circle cx="300" cy="360" r="2" fill="#ff3333" opacity="0.7">
+    <animate attributeName="opacity" values="0.7;0.2;0.7" dur="1s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="500" cy="360" r="2" fill="#00ff66" opacity="0.7">
+    <animate attributeName="opacity" values="0.3;0.8;0.3" dur="1.5s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Reflection on desk surface from hologram -->
+  <ellipse cx="400" cy="340" rx="40" ry="12" fill="#00e5ff" opacity="0.04" filter="url(#softGlow)"/>
+</svg>

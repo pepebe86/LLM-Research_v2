@@ -1,0 +1,7 @@
+Das neue lokale LLM-Benchmark-Portal bietet eine einheitliche Umgebung, um Sprachmodelle auf eigener Hardware zu messen und zu vergleichen. Im Mittelpunkt stehen reproduzierbare Tests statt Herstellerangaben oder Einzelbeispiele.
+
+Nutzer können Modelle, Quantisierungen und Laufzeitumgebungen mit denselben Eingaben ausführen. Das Portal erfasst dabei unter anderem Antwortzeit, Token-Durchsatz, Speichernutzung und Fehlerraten. Für jede Messung werden Hardware, Modellversion, Parameter, Kontextlänge und verwendete Einstellungen dokumentiert. Dadurch lassen sich Ergebnisse später nachvollziehen und unter vergleichbaren Bedingungen wiederholen.
+
+Die Testfälle decken typische Aufgaben lokaler Anwendungen ab, darunter Textverständnis, strukturierte Ausgabe, Zusammenfassung und Codeverarbeitung. Eigene Datensätze können ergänzt werden, sofern sie für die jeweilige Nutzung geeignet und rechtlich zulässig sind. Die Ausführung erfolgt lokal. Eingaben und Ergebnisse müssen daher nicht an einen externen Dienst übertragen werden.
+
+Das Portal richtet sich an Entwickler, Betreiber und technische Teams, die fundierte Entscheidungen für lokale Inferenz treffen müssen. Es ersetzt keine produktionsnahen Lasttests, schafft aber eine belastbare Grundlage für die Vorauswahl von Modellen und Konfigurationen. Die Veröffentlichung beginnt mit einer klar begrenzten Testsuite und wird anhand dokumentierter Anforderungen erweitert.

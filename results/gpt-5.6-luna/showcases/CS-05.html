@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speed-Score-RAM-Diagramm</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --grid: #dbe3ef;
+      --axis: #7b8798;
+      --accent: #2563eb;
+      --pareto: #f97316;
+      --normal: #60a5fa;
+      --shadow: 0 18px 45px rgba(31, 51, 82, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #eef4ff, var(--bg));
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    }
+
+    .card {
+      width: min(1050px, 100%);
+      background: var(--panel);
+      border-radius: 22px;
+      padding: clamp(20px, 4vw, 36px);
+      box-shadow: var(--shadow);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px 18px;
+      color: var(--muted);
+      font-size: 0.83rem;
+      white-space: nowrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--normal);
+      border: 2px solid #2563eb;
+    }
+
+    .legend-dot.pareto {
+      background: var(--pareto);
+      border-color: #c2410c;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.75 / 1;
+      min-height: 350px;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .grid-line {
+      stroke: var(--grid);
+      stroke-width: 1;
+      stroke-dasharray: 4 5;
+    }
+
+    .axis-line {
+      stroke: var(--axis);
+      stroke-width: 1.5;
+    }
+
+    .tick-label,
+    .axis-label {
+      fill: var(--muted);
+      font-size: 12px;
+    }
+
+    .axis-label {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pareto-line {
+      fill: none;
+      stroke: var(--pareto);
+      stroke-width: 2;
+      stroke-dasharray: 7 6;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .bubble {
+      cursor: pointer;
+      fill: var(--normal);
+      fill-opacity: 0.82;
+      stroke: #1d4ed8;
+      stroke-width: 2;
+      transition: fill 160ms ease, stroke 160ms ease, fill-opacity 160ms ease,
+        filter 160ms ease;
+    }
+
+    .bubble.pareto {
+      fill: var(--pareto);
+      stroke: #c2410c;
+    }
+
+    .bubble:hover,
+    .bubble:focus-visible {
+      fill: #34d399;
+      stroke: #047857;
+      fill-opacity: 1;
+      filter: drop-shadow(0 5px 7px rgba(4, 120, 87, 0.28));
+      outline: none;
+    }
+
+    .bubble-label {
+      fill: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: rgba(0, 0, 0, 0.18);
+      stroke-width: 2px;
+    }
+
+    .tooltip {
+      position: absolute;
+      z-index: 2;
+      min-width: 150px;
+      padding: 10px 12px;
+      border: 1px solid #d9e2ef;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.97);
+      box-shadow: 0 10px 25px rgba(31, 51, 82, 0.16);
+      color: var(--text);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(10px, 10px);
+      transition: opacity 120ms ease;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+    }
+
+    .tooltip strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.92rem;
+    }
+
+    .tooltip .status {
+      color: var(--pareto);
+      font-weight: 700;
+    }
+
+    .note {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 10px;
+      }
+
+      .card {
+        padding: 18px 12px 20px;
+        border-radius: 16px;
+      }
+
+      header {
+        display: block;
+      }
+
+      .legend {
+        justify-content: flex-start;
+        margin-top: 14px;
+      }
+
+      .chart-wrap {
+        min-height: 310px;
+      }
+
+      .tick-label {
+        font-size: 10px;
+      }
+
+      .axis-label {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header>
+      <div>
+        <h1>Modellvergleich: Speed, Score und RAM</h1>
+        <p class="subtitle">Interaktives Bubble-Diagramm mit Pareto-Optimum</p>
+      </div>
+
+      <div class="legend" aria-label="Legende">
+        <span class="legend-item">
+          <span class="legend-dot pareto"></span>
+          Pareto-optimal
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot"></span>
+          Nicht Pareto-optimal
+        </span>
+      </div>
+    </header>
+
+    <div class="chart-wrap" id="chartWrap">
+      <svg id="chart" role="img"
+        aria-label="Scatter-Diagramm: X-Achse Speed in Tokens pro Sekunde, Y-Achse Score, Bubble-Größe RAM in GB">
+      </svg>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+
+    <p class="note">
+      Pareto-optimal bedeutet hier: Kein anderes Modell ist gleichzeitig schneller und erzielt
+      einen höheren Score.
+    </p>
+  </main>
+
+  <script>
+    const data = [
+      { model: "A", tok_s: 111, ram: 22, score: 90.7 },
+      { model: "B", tok_s: 118, ram: 34, score: 90.8 },
+      { model: "C", tok_s: 68, ram: 74, score: 93.3 },
+      { model: "D", tok_s: 15, ram: 21, score: 94.3 }
+    ];
+
+    // Ein Punkt ist Pareto-optimal, wenn kein anderer Punkt schneller ist
+    // und gleichzeitig einen höheren Score erreicht.
+    const pareto = data.map(point =>
+      !data.some(other =>
+        other !== point &&
+        other.tok_s >= point.tok_s &&
+        other.score >= point.score &&
+        (other.tok_s > point.tok_s || other.score > point.score)
+      )
+    );
+
+    const svg = document.getElementById("chart");
+    const wrap = document.getElementById("chartWrap");
+    const tooltip = document.getElementById("tooltip");
+
+    const NS = "http://www.w3.org/2000/svg";
+    const margin = { top: 24, right: 28, bottom: 58, left: 58 };
+
+    function createSvgElement(tag, attributes = {}) {
+      const element = document.createElementNS(NS, tag);
+      Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
+      });
+      return element;
+    }
+
+    function render() {
+      svg.replaceChildren();
+
+      const rect = wrap.getBoundingClientRect();
+      const width = Math.max(320, rect.width);
+      const height = Math.max(300, rect.height);
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+      const xMin = 0;
+      const xMax = 125;
+      const yMin = 90;
+      const yMax = 95;
+      const ramMin = Math.min(...data.map(d => d.ram));
+      const ramMax = Math.max(...data.map(d => d.ram));
+
+      const x = value => margin.left + ((value - xMin) / (xMax - xMin)) * plotWidth;
+      const y = value => margin.top + (1 - (value - yMin) / (yMax - yMin)) * plotHeight;
+      const radius = value =>
+        13 + ((value - ramMin) / (ramMax - ramMin || 1)) * 15;
+
+      const grid = createSvgElement("g", { "aria-hidden": "true" });
+      const axes = createSvgElement("g", { "aria-hidden": "true" });
+      const labels = createSvgElement("g", { "aria-hidden": "true" });
+
+      for (let tick = 0; tick <= 125; tick += 25) {
+        const px = x(tick);
+        grid.appendChild(createSvgElement("line", {
+          x1: px, y1: margin.top, x2: px, y2: height - margin.bottom,
+          class: "grid-line"
+        }));
+        const text = createSvgElement("text", {
+          x: px, y: height - margin.bottom + 23,
+          class: "tick-label", "text-anchor": "middle"
+        });
+        text.textContent = tick;
+        labels.appendChild(text);
+      }
+
+      for (let tick = 90; tick <= 95; tick += 1) {
+        const py = y(tick);
+        grid.appendChild(createSvgElement("line", {
+          x1: margin.left, y1: py, x2: width - margin.right, y2: py,
+          class: "grid-line"
+        }));
+        const text = createSvgElement("text", {
+          x: margin.left - 12, y: py + 4,
+          class: "tick-label", "text-anchor": "end"
+        });
+        text.textContent = tick.toFixed(0);
+        labels.appendChild(text);
+      }
+
+      axes.appendChild(createSvgElement("line", {
+        x1: margin.left, y1: height - margin.bottom,
+        x2: width - margin.right, y2: height - margin.bottom,
+        class: "axis-line"
+      }));
+
+      axes.appendChild(createSvgElement("line", {
+        x1: margin.left, y1: margin.top,
+        x2: margin.left, y2: height - margin.bottom,
+        class: "axis-line"
+      }));
+
+      const xLabel = createSvgElement("text", {
+        x: margin.left + plotWidth / 2,
+        y: height - 12,
+        class: "axis-label", "text-anchor": "middle"
+      });
+      xLabel.textContent = "Speed (Tokens pro Sekunde)";
+      labels.appendChild(xLabel);
+
+      const yLabel = createSvgElement("text", {
+        x: 16,
+        y: margin.top + plotHeight / 2,
+        class: "axis-label",
+        "text-anchor": "middle",
+        transform: `rotate(-90 16 ${margin.top + plotHeight / 2})`
+      });
+      yLabel.textContent = "Score";
+      labels.appendChild(yLabel);
+
+      svg.append(grid, axes, labels);
+
+      const paretoPoints = data
+        .map((point, index) => ({ point, index }))
+        .filter(({ index }) => pareto[index])
+        .sort((a, b) => a.point.tok_s - b.point.tok_s)
+        .map(({ point }) => `${x(point.tok_s)},${y(point.score)}`)
+        .join(" ");
+
+      svg.appendChild(createSvgElement("polyline", {
+        points: paretoPoints,
+        class: "pareto-line",
+        "aria-label": "Verbindungslinie des Pareto-Rands"
+      }));
+
+      data.forEach((point, index) => {
+        const group = createSvgElement("g", {
+          role: "img",
+          tabindex: "0",
+          "aria-label": `Modell ${point.model}: ${point.tok_s} Tokens pro Sekunde, Score ${point.score}, ${point.ram} GB RAM${pareto[index] ? ", Pareto-optimal" : ""}`
+        });
+
+        const circle = createSvgElement("circle", {
+          cx: x(point.tok_s),
+          cy: y(point.score),
+          r: radius(point.ram),
+          class: `bubble${pareto[index] ? " pareto" : ""}`
+        });
+
+        const text = createSvgElement("text", {
+          x: x(point.tok_s),
+          y: y(point.score),
+          class: "bubble-label"
+        });
+        text.textContent = point.model;
+
+        group.append(circle, text);
+        svg.appendChild(group);
+
+        const showTooltip = event => {
+          const bounds = wrap.getBoundingClientRect();
+          const clientX = event.clientX ?? bounds.left + x(point.tok_s);
+          const clientY = event.clientY ?? bounds.top + y(point.score);
+
+          tooltip.innerHTML = `
+            <strong>Modell ${point.model}</strong>
+            Speed: ${point.tok_s} Tok/s<br>
+            Score: ${point.score.toFixed(1)}<br>
+            RAM: ${point.ram} GB
+            ${pareto[index] ? '<br><span class="status">● Pareto-optimal</span>' : ""}
+          `;
+
+          tooltip.classList.add("visible");
+
+          const tooltipWidth = tooltip.offsetWidth;
+          const tooltipHeight = tooltip.offsetHeight;
+          const localX = clientX - bounds.left;
+          const localY = clientY - bounds.top;
+          const left = Math.min(
+            Math.max(8, localX + 12),
+            bounds.width - tooltipWidth - 8
+          );
+          const top = Math.min(
+            Math.max(8, localY + 12),
+            bounds.height - tooltipHeight - 8
+          );
+
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${top}px`;
+        };
+
+        const hideTooltip = () => tooltip.classList.remove("visible");
+
+        group.addEventListener("pointerenter", showTooltip);
+        group.addEventListener("pointermove", showTooltip);
+        group.addEventListener("pointerleave", hideTooltip);
+        group.addEventListener("focus", () => {
+          showTooltip({
+            clientX: boundsLeft(group) + x(point.tok_s),
+            clientY: boundsTop(group) + y(point.score)
+          });
+        });
+        group.addEventListener("blur", hideTooltip);
+      });
+    }
+
+    function boundsLeft() {
+      return wrap.getBoundingClientRect().left;
+    }
+
+    function boundsTop() {
+      return wrap.getBoundingClientRect().top;
+    }
+
+    new ResizeObserver(render).observe(wrap);
+    render();
+  </script>
+</body>
+</html>

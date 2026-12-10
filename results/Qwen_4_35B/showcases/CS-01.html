@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalBench Studio – KI-Benchmark-Cockpit</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg-deep:#1a1a1f;
+    --bg-card:#24242b;
+    --bg-card-hover:#2c2c35;
+    --bg-input:#1e1e25;
+    --border:#33333d;
+    --text-primary:#e8e6e3;
+    --text-secondary:#9e9c99;
+    --text-muted:#6b6966;
+    --amber:#e8a427;
+    --amber-dim:#c4891a;
+    --amber-glow:rgba(232,164,39,.12);
+    --emerald:#2dd4a2;
+    --emerald-dim:#1fah7a;
+    --emerald-glow:rgba(45,212,162,.12);
+    --red:#e05555;
+    --red-glow:rgba(224,85,85,.12);
+    --radius:10px;
+    --radius-sm:6px;
+    --shadow:0 2px 20px rgba(0,0,0,.35);
+    --transition:.25s cubic-bezier(.4,0,.2,1);
+  }
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif;
+    background:var(--bg-deep);
+    color:var(--text-primary);
+    line-height:1.6;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:var(--bg-deep)}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+  ::-webkit-scrollbar-thumb:hover{background:#44444f}
+
+  /* ── Container ── */
+  .container{max-width:1280px;margin:0 auto;padding:0 24px}
+
+  /* ── NAV ── */
+  nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(26,26,31,.85);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+    padding:0 24px;
+  }
+  nav .nav-inner{
+    max-width:1280px;margin:0 auto;
+    display:flex;align-items:center;justify-content:space-between;
+    height:60px;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-weight:700;font-size:1.15rem;letter-spacing:-.02em;
+    color:var(--text-primary);text-decoration:none;
+  }
+  .logo-icon{
+    width:32px;height:32px;border-radius:8px;
+    background:linear-gradient(135deg,var(--amber),var(--emerald));
+    display:flex;align-items:center;justify-content:center;
+    font-size:.85rem;font-weight:800;color:var(--bg-deep);
+  }
+  .nav-links{display:flex;gap:8px}
+  .nav-links a{
+    color:var(--text-secondary);text-decoration:none;
+    font-size:.875rem;padding:6px 14px;border-radius:var(--radius-sm);
+    transition:var(--transition);
+  }
+  .nav-links a:hover,.nav-links a.active{color:var(--amber);background:var(--amber-glow)}
+  .hamburger{display:none;background:none;border:none;color:var(--text-primary);font-size:1.5rem;cursor:pointer}
+
+  /* ── HERO ── */
+  .hero{
+    padding:80px 0 60px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(232,164,39,.07),transparent),
+               radial-gradient(ellipse 40% 40% at 70% 20%,rgba(45,212,162,.05),transparent);
+    pointer-events:none;
+  }
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--amber-glow);border:1px solid rgba(232,164,39,.25);
+    color:var(--amber);font-size:.78rem;font-weight:600;
+    padding:5px 14px;border-radius:20px;margin-bottom:20px;
+    letter-spacing:.04em;text-transform:uppercase;
+  }
+  .hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .hero h1{
+    font-size:clamp(2rem,5vw,3.2rem);font-weight:800;
+    letter-spacing:-.03em;line-height:1.15;
+    margin-bottom:16px;
+  }
+  .hero h1 .highlight{
+    background:linear-gradient(90deg,var(--amber),var(--emerald));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .hero p{
+    color:var(--text-secondary);font-size:1.1rem;
+    max-width:600px;margin:0 auto 32px;
+  }
+  .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:12px 28px;border-radius:var(--radius);
+    font-size:.925rem;font-weight:600;cursor:pointer;
+    border:none;transition:var(--transition);text-decoration:none;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--amber),var(--amber-dim));
+    color:var(--bg-deep);box-shadow:0 4px 20px rgba(232,164,39,.25);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(232,164,39,.35)}
+  .btn-ghost{
+    background:transparent;color:var(--text-primary);
+    border:1px solid var(--border);
+  }
+  .btn-ghost:hover{border-color:var(--emerald);color:var(--emerald);background:var(--emerald-glow)}
+
+  /* ── KPI CARDS ── */
+  .kpi-section{padding:20px 0 60px}
+  .kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+  }
+  .kpi-card{
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:28px;
+    position:relative;
+    overflow:hidden;
+    transition:var(--transition);
+  }
+  .kpi-card:hover{
+    border-color:rgba(232,164,39,.3);
+    transform:translateY(-3px);
+    box-shadow:var(--shadow);
+  }
+  .kpi-card::after{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    border-radius:var(--radius) var(--radius) 0 0;
+  }
+  .kpi-card:nth-child(1)::after{background:linear-gradient(90deg,var(--amber),#f0c060)}
+  .kpi-card:nth-child(2)::after{background:linear-gradient(90deg,var(--emerald),#5eecc8)}
+  .kpi-card:nth-child(3)::after{background:linear-gradient(90deg,#7c6cf0,#a78bfa)}
+  .kpi-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .kpi-label{font-size:.82rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .kpi-icon{
+    width:40px;height:40px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.2rem;
+  }
+  .kpi-card:nth-child(1) .kpi-icon{background:var(--amber-glow);color:var(--amber)}
+  .kpi-card:nth-child(2) .kpi-icon{background:var(--emerald-glow);color:var(--emerald)}
+  .kpi-card:nth-child(3) .kpi-icon{background:rgba(124,108,240,.12);color:#a78bfa}
+  .kpi-value{font-size:2.4rem;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
+  .kpi-card:nth-child(1) .kpi-value{color:var(--amber)}
+  .kpi-card:nth-child(2) .kpi-value{color:var(--emerald)}
+  .kpi-card:nth-child(3) .kpi-value{color:#a78bfa}
+  .kpi-sub{font-size:.85rem;color:var(--text-secondary);display:flex;align-items:center;gap:6px}
+  .kpi-trend{font-weight:700;font-size:.82rem;padding:2px 8px;border-radius:4px}
+  .kpi-trend.up{color:var(--emerald);background:var(--emerald-glow)}
+  .kpi-trend.down{color:var(--red);background:var(--red-glow)}
+  .kpi-bar{margin-top:16px;height:4px;background:var(--bg-deep);border-radius:2px;overflow:hidden}
+  .kpi-bar-fill{height:100%;border-radius:2px;transition:width 1.5s ease}
+  .kpi-card:nth-child(1) .kpi-bar-fill{background:linear-gradient(90deg,var(--amber),#f0c060);width:87%}
+  .kpi-card:nth-child(2) .kpi-bar-fill{background:linear-gradient(90deg,var(--emerald),#5eecc8);width:92%}
+  .kpi-card:nth-child(3) .kpi-bar-fill{background:linear-gradient(90deg,#7c6cf0,#a78bfa);width:74%}
+
+  /* ── SECTION HEADER ── */
+  .section-header{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    margin-bottom:24px;flex-wrap:wrap;gap:12px;
+  }
+  .section-header h2{font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+  .section-header h2 span{color:var(--amber)}
+  .section-header p{color:var(--text-muted);font-size:.875rem}
+
+  /* ── FILTERS ── */
+  .filters{
+    display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;align-items:center;
+  }
+  .search-box{
+    flex:1;min-width:200px;position:relative;
+  }
+  .search-box input{
+    width:100%;padding:10px 16px 10px 40px;
+    background:var(--bg-input);border:1px solid var(--border);
+    border-radius:var(--radius-sm);color:var(--text-primary);
+    font-size:.9rem;transition:var(--transition);
+    outline:none;
+  }
+  .search-box input:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-glow)}
+  .search-box input::placeholder{color:var(--text-muted)}
+  .search-box .search-icon{
+    position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    color:var(--text-muted);font-size:.9rem;pointer-events:none;
+  }
+  .filter-btn{
+    padding:9px 18px;border-radius:var(--radius-sm);
+    background:var(--bg-input);border:1px solid var(--border);
+    color:var(--text-secondary);font-size:.85rem;font-weight:500;
+    cursor:pointer;transition:var(--transition);white-space:nowrap;
+  }
+  .filter-btn:hover{border-color:var(--text-muted);color:var(--text-primary)}
+  .filter-btn.active{
+    background:var(--amber-glow);border-color:rgba(232,164,39,.4);
+    color:var(--amber);
+  }
+  .filter-group{display:flex;gap:6px;flex-wrap:wrap}
+
+  /* ── TABLE ── */
+  .table-wrapper{
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+    margin-bottom:60px;
+  }
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:820px}
+  thead{background:rgba(0,0,0,.2)}
+  th{
+    padding:14px 18px;text-align:left;
+    font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--text-muted);font-weight:600;
+    border-bottom:1px solid var(--border);
+    cursor:pointer;user-select:none;
+    transition:var(--transition);
+    white-space:nowrap;
+  }
+  th:hover{color:var(--amber)}
+  th .sort-arrow{margin-left:4px;font-size:.7rem;opacity:.4;transition:var(--transition)}
+  th.sorted .sort-arrow{opacity:1;color:var(--amber)}
+  td{
+    padding:14px 18px;font-size:.9rem;
+    border-bottom:1px solid rgba(51,51,61,.5);
+    vertical-align:middle;
+  }
+  tbody tr{transition:var(--transition)}
+  tbody tr:hover{background:var(--bg-card-hover)}
+  tbody tr:last-child td{border-bottom:none}
+
+  .model-name{font-weight:700;color:var(--text-primary)}
+  .model-org{font-size:.78rem;color:var(--text-muted);margin-top:2px}
+
+  .badge{
+    display:inline-block;padding:3px 10px;border-radius:20px;
+    font-size:.75rem;font-weight:600;letter-spacing:.02em;
+  }
+  .badge-llm{background:rgba(232,164,39,.12);color:var(--amber)}
+  .badge-vision{background:rgba(45,212,162,.12);color:var(--emerald)}
+  .badge-code{background:rgba(124,108,240,.12);color:#a78bfa}
+  .badge-audio{background:rgba(224,85,85,.12);color:var(--red)}
+  .badge-multimodal{background:rgba(56,189,248,.12);color:#38bdf8}
+
+  .score-bar-cell{display:flex;align-items:center;gap:10px}
+  .score-bar{flex:1;height:6px;background:var(--bg-deep);border-radius:3px;overflow:hidden;min-width:60px}
+  .score-bar-inner{height:100%;border-radius:3px;transition:width .8s ease}
+  .score-val{font-weight:700;font-size:.85rem;min-width:42px;text-align:right}
+
+  .status-dot{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:.82rem;font-weight:500;
+  }
+  .status-dot::before{
+    content:'';width:8px;height:8px;border-radius:50%;
+  }
+  .status-dot.pass::before{background:var(--emerald)}
+  .status-dot.pass{color:var(--emerald)}
+  .status-dot.warn::before{background:var(--amber)}
+  .status-dot.warn{color:var(--amber)}
+  .status-dot.fail::before{background:var(--red)}
+  .status-dot.fail{color:var(--red)}
+
+  .table-footer{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 18px;border-top:1px solid var(--border);
+    font-size:.82rem;color:var(--text-muted);flex-wrap:wrap;gap:8px;
+  }
+  .pagination{display:flex;gap:4px}
+  .page-btn{
+    width:32px;height:32px;border-radius:var(--radius-sm);
+    background:var(--bg-input);border:1px solid var(--border);
+    color:var(--text-secondary);font-size:.82rem;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:var(--transition);
+  }
+  .page-btn:hover{border-color:var(--amber);color:var(--amber)}
+  .page-btn.active{background:var(--amber-glow);border-color:var(--amber);color:var(--amber);font-weight:700}
+
+  /* ── FOOTER ── */
+  footer{
+    border-top:1px solid var(--border);
+    padding:32px 24px;text-align:center;
+    color:var(--text-muted);font-size:.82rem;
+  }
+  footer a{color:var(--amber);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:900px){
+    .kpi-grid{grid-template-columns:1fr 1fr}
+    .kpi-card:nth-child(3){grid-column:span 2}
+  }
+  @media(max-width:700px){
+    .nav-links{
+      display:none;
+      position:absolute;top:60px;left:0;right:0;
+      background:rgba(26,26,31,.97);
+      backdrop-filter:blur(16px);
+      flex-direction:column;padding:12px 24px 20px;
+      border-bottom:1px solid var(--border);
+    }
+    .nav-links.open{display:flex}
+    .hamburger{display:block}
+    .hero{padding:50px 0 40px}
+    .hero h1{font-size:1.7rem}
+    .hero p{font-size:.95rem}
+    .kpi-grid{grid-template-columns:1fr}
+    .kpi-card:nth-child(3){grid-column:span 1}
+    .kpi-value{font-size:1.8rem}
+    .filters{flex-direction:column}
+    .search-box{min-width:100%}
+    .filter-group{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+    .section-header{flex-direction:column;align-items:flex-start}
+    .hero-actions{flex-direction:column;align-items:center}
+    .btn{width:100%;max-width:280px;justify-content:center}
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .animate-in{animation:fadeUp .6s ease forwards}
+  .delay-1{animation-delay:.1s;opacity:0}
+  .delay-2{animation-delay:.2s;opacity:0}
+  .delay-3{animation-delay:.3s;opacity:0}
+  .delay-4{animation-delay:.4s;opacity:0}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-icon">LB</div>
+      LocalBench Studio
+    </a>
+    <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menü">☰</button>
+    <div class="nav-links">
+      <a href="#dashboard" class="active">Dashboard</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#models">Modelle</a>
+      <a href="#settings">Einstellungen</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="dashboard">
+  <div class="container">
+    <div class="hero-badge animate-in">
+      <span class="dot"></span>
+      Live-Benchmark aktiv
+    </div>
+    <h1 class="animate-in delay-1">
+      Lokales <span class="highlight">KI-Benchmark</span><br>Cockpit
+    </h1>
+    <p class="animate-in delay-2">
+      Umfassende Leistungsmessung lokaler Sprachmodelle – reproduzierbar, transparent und vollständig offline.
+    </p>
+    <div class="hero-actions animate-in delay-3">
+      <a href="#benchmarks" class="btn btn-primary">⚡ Benchmark starten</a>
+      <a href="#models" class="btn btn-ghost">📊 Ergebnisse ansehen</a>
+    </div>
+  </div>
+</section>
+
+<!-- KPI CARDS -->
+<section class="kpi-section">
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card animate-in delay-1">
+        <div class="kpi-header">
+          <span class="kpi-label">Ø Gesamt-Score</span>
+          <div class="kpi-icon">⚡</div>
+        </div>
+        <div class="kpi-value" id="kpi1">0</div>
+        <div class="kpi-sub">
+          <span class="kpi-trend up">▲ 4.2%</span>
+          vs. letzter Lauf
+        </div>
+        <div class="kpi-bar"><div class="kpi-bar-fill"></div></div>
+      </div>
+      <div class="kpi-card animate-in delay-2">
+        <div class="kpi-header">
+          <span class="kpi-label">Modelle evaluiert</span>
+          <div class="kpi-icon">🧠</div>
+        </div>
+        <div class="kpi-value" id="kpi2">0</div>
+        <div class="kpi-sub">
+          <span class="kpi-trend up">▲ 3 neu</span>
+          in dieser Session
+        </div>
+        <div class="kpi-bar"><div class="kpi-bar-fill"></div></div>
+      </div>
+      <div class="kpi-card animate-in delay-3">
+        <div class="kpi-header">
+          <span class="kpi-label">Beste Latenz (TTFT)</span>
+          <div class="kpi-icon">⏱</div>
+        </div>
+        <div class="kpi-value" id="kpi3">0<span style="font-size:1rem;font-weight:400">ms</span></div>
+        <div class="kpi-sub">
+          <span class="kpi-trend down">▼ 12ms</span>
+          schneller als Vorlauf
+        </div>
+        <div class="kpi-bar"><div class="kpi-bar-fill"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENCHMARK TABLE -->
+<section id="benchmarks" style="padding-bottom:20px">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Benchmark <span>Ergebnisse</span></h2>
+        <p>Vergleich lokaler Modelle über verschiedene Aufgabenkategorien</p>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Modell oder Kategorie suchen…">
+      </div>
+      <div class="filter-group" id="filterGroup">
+        <button class="filter-btn active" data-filter="all">Alle</button>
+        <button class="filter-btn" data-filter="LLM">LLM</button>
+        <button class="filter-btn" data-filter="Vision">Vision</button>
+        <button class="filter-btn" data-filter="Code">Code</button>
+        <button class="filter-btn" data-filter="Audio">Audio</button>
+        <button class="filter-btn" data-filter="Multimodal">Multimodal</button>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrapper">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="name">Modell <span class="sort-arrow">▲▼</span></th>
+              <th data-sort="category">Kategorie <span class="sort-arrow">▲▼</span></th>
+              <th data-sort="score">Score <span class="sort-arrow">▲▼</span></th>
+              <th data-sort="latency">Latenz <span class="sort-arrow">▲▼</span></th>
+              <th data-sort="tokens">Tokens/s <span class="sort-arrow">▲▼</span></th>
+              <th data-sort="vram">VRAM <span class="sort-arrow">▲▼</span></th>
+              <th data-sort="status">Status <span class="sort-arrow">▲▼</span></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="tableInfo">Zeige 0 Einträge</span>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p>LocalBench Studio v1.0 — Vollständig offline · Keine externen Abhängigkeiten · <a href="#">Dokumentation</a></p>
+  </div>
+</footer>
+
+<script>
+// ── DATA ──
+const models = [
+  { name:"Llama 3.1 70B", org:"Meta", category:"LLM", score:91.4, latency:142, tokens:38.2, vram:40, status:"pass" },
+  { name:"Mistral Large", org:"Mistral AI", category:"LLM", score:88.7, latency:98, tokens:52.1, vram:24, status:"pass" },
+  { name:"Phi-3 Medium", org:"Microsoft", category:"LLM", score:79.3, latency:45, tokens:85.4, vram:8, status:"pass" },
+  { name:"Gemma 2 27B", org:"Google", category:"LLM", score:85.1, latency:78, tokens:61.3, vram:16, status:"pass" },
+  { name:"LLaVA 1.6 34B", org:"LLaVA", category:"Vision", score:82.6, latency:156, tokens:29.7, vram:20, status:"pass" },
+  { name:"Qwen2-VL 72B", org:"Alibaba", category:"Vision", score:87.9, latency:189, tokens:24.5, vram:42, status:"warn" },
+  { name:"InternVL2 26B", org:"Shanghai AI", category:"Vision", score:80.2, latency:134, tokens:33.8, vram:18, status:"pass" },
+  { name:"DeepSeek Coder V2", org:"DeepSeek", category:"Code", score:93.1, latency:112, tokens:44.6, vram:32, status:"pass" },
+  { name:"CodeGemma 7B", org:"Google", category:"Code", score:74.8, latency:38, tokens:92.3, vram:6, status:"pass" },
+  { name:"StarCoder 2 15B", org:"BigCode", category:"Code", score:77.5, latency:56, tokens:71.2, vram:10, status:"pass" },
+  { name:"Whisper Large v3", org:"OpenAI", category:"Audio", score:94.2, latency:210, tokens:0, vram:10, status:"pass" },
+  { name:"SeamlessM4T", org:"Meta", category:"Audio", score:81.7, latency:178, tokens:0, vram:14, status:"warn" },
+  { name:"Ultravox 0.5B", org:"Fixie AI", category:"Audio", score:68.4, latency:22, tokens:110.5, vram:2, status:"fail" },
+  { name:"Idefics3 8B", org:"HuggingFace", category:"Multimodal", score:76.9, latency:95, tokens:48.3, vram:8, status:"pass" },
+  { name:"Fuyu 8B", org:"Adept AI", category:"Multimodal", score:71.2, latency:88, tokens:55.1, vram:9, status:"warn" },
+  { name:"Ollama Llama 3.2", org:"Meta", category:"Multimodal", score:83.5, latency:67, tokens:68.9, vram:12, status:"pass" },
+  { name:"Yi 1.5 34B", org:"01.AI", category:"LLM", score:86.3, latency:105, tokens:47.8, vram:20, status:"pass" },
+  { name:"Command R+", org:"Cohere", category:"LLM", score:89.8, latency:125, tokens:41.2, vram:28, status:"pass" },
+];
+
+// ── STATE ──
+let currentFilter = 'all';
+let searchQuery = '';
+let sortCol = 'score';
+let sortDir = -1; // -1 = desc
+
+// ── KPI COUNTER ANIMATION ──
+function animateValue(el, end, suffix='', duration=1500) {
+  const start = 0;
+  const startTime = performance.now();
+  function update(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = start + (end - start) * eased;
+    if (suffix === 'ms') {
+      el.innerHTML = Math.round(current) + '<span style="font-size:1rem;font-weight:400">ms</span>';
+    } else {
+      el.textContent = current.toFixed(1);
+    }
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// ── RENDER TABLE ──
+function getFilteredData() {
+  let data = [...models];
+  if (currentFilter !== 'all') {
+    data = data.filter(m => m.category === currentFilter);
+  }
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    data = data.filter(m =>
+      m.name.toLowerCase().includes(q) ||
+      m.org.toLowerCase().includes(q) ||
+      m.category.toLowerCase().includes(q)
+    );
+  }
+  data.sort((a, b) => {
+    let va = a[sortCol], vb = b[sortCol];
+    if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+    if (va < vb) return -1 * sortDir;
+    if (va > vb) return 1 * sortDir;
+    return 0;
+  });
+  return data;
+}
+
+function scoreColor(score) {
+  if (score >= 85) return 'var(--emerald)';
+  if (score >= 75) return 'var(--amber)';
+  return 'var(--red)';
+}
+
+function categoryBadge(cat) {
+  const map = {
+    'LLM': 'badge-llm',
+    'Vision': 'badge-vision',
+    'Code': 'badge-code',
+    'Audio': 'badge-audio',
+    'Multimodal': 'badge-multimodal'
+  };
+  return `<span class="badge ${map[cat] || 'badge-llm'}">${cat}</span>`;
+}
+
+function statusLabel(s) {
+  const map = { pass: 'Bestanden', warn: 'Grenzwertig', fail: 'Fehlgeschlagen' };
+  return `<span class="status-dot ${s}">${map[s]}</span>`;
+}
+
+function renderTable() {
+  const data = getFilteredData();
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = data.map(m => `
+    <tr>
+      <td>
+        <div class="model-name">${m.name}</div>
+        <div class="model-org">${m.org}</div>
+      </td>
+      <td>${categoryBadge(m.category)}</td>
+      <td>
+        <div class="score-bar-cell">
+          <div class="score-bar">
+            <div class="score-bar-inner" style="width:${m.score}%;background:${scoreColor(m.score)}"></div>
+          </div>
+          <span class="score-val" style="color:${scoreColor(m.score)}">${m.score}</span>
+        </div>
+      </td>
+      <td>${m.latency} ms</td>
+      <td>${m.tokens > 0 ? m.tokens.toFixed(1) : '—'}</td>
+      <td>${m.vram} GB</td>
+      <td>${statusLabel(m.status)}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('tableInfo').textContent =
+    `Zeige ${data.length} von ${models.length} Einträgen`;
+
+  // Update sort arrows
+  document.querySelectorAll('th[data-sort]').forEach(th => {
+    th.classList.toggle('sorted', th.dataset.sort === sortCol);
+    const arrow = th.querySelector('.sort-arrow');
+    if (th.dataset.sort === sortCol) {
+      arrow.textContent = sortDir === 1 ? '▲' : '▼';
+    } else {
+      arrow.textContent = '▲▼';
+    }
+  });
+}
+
+// ── EVENT LISTENERS ──
+// Filters
+document.getElementById('filterGroup').addEventListener('click', e => {
+  if (!e.target.classList.contains('filter-btn')) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  currentFilter = e.target.dataset.filter;
+  renderTable();
+});
+
+// Search
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderTable();
+});
+
+// Sort
+document.querySelectorAll('th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.sort;
+    if (sortCol === col) {
+      sortDir *= -1;
+    } else {
+      sortCol = col;
+      sortDir = (col === 'name' || col === 'category' || col === 'status') ? 1 : -1;
+    }
+    renderTable();
+  });
+});
+
+// ── INIT ──
+renderTable();
+animateValue(document.getElementById('kpi1'), 84.7);
+animateValue(document.getElementById('kpi2'), 18);
+animateValue(document.getElementById('kpi3'), 22, 'ms');
+</script>
+</body>
+</html>

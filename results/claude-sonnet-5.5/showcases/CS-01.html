@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>LocalBench Studio – Lokales KI-Benchmark-Cockpit</title>
+<style>
+  :root {
+    --bg: #121315;
+    --bg-2: #181a1d;
+    --panel: #1d2024;
+    --panel-2: #23272c;
+    --line: #2f343a;
+    --text: #e8e6e1;
+    --muted: #9a9ea5;
+    --amber: #f2a93b;
+    --amber-soft: rgba(242, 169, 59, .14);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, .14);
+    --danger: #f2706b;
+    --radius: 14px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--text);
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(242,169,59,.10), transparent 60%),
+      radial-gradient(800px 500px at -10% 10%, rgba(52,211,153,.07), transparent 60%),
+      var(--bg);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 6px; }
+  .wrap { width: min(1160px, 100% - 2.5rem); margin-inline: auto; }
+
+  /* Topbar */
+  .topbar { border-bottom: 1px solid var(--line); background: rgba(18,19,21,.8); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 10; }
+  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 58px; }
+  .brand { display: flex; align-items: center; gap: .65rem; font-weight: 700; letter-spacing: .01em; text-decoration: none; }
+  .brand svg { flex: none; }
+  .brand small { font-family: var(--mono); font-weight: 500; color: var(--muted); font-size: .72rem; border: 1px solid var(--line); padding: .1rem .45rem; border-radius: 999px; }
+  .status { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 0 0 rgba(52,211,153,.6); animation: pulse 2.4s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+
+  /* Hero */
+  .hero { padding: clamp(2.5rem, 7vw, 5.5rem) 0 clamp(1.5rem, 4vw, 3rem); }
+  .hero-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 2.5rem; align-items: center; }
+  .eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); margin: 0 0 1rem; }
+  h1 { font-size: clamp(2.1rem, 5.2vw, 3.7rem); line-height: 1.04; margin: 0 0 1.1rem; letter-spacing: -.025em; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--amber), var(--emerald)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.15rem); max-width: 56ch; margin: 0 0 1.6rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .btn { appearance: none; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-weight: 600; padding: .7rem 1.1rem; border-radius: 10px; cursor: pointer; text-decoration: none; transition: border-color .15s, transform .15s, background .15s; display: inline-flex; align-items: center; gap: .5rem; }
+  .btn:hover { border-color: #4a5058; transform: translateY(-1px); }
+  .btn.primary { background: var(--amber); border-color: var(--amber); color: #1a1405; }
+  .btn.primary:hover { background: #ffbc55; border-color: #ffbc55; }
+
+  .scope { background: linear-gradient(180deg, var(--panel), var(--bg-2)); border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem; position: relative; overflow: hidden; }
+  .scope::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 28px 28px; opacity: .35; mask-image: radial-gradient(circle at 50% 40%, #000 30%, transparent 80%); -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 30%, transparent 80%); }
+  .scope > * { position: relative; }
+  .scope-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: .72rem; color: var(--muted); margin-bottom: .6rem; }
+  .scope svg { width: 100%; height: auto; display: block; }
+  .scope-foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .8rem; font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+  .scope-foot b { display: block; color: var(--text); font-size: .95rem; }
+
+  /* KPI */
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2.5rem; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.25rem; position: relative; overflow: hidden; }
+  .kpi::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent, var(--amber)); }
+  .kpi.emerald { --accent: var(--emerald); }
+  .kpi h3 { margin: 0; font-size: .78rem; font-family: var(--mono); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .kpi .val { font-size: clamp(1.8rem, 3.4vw, 2.3rem); font-weight: 700; letter-spacing: -.02em; margin: .35rem 0 .1rem; font-variant-numeric: tabular-nums; }
+  .kpi .val span { font-size: .95rem; font-weight: 500; color: var(--muted); margin-left: .25rem; }
+  .kpi .sub { color: var(--muted); font-size: .88rem; min-height: 1.4em; }
+  .kpi .sub strong { color: var(--accent, var(--amber)); font-weight: 600; }
+
+  /* Section */
+  .section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+  .section-head h2 { margin: 0; font-size: 1.5rem; letter-spacing: -.01em; }
+  .section-head p { margin: .2rem 0 0; color: var(--muted); font-size: .92rem; }
+  .count { font-family: var(--mono); font-size: .82rem; color: var(--muted); }
+  .count b { color: var(--amber); }
+
+  /* Filters */
+  .filters { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr auto; gap: .75rem; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; padding: 1rem; border-bottom: 0; }
+  .field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+  .field label { font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+  .field label output { color: var(--amber); }
+  input[type="search"], select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: .6rem .75rem; font: inherit; font-size: .93rem; min-height: 42px; }
+  input[type="search"]::placeholder { color: #6b7078; }
+  input[type="search"]:hover, select:hover { border-color: #4a5058; }
+  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 2rem; }
+  input[type="range"] { width: 100%; accent-color: var(--amber); height: 42px; margin: 0; background: transparent; }
+  .mobile-sort { display: none; }
+
+  /* Table */
+  .table-card { border: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); background: var(--panel); overflow: hidden; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 860px; }
+  thead th { text-align: left; background: var(--panel-2); border-block: 1px solid var(--line); padding: 0; white-space: nowrap; }
+  thead th.num, tbody td.num { text-align: right; }
+  th button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; padding: .8rem 1rem; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: .4rem; }
+  th.num button { justify-content: flex-end; }
+  th button:hover { color: var(--text); }
+  th button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+  th .arrow { width: 10px; opacity: .35; transition: transform .15s, opacity .15s; }
+  th[aria-sort="ascending"] button, th[aria-sort="descending"] button { color: var(--amber); }
+  th[aria-sort="ascending"] .arrow, th[aria-sort="descending"] .arrow { opacity: 1; }
+  th[aria-sort="ascending"] .arrow { transform: rotate(180deg); }
+  tbody td { padding: .85rem 1rem; border-bottom: 1px solid var(--line); vertical-align: middle; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background .12s; }
+  tbody tr:hover { background: rgba(255,255,255,.025); }
+  .model { font-weight: 600; }
+  .model small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; font-family: var(--mono); }
+  .tag { display: inline-block; font-family: var(--mono); font-size: .74rem; padding: .15rem .5rem; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
+  .tag.q { color: var(--amber); background: var(--amber-soft); border-color: rgba(242,169,59,.3); }
+  .meter { display: flex; align-items: center; gap: .6rem; justify-content: flex-end; }
+  .meter .bar { width: 84px; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; flex: none; }
+  .meter .bar i { display: block; height: 100%; width: var(--w, 0%); background: var(--c, var(--emerald)); border-radius: 99px; transition: width .35s ease; }
+  .meter.amber { --c: var(--amber); }
+  .meter span { min-width: 3.2rem; text-align: right; font-family: var(--mono); font-size: .9rem; }
+  .empty { padding: 2.5rem 1rem; text-align: center; color: var(--muted); display: none; }
+  .empty.show { display: block; }
+  .empty button { margin-top: .8rem; }
+
+  .foot-note { color: var(--muted); font-size: .82rem; margin: 1rem 0 0; }
+  footer { margin-top: 3.5rem; border-top: 1px solid var(--line); padding: 1.5rem 0 2.5rem; color: var(--muted); font-size: .85rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .filters { grid-template-columns: 1fr 1fr; }
+    .filters .field.search { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .kpis { grid-template-columns: 1fr; }
+    .status span.long { display: none; }
+    .filters { grid-template-columns: 1fr; }
+    .mobile-sort { display: flex; }
+    .sortrow { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: end; }
+    table { min-width: 0; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    tbody, tbody tr, tbody td { display: block; }
+    tbody tr { padding: .9rem 1rem; border-bottom: 1px solid var(--line); }
+    tbody tr:last-child { border-bottom: 0; }
+    tbody td { border: 0; padding: .3rem 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; text-align: right; }
+    tbody td::before { content: attr(data-label); font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: left; flex: none; }
+    tbody td.name { display: block; text-align: left; padding-bottom: .5rem; font-size: 1.05rem; }
+    tbody td.name::before { display: none; }
+    .meter .bar { width: 64px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="LocalBench Studio">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="26" height="26" rx="7" fill="#1d2024" stroke="#2f343a"/>
+        <path d="M6 18l4-5 4 3 4-7 4 5" stroke="#f2a93b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="22" cy="14" r="1.8" fill="#34d399"/>
+      </svg>
+      LocalBench Studio <small>v1.0</small>
+    </a>
+    <div class="status" role="status"><span class="dot" aria-hidden="true"></span><span>Offline-Modus<span class="long"> · keine Telemetrie</span></span></div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Lokales KI-Benchmark-Cockpit</p>
+        <h1>Messen, was auf <em>Ihrer Hardware</em> wirklich läuft.</h1>
+        <p class="lead">Vergleichen Sie Sprachmodelle nach Durchsatz, Latenz, Speicherbedarf und Qualität. Alle Läufe bleiben auf Ihrem Rechner, ohne Cloud und ohne Konto.</p>
+        <div class="cta">
+          <a class="btn primary" href="#ergebnisse">Ergebnisse ansehen</a>
+          <button class="btn" type="button" id="shuffleBtn" title="Simuliert einen neuen Messlauf mit leicht variierten Werten">↻ Neuen Lauf simulieren</button>
+        </div>
+      </div>
+
+      <div class="scope" aria-hidden="true">
+        <div class="scope-head"><span>TOKENS/S · LIVE-PROFIL</span><span id="scopeClock">00:00:00</span></div>
+        <svg viewBox="0 0 320 130" role="img" aria-label="Dekorative Durchsatzkurve">
+          <defs>
+            <linearGradient id="gA" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#f2a93b" stop-opacity=".35"/>
+              <stop offset="1" stop-color="#f2a93b" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path id="scopeArea" fill="url(#gA)" d=""/>
+          <path id="scopeLine" fill="none" stroke="#f2a93b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d=""/>
+          <path id="scopeLine2" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 4" opacity=".8" d=""/>
+        </svg>
+        <div class="scope-foot">
+          <div><b id="sfModels">–</b>Modelle</div>
+          <div><b id="sfAvg">–</b>Ø tok/s</div>
+          <div><b id="sfVram">–</b>Ø VRAM</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="kpis" aria-label="Kennzahlen zur aktuellen Auswahl">
+      <article class="kpi">
+        <h3>Höchster Durchsatz</h3>
+        <div class="val"><b id="kpi1v">–</b><span>tok/s</span></div>
+        <div class="sub" id="kpi1s">–</div>
+      </article>
+      <article class="kpi emerald">
+        <h3>Beste Qualität</h3>
+        <div class="val"><b id="kpi2v">–</b><span>/ 100</span></div>
+        <div class="sub" id="kpi2s">–</div>
+      </article>
+      <article class="kpi">
+        <h3>Beste Effizienz</h3>
+        <div class="val"><b id="kpi3v">–</b><span>Punkte/GB</span></div>
+        <div class="sub" id="kpi3s">–</div>
+      </article>
+    </section>
+
+    <section id="ergebnisse" aria-labelledby="tbl-h">
+      <div class="section-head">
+        <div>
+          <h2 id="tbl-h">Benchmark-Ergebnisse</h2>
+          <p>Filtern Sie die Auswahl. Die Kennzahlen oben passen sich automatisch an.</p>
+        </div>
+        <div class="count" aria-live="polite"><b id="countNow">0</b> von <span id="countAll">0</span> Modellen</div>
+      </div>
+
+      <form class="filters" id="filters" role="search" aria-label="Tabellenfilter" onsubmit="return false">
+        <div class="field search">
+          <label for="q">Suche</label>
+          <input type="search" id="q" placeholder="Modell oder Familie, z. B. „Llama“" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="fam">Familie</label>
+          <select id="fam"><option value="">Alle</option></select>
+        </div>
+        <div class="field">
+          <label for="quant">Quantisierung</label>
+          <select id="quant"><option value="">Alle</option></select>
+        </div>
+        <div class="field">
+          <label for="vram">Max. VRAM <output id="vramOut" for="vram">24 GB</output></label>
+          <input type="range" id="vram" min="4" max="24" step="1" value="24">
+        </div>
+        <div class="field">
+          <label class="sr-only" for="reset">Zurücksetzen</label>
+          <button type="button" class="btn" id="reset">Zurücksetzen</button>
+        </div>
+        <div class="field mobile-sort">
+          <label for="sortSel">Sortieren nach</label>
+          <div class="sortrow">
+            <select id="sortSel"></select>
+            <button type="button" class="btn" id="dirBtn" aria-label="Sortierrichtung umkehren">↓</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table id="tbl">
+            <caption class="sr-only">Benchmark-Ergebnisse lokaler Sprachmodelle, sortierbar nach Spalten</caption>
+            <thead>
+              <tr id="thead-row"></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="empty">
+          <div>Keine Modelle entsprechen den aktuellen Filtern.</div>
+          <button type="button" class="btn" id="emptyReset">Filter zurücksetzen</button>
+        </div>
+      </div>
+      <p class="foot-note">Hinweis: Die Werte sind Beispieldaten für ein Testsystem mit 24 GB VRAM (Kontext 4096, Prompt 512 Tokens). Qualität ist ein synthetischer Gesamtscore.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 LocalBench Studio · Alles läuft lokal in Ihrem Browser.</span>
+    <span>Stand: <time id="stamp" datetime="2026-12-09">09.12.2026</time></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Beispieldaten ---------- */
+  const BASE = [
+    { name: 'Llama 3.1 8B',      family: 'Llama',   params: 8,   quant: 'Q4_K_M', tps: 118, ttft: 190,  vram: 6.1,  score: 68 },
+    { name: 'Llama 3.1 8B',      family: 'Llama',   params: 8,   quant: 'Q8_0',   tps: 82,  ttft: 240,  vram: 9.4,  score: 71 },
+    { name: 'Llama 3.3 70B',     family: 'Llama',   params: 70,  quant: 'Q4_K_M', tps: 14,  ttft: 1450, vram: 23.8, score: 86 },
+    { name: 'Mistral 7B v0.3',   family: 'Mistral', params: 7,   quant: 'Q4_K_M', tps: 126, ttft: 170,  vram: 5.3,  score: 63 },
+    { name: 'Mistral Nemo 12B',  family: 'Mistral', params: 12,  quant: 'Q5_K_M', tps: 71,  ttft: 310,  vram: 10.2, score: 74 },
+    { name: 'Mixtral 8x7B',      family: 'Mistral', params: 47,  quant: 'Q4_K_M', tps: 29,  ttft: 820,  vram: 23.1, score: 79 },
+    { name: 'Qwen2.5 7B',        family: 'Qwen',    params: 7,   quant: 'Q4_K_M', tps: 121, ttft: 175,  vram: 5.6,  score: 72 },
+    { name: 'Qwen2.5 14B',       family: 'Qwen',    params: 14,  quant: 'Q4_K_M', tps: 66,  ttft: 340,  vram: 9.8,  score: 80 },
+    { name: 'Qwen2.5 32B',       family: 'Qwen',    params: 32,  quant: 'Q4_K_M', tps: 31,  ttft: 720,  vram: 20.4, score: 87 },
+    { name: 'Gemma 2 9B',        family: 'Gemma',   params: 9,   quant: 'Q5_K_M', tps: 79,  ttft: 260,  vram: 7.9,  score: 75 },
+    { name: 'Gemma 2 27B',       family: 'Gemma',   params: 27,  quant: 'Q4_K_M', tps: 36,  ttft: 640,  vram: 17.6, score: 83 },
+    { name: 'Phi-3.5 Mini 3.8B', family: 'Phi',     params: 3.8, quant: 'Q8_0',   tps: 168, ttft: 95,   vram: 4.6,  score: 61 },
+    { name: 'Phi-4 14B',         family: 'Phi',     params: 14,  quant: 'Q6_K',   tps: 58,  ttft: 360,  vram: 12.7, score: 82 },
+    { name: 'DeepSeek-R1 Distill 14B', family: 'DeepSeek', params: 14, quant: 'Q4_K_M', tps: 63, ttft: 380, vram: 9.9, score: 81 },
+    { name: 'DeepSeek-R1 Distill 32B', family: 'DeepSeek', params: 32, quant: 'Q4_K_M', tps: 29, ttft: 760, vram: 20.9, score: 88 },
+  ];
+  let data = BASE.map(d => ({ ...d }));
+
+  const COLS = [
+    { key: 'name',  label: 'Modell',          type: 'str' },
+    { key: 'quant', label: 'Quant.',          type: 'str' },
+    { key: 'params',label: 'Parameter',       type: 'num', unit: ' Mrd.' },
+    { key: 'tps',   label: 'Tokens/s',        type: 'num' },
+    { key: 'ttft',  label: 'TTFT',            type: 'num', unit: ' ms' },
+    { key: 'vram',  label: 'VRAM',            type: 'num', unit: ' GB' },
+    { key: 'score', label: 'Qualität',        type: 'num' },
+  ];
+
+  /* ---------- Helfer ---------- */
+  const $ = id => document.getElementById(id);
+  const nf0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const eff = d => d.score / d.vram;
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    Object.entries(props).forEach(([k, v]) => {
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'style') Object.entries(v).forEach(([a, b]) => n.style.setProperty(a, b));
+      else n.setAttribute(k, v);
+    });
+    kids.forEach(k => n.append(k));
+    return n;
+  };
+
+  const state = { q: '', fam: '', quant: '', vram: 24, key: 'score', dir: 'desc' };
+
+  /* ---------- Kopfzeile & Filteroptionen ---------- */
+  const arrowSvg = () => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', 'arrow'); s.setAttribute('viewBox', '0 0 10 6'); s.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M1 1l4 4 4-4'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.6'); p.setAttribute('stroke-linecap', 'round');
+    s.append(p); return s;
+  };
+
+  function buildHead() {
+    const row = $('thead-row');
+    COLS.forEach(c => {
+      const th = el('th', { scope: 'col', 'data-key': c.key, class: c.type === 'num' ? 'num' : '' });
+      const b = el('button', { type: 'button', title: 'Nach „' + c.label + '“ sortieren' });
+      b.append(document.createTextNode(c.label), arrowSvg());
+      b.addEventListener('click', () => setSort(c.key));
+      th.append(b);
+      row.append(th);
+    });
+    const sel = $('sortSel');
+    COLS.forEach(c => sel.append(el('option', { value: c.key, text: c.label })));
+  }
+
+  function fillSelect(id, values) {
+    const s = $(id);
+    [...new Set(values)].sort((a, b) => a.localeCompare(b, 'de')).forEach(v => s.append(el('option', { value: v, text: v })));
+  }
+
+  /* ---------- Sortierung ---------- */
+  function setSort(key) {
+    if (state.key === key) state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+    else {
+      state.key = key;
+      const col = COLS.find(c => c.key === key);
+      // Zahlen: sinnvolle Standardrichtung (Latenz/VRAM aufsteigend, sonst absteigend)
+      state.dir = col.type === 'str' || key === 'ttft' || key === 'vram' ? 'asc' : 'desc';
+    }
+    render();
+  }
+
+  function sorted(list) {
+    const col = COLS.find(c => c.key === state.key);
+    const m = state.dir === 'asc' ? 1 : -1;
+    return [...list].sort((a, b) => {
+      const r = col.type === 'str'
+        ? String(a[col.key]).localeCompare(String(b[col.key]), 'de', { numeric: true })
+        : a[col.key] - b[col.key];
+      return (r || a.name.localeCompare(b.name, 'de')) * m;
+    });
+  }
+
+  function filtered() {
+    const q = state.q.trim().toLowerCase();
+    return data.filter(d =>
+      (!q || (d.name + ' ' + d.family + ' ' + d.quant).toLowerCase().includes(q)) &&
+      (!state.fam || d.family === state.fam) &&
+      (!state.quant || d.quant === state.quant) &&
+      d.vram <= state.vram
+    );
+  }
+
+  /* ---------- Rendering ---------- */
+  function meter(value, max, text, cls) {
+    const wrap = el('div', { class: 'meter ' + (cls || '') });
+    const bar = el('div', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: { '--w': Math.max(2, Math.min(100, value / max * 100)) + '%' } }));
+    wrap.append(bar, el('span', { text }));
+    return wrap;
+  }
+
+  function render() {
+    const rows = sorted(filtered());
+    const maxTps = Math.max(...data.map(d => d.tps));
+    const tbody = $('tbody');
+    tbody.replaceChildren();
+
+    rows.forEach(d => {
+      const tr = el('tr');
+      tr.append(
+        el('td', { class: 'name', 'data-label': 'Modell' }, el('div', { class: 'model' }, document.createTextNode(d.name), el('small', { text: d.family }))),
+        el('td', { 'data-label': 'Quant.' }, el('span', { class: 'tag q', text: d.quant })),
+        el('td', { class: 'num', 'data-label': 'Parameter', text: nf1.format(d.params).replace(',0', '') + ' Mrd.' }),
+        el('td', { class: 'num', 'data-label': 'Tokens/s' }, meter(d.tps, maxTps, nf0.format(d.tps))),
+        el('td', { class: 'num', 'data-label': 'TTFT', text: nf0.format(d.ttft) + ' ms' }),
+        el('td', { class: 'num', 'data-label': 'VRAM', text: nf1.format(d.vram) + ' GB' }),
+        el('td', { class: 'num', 'data-label': 'Qualität' }, meter(d.score, 100, nf0.format(d.score), 'amber'))
+      );
+      tbody.append(tr);
+    });
+
+    // Sortierstatus (ARIA + Mobile-Steuerung)
+    document.querySelectorAll('#thead-row th').forEach(th => {
+      th.setAttribute('aria-sort', th.dataset.key === state.key ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+    });
+    $('sortSel').value = state.key;
+    $('dirBtn').textContent = state.dir === 'asc' ? '↑' : '↓';
+
+    $('empty').classList.toggle('show', rows.length === 0);
+    $('countNow').textContent = rows.length;
+    $('countAll').textContent = data.length;
+
+    renderKpis(rows);
+    renderScope(rows);
+  }
+
+  function best(rows, fn) { return rows.reduce((a, b) => (fn(b) > fn(a) ? b : a), rows[0]); }
+  function setKpi(n, val, sub) {
+    $('kpi' + n + 'v').textContent = val;
+    const s = $('kpi' + n + 's');
+    s.replaceChildren();
+    if (typeof sub === 'string') s.textContent = sub;
+    else s.append(...sub);
+  }
+
+  function renderKpis(rows) {
+    if (!rows.length) {
+      [1, 2, 3].forEach(n => setKpi(n, '–', 'Keine Daten in der Auswahl'));
+      return;
+    }
+    const a = best(rows, d => d.tps), b = best(rows, d => d.score), c = best(rows, eff);
+    setKpi(1, nf0.format(a.tps), [el('strong', { text: a.name }), document.createTextNode(' · ' + a.quant + ' · TTFT ' + nf0.format(a.ttft) + ' ms')]);
+    setKpi(2, nf0.format(b.score), [el('strong', { text: b.name }), document.createTextNode(' · ' + b.quant + ' · ' + nf1.format(b.vram) + ' GB VRAM')]);
+    setKpi(3, nf2.format(eff(c)), [el('strong', { text: c.name }), document.createTextNode(' · ' + c.quant + ' · ' + nf0.format(c.tps) + ' tok/s')]);
+  }
+
+  /* ---------- Dekoratives Scope ---------- */
+  function renderScope(rows) {
+    const pts = sorted(rows.length ? rows : data).slice().sort((x, y) => x.params - y.params);
+    const W = 320, H = 130, pad = 10;
+    const line = (arr, max) => arr.map((v, i) => {
+      const x = arr.length === 1 ? W / 2 : pad + i * (W - 2 * pad) / (arr.length - 1);
+      const y = H - pad - (v / max) * (H - 2 * pad);
+      return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }).join(' ');
+    const tps = pts.map(d => d.tps), sc = pts.map(d => d.score);
+    const l1 = line(tps, Math.max(...tps, 1));
+    $('scopeLine').setAttribute('d', l1);
+    $('scopeLine2').setAttribute('d', line(sc, Math.max(...sc, 1)));
+    $('scopeArea').setAttribute('d', l1 + ` L${W - pad} ${H - pad} L${pad} ${H - pad} Z`);
+
+    const pool = rows.length ? rows : [];
+    const avg = f => pool.length ? pool.reduce((s, d) => s + d[f], 0) / pool.length : null;
+    $('sfModels').textContent = pool.length;
+    $('sfAvg').textContent = pool.length ? nf0.format(avg('tps')) : '–';
+    $('sfVram').textContent = pool.length ? nf1.format(avg('vram')) + ' GB' : '–';
+  }
+
+  /* ---------- Events ---------- */
+  function resetFilters() {
+    Object.assign(state, { q: '', fam: '', quant: '', vram: 24 });
+    $('q').value = ''; $('fam').value = ''; $('quant').value = ''; $('vram').value = 24; $('vramOut').textContent = '24 GB';
+    render();
+  }
+
+  function init() {
+    buildHead();
+    fillSelect('fam', BASE.map(d => d.family));
+    fillSelect('quant', BASE.map(d => d.quant));
+
+    $('q').addEventListener('input', e => { state.q = e.target.value; render(); });
+    $('fam').addEventListener('change', e => { state.fam = e.target.value; render(); });
+    $('quant').addEventListener('change', e => { state.quant = e.target.value; render(); });
+    $('vram').addEventListener('input', e => { state.vram = +e.target.value; $('vramOut').textContent = state.vram + ' GB'; render(); });
+    $('reset').addEventListener('click', resetFilters);
+    $('emptyReset').addEventListener('click', resetFilters);
+    $('sortSel').addEventListener('change', e => { state.key = e.target.value; render(); });
+    $('dirBtn').addEventListener('click', () => { state.dir = state.dir === 'asc' ? 'desc' : 'asc'; render(); });
+
+    $('shuffleBtn').addEventListener('click', () => {
+      const j = (v, p) => v * (1 + (Math.random() * 2 - 1) * p);
+      data = BASE.map(d => ({
+        ...d,
+        tps: Math.round(j(d.tps, .06)),
+        ttft: Math.round(j(d.ttft, .08)),
+        vram: Math.round(j(d.vram, .01) * 10) / 10,
+        score: Math.max(0, Math.min(100, Math.round(j(d.score, .015))))
+      }));
+      render();
+      $('ergebnisse').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+
+    const tick = () => { $('scopeClock').textContent = new Date().toLocaleTimeString('de-DE'); };
+    tick(); setInterval(tick, 1000);
+
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

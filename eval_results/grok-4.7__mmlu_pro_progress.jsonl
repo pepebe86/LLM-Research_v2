@@ -1,0 +1,300 @@
+{"pos": 0, "id": "3342", "subject": "biology", "gold": "C", "pred": "C", "correct": true, "e2e_s": 4.462, "credits": 0.32837446102819234, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 1, "id": "2802", "subject": "biology", "gold": "F", "pred": "F", "correct": true, "e2e_s": 5.065, "credits": 0.28334245439469313, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 2, "id": "2713", "subject": "biology", "gold": "B", "pred": "B", "correct": true, "e2e_s": 2.616, "credits": 0.28396583747927023, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 3, "id": "2969", "subject": "biology", "gold": "I", "pred": "I", "correct": true, "e2e_s": 2.546, "credits": 0.27933499170812603, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 4, "id": "2938", "subject": "biology", "gold": "A", "pred": "A", "correct": true, "e2e_s": 2.615, "credits": 0.28239253731343283, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 5, "id": "2916", "subject": "biology", "gold": "G", "pred": "G", "correct": true, "e2e_s": 7.686, "credits": 0.11932940298507468, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 6, "id": "2830", "subject": "biology", "gold": "I", "pred": "I", "correct": true, "e2e_s": 4.441, "credits": 0.0957882089552239, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 7, "id": "2792", "subject": "biology", "gold": "A", "pred": "A", "correct": true, "e2e_s": 2.221, "credits": 0.2785038142620232, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 8, "id": "3380", "subject": "biology", "gold": "G", "pred": "G", "correct": true, "e2e_s": 27.049, "credits": 0.22319159203980105, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 10, "id": "2777", "subject": "biology", "gold": "D", "pred": "D", "correct": true, "e2e_s": 5.012, "credits": 0.3112462686567164, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 11, "id": "3292", "subject": "biology", "gold": "G", "pred": "G", "correct": true, "e2e_s": 3.069, "credits": 0.2823628524046434, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 12, "id": "3120", "subject": "biology", "gold": "H", "pred": "H", "correct": true, "e2e_s": 8.191, "credits": 0.1262163018242123, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 13, "id": "2720", "subject": "biology", "gold": "A", "pred": "A", "correct": true, "e2e_s": 3.266, "credits": 0.2999066334991708, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 14, "id": "2718", "subject": "biology", "gold": "E", "pred": "E", "correct": true, "e2e_s": 9.134, "credits": 0.39020812603648425, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 15, "id": "2783", "subject": "biology", "gold": "J", "pred": "J", "correct": true, "e2e_s": 10.713, "credits": 0.08281696517412941, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 16, "id": "2911", "subject": "biology", "gold": "H", "pred": "H", "correct": true, "e2e_s": 3.726, "credits": 0.2980958540630182, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 17, "id": "2926", "subject": "biology", "gold": "I", "pred": "I", "correct": true, "e2e_s": 5.751, "credits": 0.09543305140961864, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 18, "id": "517", "subject": "business", "gold": "G", "pred": "G", "correct": true, "e2e_s": 6.961, "credits": 0.1408212769485904, "reasoning_chars": 0, "raw_content": "G. $310.38"}
+{"pos": 19, "id": "616", "subject": "business", "gold": "H", "pred": "H", "correct": true, "e2e_s": 12.493, "credits": 0.18852492537313437, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 20, "id": "27", "subject": "business", "gold": "F", "pred": "F", "correct": true, "e2e_s": 2.448, "credits": 0.2709935323383084, "reasoning_chars": 0, "raw_content": "F. $22.40"}
+{"pos": 9, "id": "3246", "subject": "biology", "gold": "C", "pred": "C", "correct": true, "e2e_s": 153.866, "credits": 0.5297232006633499, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 22, "id": "203", "subject": "business", "gold": "C", "pred": "C", "correct": true, "e2e_s": 4.402, "credits": 0.09317699834162528, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 23, "id": "733", "subject": "business", "gold": "C", "pred": "C", "correct": true, "e2e_s": 4.135, "credits": 0.2927525704809287, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 21, "id": "574", "subject": "business", "gold": "B", "pred": "B", "correct": true, "e2e_s": 127.892, "credits": 0.5615952736318409, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 25, "id": "718", "subject": "business", "gold": "D", "pred": "D", "correct": true, "e2e_s": 3.452, "credits": 0.2908527363184079, "reasoning_chars": 0, "raw_content": "D. $799.92"}
+{"pos": 26, "id": "558", "subject": "business", "gold": "I", "pred": "D", "correct": false, "e2e_s": 33.333, "credits": 0.23197832504145935, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 27, "id": "429", "subject": "business", "gold": "C", "pred": "A", "correct": false, "e2e_s": 15.54, "credits": 0.20942310116086235, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 28, "id": "225", "subject": "business", "gold": "E", "pred": "E", "correct": true, "e2e_s": 1.945, "credits": 0.26936086235489215, "reasoning_chars": 0, "raw_content": "E. $24"}
+{"pos": 29, "id": "459", "subject": "business", "gold": "I", "pred": "I", "correct": true, "e2e_s": 13.19, "credits": 0.4586318407960199, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 30, "id": "603", "subject": "business", "gold": "A", "pred": "A", "correct": true, "e2e_s": 3.27, "credits": 0.29239635157545607, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 31, "id": "284", "subject": "business", "gold": "J", "pred": "J", "correct": true, "e2e_s": 2.357, "credits": 0.2737839137645108, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 24, "id": "665", "subject": "business", "gold": "C", "pred": "C", "correct": true, "e2e_s": 163.533, "credits": 0.3847218407960199, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 33, "id": "777", "subject": "business", "gold": "A", "pred": "A", "correct": true, "e2e_s": 2.701, "credits": 0.2769898839137645, "reasoning_chars": 0, "raw_content": "A. 40%"}
+{"pos": 32, "id": "6", "subject": "business", "gold": "D", "pred": "D", "correct": true, "e2e_s": 4.983, "credits": 0.08988197346600334, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 34, "id": "163", "subject": "business", "gold": "J", "pred": "J", "correct": true, "e2e_s": 1.803, "credits": 0.26339419568822553, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 35, "id": "714", "subject": "business", "gold": "J", "pred": "J", "correct": true, "e2e_s": 4.598, "credits": 0.3171238805970149, "reasoning_chars": 0, "raw_content": "J. $103.00"}
+{"pos": 36, "id": "432", "subject": "business", "gold": "I", "pred": "I", "correct": true, "e2e_s": 2.356, "credits": 0.27399170812603646, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 37, "id": "348", "subject": "business", "gold": "I", "pred": "I", "correct": true, "e2e_s": 2.994, "credits": 0.29776932006633494, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 39, "id": "3723", "subject": "chemistry", "gold": "A", "pred": "A", "correct": true, "e2e_s": 2.969, "credits": 0.28506417910447757, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 40, "id": "3845", "subject": "chemistry", "gold": "F", "pred": "F", "correct": true, "e2e_s": 3.687, "credits": 0.3142444444444444, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 38, "id": "3974", "subject": "chemistry", "gold": "I", "pred": "I", "correct": true, "e2e_s": 22.965, "credits": 0.19555388059701492, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 42, "id": "3614", "subject": "chemistry", "gold": "H", "pred": "H", "correct": true, "e2e_s": 10.261, "credits": 0.12009590381426204, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 41, "id": "4094", "subject": "chemistry", "gold": "J", "pred": "J", "correct": true, "e2e_s": 25.953, "credits": 0.2847899004975125, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 44, "id": "4183", "subject": "chemistry", "gold": "D", "pred": "D", "correct": true, "e2e_s": 4.554, "credits": 0.31575837479270313, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 43, "id": "3594", "subject": "chemistry", "gold": "E", "pred": "E", "correct": true, "e2e_s": 14.193, "credits": 0.14741238805970147, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 45, "id": "3603", "subject": "chemistry", "gold": "A", "pred": "A", "correct": true, "e2e_s": 8.488, "credits": 0.14577865671641796, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 46, "id": "4140", "subject": "chemistry", "gold": "B", "pred": "B", "correct": true, "e2e_s": 7.94, "credits": 0.37414859038142617, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 48, "id": "3946", "subject": "chemistry", "gold": "I", "pred": "I", "correct": true, "e2e_s": 3.745, "credits": 0.2900809286898839, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 49, "id": "3493", "subject": "chemistry", "gold": "E", "pred": "E", "correct": true, "e2e_s": 26.831, "credits": 0.24488276948590385, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 50, "id": "4345", "subject": "chemistry", "gold": "F", "pred": "F", "correct": true, "e2e_s": 4.411, "credits": 0.3197955223880597, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 51, "id": "4503", "subject": "chemistry", "gold": "J", "pred": "J", "correct": true, "e2e_s": 11.051, "credits": 0.3780373134328358, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 52, "id": "3660", "subject": "chemistry", "gold": "H", "pred": "H", "correct": true, "e2e_s": 3.027, "credits": 0.29818490878938636, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 53, "id": "4180", "subject": "chemistry", "gold": "D", "pred": "D", "correct": true, "e2e_s": 7.867, "credits": 0.36827097844112766, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 54, "id": "3566", "subject": "chemistry", "gold": "B", "pred": "B", "correct": true, "e2e_s": 5.978, "credits": 0.3277213930348259, "reasoning_chars": 0, "raw_content": "B. 20%"}
+{"pos": 55, "id": "4535", "subject": "chemistry", "gold": "A", "pred": "A", "correct": true, "e2e_s": 2.881, "credits": 0.29566169154228855, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 56, "id": "4005", "subject": "chemistry", "gold": "B", "pred": "B", "correct": true, "e2e_s": 14.847, "credits": 0.18718061359867336, "reasoning_chars": 0, "raw_content": "B. 0.79"}
+{"pos": 47, "id": "4109", "subject": "chemistry", "gold": "G", "pred": "G", "correct": true, "e2e_s": 132.089, "credits": 0.49810237147595354, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 58, "id": "3798", "subject": "chemistry", "gold": "G", "pred": "G", "correct": true, "e2e_s": 3.164, "credits": 0.277791376451078, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 59, "id": "3547", "subject": "chemistry", "gold": "B", "pred": "B", "correct": true, "e2e_s": 4.272, "credits": 0.31540215588723053, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 57, "id": "4145", "subject": "chemistry", "gold": "A", "pred": "I", "correct": false, "e2e_s": 63.072, "credits": 0.7422057213930348, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 60, "id": "3498", "subject": "chemistry", "gold": "D", "pred": "D", "correct": true, "e2e_s": 75.113, "credits": 0.3076705638474294, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 62, "id": "3997", "subject": "chemistry", "gold": "I", "pred": "I", "correct": true, "e2e_s": 25.357, "credits": 0.17545082918739632, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 63, "id": "3568", "subject": "chemistry", "gold": "B", "pred": "B", "correct": true, "e2e_s": 6.271, "credits": 0.32418888888888886, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 64, "id": "3881", "subject": "chemistry", "gold": "I", "pred": "I", "correct": true, "e2e_s": 8.433, "credits": 0.11626973466003314, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 65, "id": "3611", "subject": "chemistry", "gold": "I", "pred": "I", "correct": true, "e2e_s": 5.214, "credits": 0.3233577114427861, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 66, "id": "10348", "subject": "computer science", "gold": "D", "pred": "D", "correct": true, "e2e_s": 15.006, "credits": 0.11674257048092868, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 67, "id": "10296", "subject": "computer science", "gold": "C", "pred": "C", "correct": true, "e2e_s": 13.058, "credits": 0.134795240464345, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 61, "id": "3871", "subject": "chemistry", "gold": "D", "pred": "D", "correct": true, "e2e_s": 216.118, "credits": 0.8568508623548923, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 68, "id": "10386", "subject": "computer science", "gold": "J", "pred": "J", "correct": true, "e2e_s": 78.173, "credits": 0.3048006467661692, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 69, "id": "10479", "subject": "computer science", "gold": "H", "pred": "H", "correct": true, "e2e_s": 3.323, "credits": 0.2969975124378109, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 70, "id": "10340", "subject": "computer science", "gold": "E", "pred": "E", "correct": true, "e2e_s": 5.833, "credits": 0.32635588723051406, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 72, "id": "10343", "subject": "computer science", "gold": "J", "pred": "J", "correct": true, "e2e_s": 2.753, "credits": 0.2777320066334992, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 71, "id": "10237", "subject": "computer science", "gold": "C", "pred": "C", "correct": true, "e2e_s": 20.603, "credits": 0.15634330016583747, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 74, "id": "10261", "subject": "computer science", "gold": "H", "pred": "H", "correct": true, "e2e_s": 4.121, "credits": 0.09109905472636816, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 75, "id": "10497", "subject": "computer science", "gold": "D", "pred": "G", "correct": false, "e2e_s": 174.921, "credits": 0.3011758043117745, "reasoning_chars": 0, "raw_content": "D, E, G"}
+{"pos": 76, "id": "6933", "subject": "economics", "gold": "G", "pred": "G", "correct": true, "e2e_s": 2.851, "credits": 0.2809082918739635, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 77, "id": "7378", "subject": "economics", "gold": "G", "pred": "G", "correct": true, "e2e_s": 4.627, "credits": 0.31002918739635155, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 78, "id": "7359", "subject": "economics", "gold": "A", "pred": "A", "correct": true, "e2e_s": 24.466, "credits": 0.3441915257048093, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 79, "id": "7323", "subject": "economics", "gold": "J", "pred": "J", "correct": true, "e2e_s": 3.132, "credits": 0.2836689883913764, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 80, "id": "6733", "subject": "economics", "gold": "C", "pred": "C", "correct": true, "e2e_s": 2.695, "credits": 0.28138325041459367, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 81, "id": "7283", "subject": "economics", "gold": "D", "pred": "D", "correct": true, "e2e_s": 6.407, "credits": 0.28838888888888886, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 82, "id": "7310", "subject": "economics", "gold": "I", "pred": "I", "correct": true, "e2e_s": 10.393, "credits": 0.15328893864013268, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 83, "id": "6835", "subject": "economics", "gold": "A", "pred": "A", "correct": true, "e2e_s": 48.032, "credits": 0.5581910945273633, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 84, "id": "7206", "subject": "economics", "gold": "G", "pred": "G", "correct": true, "e2e_s": 3.598, "credits": 0.30275638474295186, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 85, "id": "7406", "subject": "economics", "gold": "C", "pred": "C", "correct": true, "e2e_s": 2.43, "credits": 0.27387296849087894, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 86, "id": "6910", "subject": "economics", "gold": "I", "pred": "I", "correct": true, "e2e_s": 34.099, "credits": 0.20232416252072963, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 87, "id": "6827", "subject": "economics", "gold": "G", "pred": "G", "correct": true, "e2e_s": 2.965, "credits": 0.2812051409618574, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 73, "id": "10335", "subject": "computer science", "gold": "A", "pred": "J", "correct": false, "e2e_s": 378.491, "credits": 3.335055207296849, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 88, "id": "7133", "subject": "economics", "gold": "B", "pred": "B", "correct": true, "e2e_s": 15.854, "credits": 0.2239390215588724, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 90, "id": "6936", "subject": "economics", "gold": "C", "pred": "C", "correct": true, "e2e_s": 4.795, "credits": 0.312908623548922, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 91, "id": "7315", "subject": "economics", "gold": "F", "pred": "F", "correct": true, "e2e_s": 3.848, "credits": 0.29002155887230513, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 89, "id": "7048", "subject": "economics", "gold": "G", "pred": "G", "correct": true, "e2e_s": 11.779, "credits": 0.17003122719734662, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 92, "id": "7364", "subject": "economics", "gold": "G", "pred": "G", "correct": true, "e2e_s": 2.776, "credits": 0.2887451077943615, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 93, "id": "7230", "subject": "economics", "gold": "D", "pred": "D", "correct": true, "e2e_s": 3.112, "credits": 0.2772273631840796, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 94, "id": "6884", "subject": "economics", "gold": "G", "pred": "G", "correct": true, "e2e_s": 2.899, "credits": 0.282867495854063, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 96, "id": "6992", "subject": "economics", "gold": "B", "pred": "B", "correct": true, "e2e_s": 3.17, "credits": 0.2900809286898839, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 97, "id": "11926", "subject": "engineering", "gold": "H", "pred": "H", "correct": true, "e2e_s": 20.579, "credits": 0.3062245273631842, "reasoning_chars": 0, "raw_content": "H. 106.125 volts across 275 lamps and 112.375 volts across 225 lamps"}
+{"pos": 98, "id": "11849", "subject": "engineering", "gold": "B", "pred": "B", "correct": true, "e2e_s": 4.19, "credits": 0.30584361525704806, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 99, "id": "11857", "subject": "engineering", "gold": "D", "pred": "D", "correct": true, "e2e_s": 7.129, "credits": 0.37771077943615256, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 95, "id": "7361", "subject": "economics", "gold": "I", "pred": "B", "correct": false, "e2e_s": 178.931, "credits": 0.5674166334991708, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 101, "id": "11297", "subject": "engineering", "gold": "E", "pred": "E", "correct": true, "e2e_s": 11.054, "credits": 0.21910038142620236, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 100, "id": "11120", "subject": "engineering", "gold": "D", "pred": "D", "correct": true, "e2e_s": 174.93, "credits": 0.7077234991708127, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 102, "id": "11904", "subject": "engineering", "gold": "I", "pred": "C", "correct": false, "e2e_s": 42.774, "credits": 0.2905763349917081, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 104, "id": "11887", "subject": "engineering", "gold": "I", "pred": "I", "correct": true, "e2e_s": 3.129, "credits": 0.3156990049751244, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 105, "id": "11386", "subject": "engineering", "gold": "G", "pred": "G", "correct": true, "e2e_s": 3.539, "credits": 0.30474527363184073, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 106, "id": "11473", "subject": "engineering", "gold": "C", "pred": "C", "correct": true, "e2e_s": 10.954, "credits": 0.4423645107794361, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 107, "id": "11337", "subject": "engineering", "gold": "E", "pred": "E", "correct": true, "e2e_s": 5.216, "credits": 0.328196351575456, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 108, "id": "11130", "subject": "engineering", "gold": "H", "pred": "H", "correct": true, "e2e_s": 4.479, "credits": 0.2986301824212272, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 103, "id": "11095", "subject": "engineering", "gold": "D", "pred": "D", "correct": true, "e2e_s": 53.052, "credits": 0.5115359369817579, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 109, "id": "11279", "subject": "engineering", "gold": "B", "pred": "B", "correct": true, "e2e_s": 2.428, "credits": 0.27167628524046433, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 110, "id": "11998", "subject": "engineering", "gold": "E", "pred": "J", "correct": false, "e2e_s": 7.014, "credits": 0.0938300663349917, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 111, "id": "12028", "subject": "engineering", "gold": "H", "pred": "H", "correct": true, "e2e_s": 9.735, "credits": 0.4519824212271974, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 112, "id": "11643", "subject": "engineering", "gold": "G", "pred": "G", "correct": true, "e2e_s": 4.669, "credits": 0.3284932006633499, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 113, "id": "11960", "subject": "engineering", "gold": "F", "pred": "F", "correct": true, "e2e_s": 32.381, "credits": 0.25029815920398013, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 115, "id": "11385", "subject": "engineering", "gold": "F", "pred": "F", "correct": true, "e2e_s": 35.434, "credits": 0.2566263184079602, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 116, "id": "11280", "subject": "engineering", "gold": "C", "pred": "C", "correct": true, "e2e_s": 2.254, "credits": 0.2673719734660033, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 117, "id": "11734", "subject": "engineering", "gold": "D", "pred": "B", "correct": false, "e2e_s": 92.573, "credits": 0.2750362023217247, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 114, "id": "11798", "subject": "engineering", "gold": "D", "pred": "D", "correct": true, "e2e_s": 309.746, "credits": 0.9189516583747926, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 118, "id": "11574", "subject": "engineering", "gold": "D", "pred": "D", "correct": true, "e2e_s": 156.996, "credits": 0.5257421393034826, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 120, "id": "11968", "subject": "engineering", "gold": "C", "pred": "C", "correct": true, "e2e_s": 1.937, "credits": 0.261969320066335, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 121, "id": "6500", "subject": "health", "gold": "C", "pred": "C", "correct": true, "e2e_s": 4.641, "credits": 0.313294527363184, "reasoning_chars": 0, "raw_content": "C. CT scan of the head"}
+{"pos": 119, "id": "11468", "subject": "engineering", "gold": "D", "pred": "D", "correct": true, "e2e_s": 46.717, "credits": 0.5669725207296848, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 122, "id": "6311", "subject": "health", "gold": "F", "pred": "F", "correct": true, "e2e_s": 28.143, "credits": 0.2859751741293532, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 123, "id": "5988", "subject": "health", "gold": "A", "pred": "A", "correct": true, "e2e_s": 4.614, "credits": 0.08629009950248755, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 125, "id": "5984", "subject": "health", "gold": "G", "pred": "G", "correct": true, "e2e_s": 10.191, "credits": 0.13114187396351576, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 126, "id": "6094", "subject": "health", "gold": "D", "pred": "D", "correct": true, "e2e_s": 4.785, "credits": 0.08216389718076288, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 127, "id": "6604", "subject": "health", "gold": "I", "pred": "B", "correct": false, "e2e_s": 8.429, "credits": 0.08699935323383085, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 124, "id": "6113", "subject": "health", "gold": "A", "pred": "A", "correct": true, "e2e_s": 29.45, "credits": 0.12144442786069652, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 129, "id": "6393", "subject": "health", "gold": "B", "pred": "B", "correct": true, "e2e_s": 3.257, "credits": 0.28580630182421224, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 130, "id": "6111", "subject": "health", "gold": "E", "pred": "E", "correct": true, "e2e_s": 2.868, "credits": 0.28927943615257046, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 131, "id": "6606", "subject": "health", "gold": "G", "pred": "G", "correct": true, "e2e_s": 17.405, "credits": 0.13989786069651738, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 132, "id": "6440", "subject": "health", "gold": "C", "pred": "C", "correct": true, "e2e_s": 4.664, "credits": 0.09293951907131012, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 128, "id": "6416", "subject": "health", "gold": "A", "pred": "A", "correct": true, "e2e_s": 37.169, "credits": 0.2301940464344942, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 134, "id": "6439", "subject": "health", "gold": "A", "pred": "A", "correct": true, "e2e_s": 14.641, "credits": 0.15429822553897182, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 133, "id": "6280", "subject": "health", "gold": "J", "pred": "J", "correct": true, "e2e_s": 20.297, "credits": 0.12395388059701493, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 136, "id": "6212", "subject": "health", "gold": "E", "pred": "E", "correct": true, "e2e_s": 5.52, "credits": 0.31118689883913764, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 137, "id": "6066", "subject": "health", "gold": "C", "pred": "C", "correct": true, "e2e_s": 13.482, "credits": 0.2220391873963516, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 138, "id": "5983", "subject": "health", "gold": "D", "pred": "D", "correct": true, "e2e_s": 2.853, "credits": 0.2848266998341625, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 139, "id": "6363", "subject": "health", "gold": "C", "pred": "C", "correct": true, "e2e_s": 5.804, "credits": 0.09878744610281928, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 135, "id": "6250", "subject": "health", "gold": "B", "pred": "", "correct": false, "e2e_s": 60.567, "credits": 0.23424177446102817, "reasoning_chars": 0, "raw_content": "None of the listed options. The researcher was Marigold Linton."}
+{"pos": 140, "id": "6347", "subject": "health", "gold": "I", "pred": "I", "correct": true, "e2e_s": 22.337, "credits": 0.2985371973466004, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 141, "id": "4583", "subject": "history", "gold": "F", "pred": "F", "correct": true, "e2e_s": 13.313, "credits": 0.2142299336650083, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 143, "id": "4593", "subject": "history", "gold": "H", "pred": "H", "correct": true, "e2e_s": 8.181, "credits": 0.29649286898839133, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 144, "id": "4615", "subject": "history", "gold": "G", "pred": "G", "correct": true, "e2e_s": 9.998, "credits": 0.1528415422885572, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 145, "id": "4858", "subject": "history", "gold": "B", "pred": "B", "correct": true, "e2e_s": 19.966, "credits": 0.27565013266998345, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 146, "id": "4618", "subject": "history", "gold": "A", "pred": "A", "correct": true, "e2e_s": 7.785, "credits": 0.11742744610281922, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 147, "id": "4885", "subject": "history", "gold": "A", "pred": "I", "correct": false, "e2e_s": 11.979, "credits": 0.1508526533996683, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 142, "id": "4561", "subject": "history", "gold": "D", "pred": "D", "correct": true, "e2e_s": 107.007, "credits": 0.5418262189054727, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 149, "id": "4842", "subject": "history", "gold": "B", "pred": "D", "correct": false, "e2e_s": 44.363, "credits": 0.5013709950248757, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 150, "id": "919", "subject": "law", "gold": "B", "pred": "B", "correct": true, "e2e_s": 11.501, "credits": 0.1426628026533997, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 151, "id": "1577", "subject": "law", "gold": "D", "pred": "D", "correct": true, "e2e_s": 8.032, "credits": 0.337487728026534, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 152, "id": "1570", "subject": "law", "gold": "J", "pred": "J", "correct": true, "e2e_s": 9.486, "credits": 0.1567323880597015, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 153, "id": "1747", "subject": "law", "gold": "D", "pred": "D", "correct": true, "e2e_s": 18.877, "credits": 0.2119760033167496, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 148, "id": "4753", "subject": "history", "gold": "H", "pred": "A", "correct": false, "e2e_s": 172.028, "credits": 0.39658950248756214, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 154, "id": "1872", "subject": "law", "gold": "G", "pred": "G", "correct": true, "e2e_s": 62.326, "credits": 0.7070884742951907, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 156, "id": "812", "subject": "law", "gold": "C", "pred": "C", "correct": true, "e2e_s": 18.431, "credits": 0.23233878938640137, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 155, "id": "1303", "subject": "law", "gold": "A", "pred": "A", "correct": true, "e2e_s": 83.625, "credits": 1.0637587064676617, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 158, "id": "1888", "subject": "law", "gold": "A", "pred": "A", "correct": true, "e2e_s": 5.402, "credits": 0.3113946932006633, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 159, "id": "1335", "subject": "law", "gold": "A", "pred": "A", "correct": true, "e2e_s": 15.563, "credits": 0.2120639966832504, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 160, "id": "1485", "subject": "law", "gold": "J", "pred": "A", "correct": false, "e2e_s": 93.265, "credits": 0.3706237645107794, "reasoning_chars": 0, "raw_content": "Several statements are false (A, B, C, D, E, G, J), so there is no single letter. Protocol 14 extended judges’ terms from six years (renewable) to nine years (non-renewable), added single-judge formations for clearly inadmissible cases, and added the “significant disadvantage” admissibility criterion. It did not create a two-judge formation, shorten terms, impose a new unanimity rule for admissibility, cut the Court’s jurisdiction, end individual petition, abolish the Commission (Protocol 11 did that), or establish the UN Human Rights Council."}
+{"pos": 157, "id": "1023", "subject": "law", "gold": "H", "pred": "A", "correct": false, "e2e_s": 205.204, "credits": 1.2767906301824212, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 162, "id": "1390", "subject": "law", "gold": "D", "pred": "D", "correct": true, "e2e_s": 7.775, "credits": 0.3598107794361526, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 161, "id": "1017", "subject": "law", "gold": "A", "pred": "A", "correct": true, "e2e_s": 65.954, "credits": 0.3663873466003316, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 163, "id": "1679", "subject": "law", "gold": "B", "pred": "B", "correct": true, "e2e_s": 23.098, "credits": 0.34077776119402986, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 164, "id": "1112", "subject": "law", "gold": "J", "pred": "J", "correct": true, "e2e_s": 42.105, "credits": 0.19420320066334992, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 165, "id": "1718", "subject": "law", "gold": "C", "pred": "C", "correct": true, "e2e_s": 204.423, "credits": 0.4306221724709785, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 167, "id": "1328", "subject": "law", "gold": "I", "pred": "I", "correct": true, "e2e_s": 128.106, "credits": 0.5742389552238807, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 166, "id": "795", "subject": "law", "gold": "G", "pred": "G", "correct": true, "e2e_s": 301.372, "credits": 1.6108019071310118, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 169, "id": "1154", "subject": "law", "gold": "J", "pred": "E", "correct": false, "e2e_s": 13.718, "credits": 0.16367759535655063, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 168, "id": "1814", "subject": "law", "gold": "B", "pred": "B", "correct": true, "e2e_s": 23.46, "credits": 0.2833364013266999, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 170, "id": "1828", "subject": "law", "gold": "H", "pred": "H", "correct": true, "e2e_s": 125.977, "credits": 0.3775625704809286, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 172, "id": "1400", "subject": "law", "gold": "H", "pred": "H", "correct": true, "e2e_s": 14.539, "credits": 0.18692194029850745, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 171, "id": "1006", "subject": "law", "gold": "C", "pred": "C", "correct": true, "e2e_s": 166.225, "credits": 0.40541543946932007, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 174, "id": "1102", "subject": "law", "gold": "I", "pred": "I", "correct": true, "e2e_s": 4.6, "credits": 0.3131757877280265, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 175, "id": "1554", "subject": "law", "gold": "A", "pred": "F", "correct": false, "e2e_s": 11.215, "credits": 0.16403487562189054, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 173, "id": "1196", "subject": "law", "gold": "D", "pred": "D", "correct": true, "e2e_s": 53.403, "credits": 0.29998432835820893, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 177, "id": "8608", "subject": "math", "gold": "B", "pred": "B", "correct": true, "e2e_s": 3.248, "credits": 0.07308031509121066, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 178, "id": "8590", "subject": "math", "gold": "D", "pred": "D", "correct": true, "e2e_s": 3.297, "credits": 0.28524228855721395, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 176, "id": "1119", "subject": "law", "gold": "C", "pred": "C", "correct": true, "e2e_s": 16.699, "credits": 0.2048802487562189, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 179, "id": "7505", "subject": "math", "gold": "H", "pred": "H", "correct": true, "e2e_s": 5.064, "credits": 0.3106525704809287, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 180, "id": "8730", "subject": "math", "gold": "I", "pred": "I", "correct": true, "e2e_s": 6.64, "credits": 0.31344295190713095, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 181, "id": "8167", "subject": "math", "gold": "G", "pred": "G", "correct": true, "e2e_s": 3.763, "credits": 0.3016580431177446, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 183, "id": "7543", "subject": "math", "gold": "J", "pred": "J", "correct": true, "e2e_s": 1.939, "credits": 0.2636910447761194, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 182, "id": "8504", "subject": "math", "gold": "B", "pred": "B", "correct": true, "e2e_s": 4.367, "credits": 0.2928119402985075, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 184, "id": "7733", "subject": "math", "gold": "H", "pred": "H", "correct": true, "e2e_s": 2.64, "credits": 0.28470796019900496, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 185, "id": "8247", "subject": "math", "gold": "J", "pred": "J", "correct": true, "e2e_s": 3.497, "credits": 0.30441873963515753, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 186, "id": "8133", "subject": "math", "gold": "B", "pred": "B", "correct": true, "e2e_s": 3.894, "credits": 0.28966533996683247, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 187, "id": "7994", "subject": "math", "gold": "I", "pred": "I", "correct": true, "e2e_s": 4.181, "credits": 0.3029048092868988, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 189, "id": "7997", "subject": "math", "gold": "G", "pred": "G", "correct": true, "e2e_s": 3.254, "credits": 0.28123482587064674, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 188, "id": "7622", "subject": "math", "gold": "F", "pred": "F", "correct": true, "e2e_s": 5.942, "credits": 0.10985991708126036, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 190, "id": "8665", "subject": "math", "gold": "C", "pred": "C", "correct": true, "e2e_s": 3.024, "credits": 0.2801958540630183, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 191, "id": "7665", "subject": "math", "gold": "D", "pred": "D", "correct": true, "e2e_s": 3.022, "credits": 0.28737960199004975, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 193, "id": "8499", "subject": "math", "gold": "I", "pred": "I", "correct": true, "e2e_s": 3.246, "credits": 0.08059059701492544, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 192, "id": "7679", "subject": "math", "gold": "F", "pred": "F", "correct": true, "e2e_s": 7.292, "credits": 0.34737280265339965, "reasoning_chars": 0, "raw_content": "F. 3"}
+{"pos": 194, "id": "7645", "subject": "math", "gold": "I", "pred": "I", "correct": true, "e2e_s": 3.376, "credits": 0.3078028192371476, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 195, "id": "8594", "subject": "math", "gold": "C", "pred": "C", "correct": true, "e2e_s": 8.559, "credits": 0.11344330016583748, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 197, "id": "7766", "subject": "math", "gold": "F", "pred": "F", "correct": true, "e2e_s": 4.211, "credits": 0.3124039800995025, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 196, "id": "7761", "subject": "math", "gold": "F", "pred": "F", "correct": true, "e2e_s": 17.411, "credits": 0.4452142620232172, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 198, "id": "8477", "subject": "math", "gold": "H", "pred": "H", "correct": true, "e2e_s": 3.095, "credits": 0.28800298507462685, "reasoning_chars": 0, "raw_content": "H. $23,000"}
+{"pos": 200, "id": "7842", "subject": "math", "gold": "E", "pred": "E", "correct": true, "e2e_s": 2.453, "credits": 0.27921625207296846, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 201, "id": "8046", "subject": "math", "gold": "F", "pred": "F", "correct": true, "e2e_s": 3.343, "credits": 0.29239635157545607, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 199, "id": "8629", "subject": "math", "gold": "A", "pred": "A", "correct": true, "e2e_s": 8.708, "credits": 0.1059711940298508, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 203, "id": "8746", "subject": "math", "gold": "E", "pred": "E", "correct": true, "e2e_s": 5.253, "credits": 0.3304820895522388, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 204, "id": "8370", "subject": "math", "gold": "B", "pred": "B", "correct": true, "e2e_s": 2.098, "credits": 0.27051857379767824, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 205, "id": "7937", "subject": "math", "gold": "J", "pred": "J", "correct": true, "e2e_s": 2.306, "credits": 0.2740510779436152, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 202, "id": "8584", "subject": "math", "gold": "E", "pred": "E", "correct": true, "e2e_s": 22.211, "credits": 0.314952951907131, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 207, "id": "8142", "subject": "math", "gold": "C", "pred": "C", "correct": true, "e2e_s": 6.852, "credits": 0.1115816417910448, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 208, "id": "8321", "subject": "math", "gold": "E", "pred": "E", "correct": true, "e2e_s": 47.388, "credits": 0.28774565505804317, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 209, "id": "8834", "subject": "math", "gold": "D", "pred": "D", "correct": true, "e2e_s": 5.522, "credits": 0.35461592039800993, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 210, "id": "8268", "subject": "math", "gold": "B", "pred": "B", "correct": true, "e2e_s": 1.822, "credits": 0.26167247097844115, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 211, "id": "5366", "subject": "other", "gold": "A", "pred": "A", "correct": true, "e2e_s": 8.94, "credits": 0.1363664179104477, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 212, "id": "5839", "subject": "other", "gold": "B", "pred": "B", "correct": true, "e2e_s": 6.244, "credits": 0.09555179104477614, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 213, "id": "5447", "subject": "other", "gold": "H", "pred": "H", "correct": true, "e2e_s": 7.318, "credits": 0.13283603648424544, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 214, "id": "5380", "subject": "other", "gold": "H", "pred": "H", "correct": true, "e2e_s": 8.363, "credits": 0.09394774461028192, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 215, "id": "5041", "subject": "other", "gold": "H", "pred": "H", "correct": true, "e2e_s": 5.384, "credits": 0.0995592537313433, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 206, "id": "7915", "subject": "math", "gold": "J", "pred": "D", "correct": false, "e2e_s": 347.959, "credits": 3.414350995024876, "reasoning_chars": 0, "raw_content": "The counts of successes \\(X_1,X_2,X_3\\) for the three drugs are i.i.d. \\(\\operatorname{Binomial}(n=10,p=0.7)\\).  \n\\[\nP(X_i\\ge 9)= \\binom{10}{9}(0.7)^9(0.3)+(0.7)^{10}=0.149308.\n\\]  \nHence  \n\\[\nP(\\max X_i>8)=1-[1-0.149308]^3=1-(0.850692)^3\\approx 0.3844.\n\\]  \nNone of the listed options equals this value.\n\nFinal answer: none"}
+{"pos": 216, "id": "5171", "subject": "other", "gold": "C", "pred": "I", "correct": false, "e2e_s": 236.528, "credits": 0.8519973963515755, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 218, "id": "4983", "subject": "other", "gold": "I", "pred": "I", "correct": true, "e2e_s": 2.126, "credits": 0.2710825870646766, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 217, "id": "5148", "subject": "other", "gold": "B", "pred": "D", "correct": false, "e2e_s": 15.083, "credits": 0.1350274129353234, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 219, "id": "5264", "subject": "other", "gold": "B", "pred": "B", "correct": true, "e2e_s": 3.32, "credits": 0.2925150912106136, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 221, "id": "5520", "subject": "other", "gold": "F", "pred": "F", "correct": true, "e2e_s": 6.127, "credits": 0.10024200663349916, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 222, "id": "5485", "subject": "other", "gold": "E", "pred": "E", "correct": true, "e2e_s": 4.836, "credits": 0.3018658374792703, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 223, "id": "5153", "subject": "other", "gold": "D", "pred": "D", "correct": true, "e2e_s": 15.488, "credits": 0.19060393034825873, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 224, "id": "5143", "subject": "other", "gold": "D", "pred": "F", "correct": false, "e2e_s": 24.741, "credits": 0.14990379767827527, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 225, "id": "4925", "subject": "other", "gold": "G", "pred": "G", "correct": true, "e2e_s": 13.144, "credits": 0.19935885572139303, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 226, "id": "4990", "subject": "other", "gold": "D", "pred": "D", "correct": true, "e2e_s": 7.062, "credits": 0.116360912106136, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 227, "id": "5642", "subject": "other", "gold": "F", "pred": "F", "correct": true, "e2e_s": 6.341, "credits": 0.3213094527363184, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 228, "id": "5564", "subject": "other", "gold": "C", "pred": "C", "correct": true, "e2e_s": 6.41, "credits": 0.33362868988391375, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 229, "id": "4978", "subject": "other", "gold": "C", "pred": "C", "correct": true, "e2e_s": 9.371, "credits": 0.1265438971807629, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 230, "id": "5152", "subject": "other", "gold": "B", "pred": "B", "correct": true, "e2e_s": 6.859, "credits": 0.1129174626865672, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 220, "id": "4939", "subject": "other", "gold": "D", "pred": "H", "correct": false, "e2e_s": 132.843, "credits": 0.6985339137645107, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 232, "id": "4950", "subject": "other", "gold": "B", "pred": "B", "correct": true, "e2e_s": 4.742, "credits": 0.0862911608623549, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 233, "id": "5798", "subject": "other", "gold": "A", "pred": "A", "correct": true, "e2e_s": 11.159, "credits": 0.11971424543946932, "reasoning_chars": 0, "raw_content": "A. 34%"}
+{"pos": 234, "id": "10733", "subject": "philosophy", "gold": "E", "pred": "E", "correct": true, "e2e_s": 3.424, "credits": 0.29144643449419566, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 235, "id": "10600", "subject": "philosophy", "gold": "I", "pred": "I", "correct": true, "e2e_s": 4.591, "credits": 0.3024298507462686, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 236, "id": "10827", "subject": "philosophy", "gold": "D", "pred": "D", "correct": true, "e2e_s": 2.455, "credits": 0.2670454394693201, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 231, "id": "4987", "subject": "other", "gold": "B", "pred": "B", "correct": true, "e2e_s": 48.792, "credits": 0.5818807131011609, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 237, "id": "10685", "subject": "philosophy", "gold": "D", "pred": "D", "correct": true, "e2e_s": 3.191, "credits": 0.2811457711442786, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 239, "id": "10906", "subject": "philosophy", "gold": "E", "pred": "E", "correct": true, "e2e_s": 3.245, "credits": 0.28616252072968484, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 238, "id": "10706", "subject": "philosophy", "gold": "G", "pred": "G", "correct": true, "e2e_s": 11.375, "credits": 0.1533483084577115, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 240, "id": "10812", "subject": "philosophy", "gold": "G", "pred": "G", "correct": true, "e2e_s": 3.892, "credits": 0.29236666666666666, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 241, "id": "10673", "subject": "philosophy", "gold": "F", "pred": "F", "correct": true, "e2e_s": 5.2, "credits": 0.09169275290215592, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 243, "id": "10631", "subject": "philosophy", "gold": "J", "pred": "J", "correct": true, "e2e_s": 5.921, "credits": 0.1043989552238806, "reasoning_chars": 0, "raw_content": "J. prudence."}
+{"pos": 242, "id": "10840", "subject": "philosophy", "gold": "E", "pred": "B", "correct": false, "e2e_s": 16.328, "credits": 0.22192150912106137, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 244, "id": "10934", "subject": "philosophy", "gold": "E", "pred": "E", "correct": true, "e2e_s": 8.959, "credits": 0.1353889386401327, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 246, "id": "10024", "subject": "physics", "gold": "I", "pred": "I", "correct": true, "e2e_s": 14.744, "credits": 0.1202973300165838, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 247, "id": "10035", "subject": "physics", "gold": "A", "pred": "A", "correct": true, "e2e_s": 3.186, "credits": 0.2829268656716417, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 248, "id": "9823", "subject": "physics", "gold": "E", "pred": "E", "correct": true, "e2e_s": 2.355, "credits": 0.28010679933665006, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 249, "id": "9352", "subject": "physics", "gold": "C", "pred": "C", "correct": true, "e2e_s": 2.754, "credits": 0.27672271973466, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 250, "id": "9688", "subject": "physics", "gold": "B", "pred": "B", "correct": true, "e2e_s": 2.295, "credits": 0.26962802653399665, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 251, "id": "9244", "subject": "physics", "gold": "J", "pred": "J", "correct": true, "e2e_s": 2.966, "credits": 0.2774648424543947, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 252, "id": "9048", "subject": "physics", "gold": "A", "pred": "A", "correct": true, "e2e_s": 3.99, "credits": 0.29067462686567164, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 253, "id": "9053", "subject": "physics", "gold": "A", "pred": "A", "correct": true, "e2e_s": 6.723, "credits": 0.11484592039800996, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 254, "id": "9737", "subject": "physics", "gold": "J", "pred": "J", "correct": true, "e2e_s": 2.793, "credits": 0.283253399668325, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 245, "id": "11042", "subject": "philosophy", "gold": "I", "pred": "G", "correct": false, "e2e_s": 75.922, "credits": 0.31124651741293524, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 255, "id": "9580", "subject": "physics", "gold": "F", "pred": "F", "correct": true, "e2e_s": 19.122, "credits": 0.22749908789386403, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 256, "id": "9722", "subject": "physics", "gold": "A", "pred": "A", "correct": true, "e2e_s": 17.142, "credits": 0.2139330845771144, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 258, "id": "9811", "subject": "physics", "gold": "F", "pred": "F", "correct": true, "e2e_s": 2.887, "credits": 0.27980995024875616, "reasoning_chars": 0, "raw_content": "F. 310 K"}
+{"pos": 259, "id": "8965", "subject": "physics", "gold": "C", "pred": "C", "correct": true, "e2e_s": 11.224, "credits": 0.08990104477611938, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 260, "id": "9056", "subject": "physics", "gold": "J", "pred": "J", "correct": true, "e2e_s": 2.246, "credits": 0.27342769485903806, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 261, "id": "8979", "subject": "physics", "gold": "D", "pred": "D", "correct": true, "e2e_s": 3.68, "credits": 0.2905262023217247, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 262, "id": "9679", "subject": "physics", "gold": "G", "pred": "G", "correct": true, "e2e_s": 14.276, "credits": 0.16014509121061357, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 263, "id": "9549", "subject": "physics", "gold": "A", "pred": "A", "correct": true, "e2e_s": 10.548, "credits": 0.14927829187396355, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 264, "id": "9078", "subject": "physics", "gold": "F", "pred": "F", "correct": true, "e2e_s": 8.01, "credits": 0.14064210613598674, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 265, "id": "9364", "subject": "physics", "gold": "B", "pred": "B", "correct": true, "e2e_s": 5.342, "credits": 0.32166567164179105, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 266, "id": "9247", "subject": "physics", "gold": "C", "pred": "C", "correct": true, "e2e_s": 8.29, "credits": 0.32739485903814264, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 267, "id": "9953", "subject": "physics", "gold": "D", "pred": "D", "correct": true, "e2e_s": 3.336, "credits": 0.29037777777777773, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 268, "id": "9773", "subject": "physics", "gold": "A", "pred": "A", "correct": true, "e2e_s": 6.054, "credits": 0.33820016583747925, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 269, "id": "9142", "subject": "physics", "gold": "E", "pred": "E", "correct": true, "e2e_s": 19.082, "credits": 0.15043600331674956, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 270, "id": "9719", "subject": "physics", "gold": "G", "pred": "G", "correct": true, "e2e_s": 3.501, "credits": 0.2869936981757877, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 257, "id": "9696", "subject": "physics", "gold": "E", "pred": "E", "correct": true, "e2e_s": 210.092, "credits": 1.005309303482587, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 272, "id": "9425", "subject": "physics", "gold": "E", "pred": "E", "correct": true, "e2e_s": 7.374, "credits": 0.3624824212271973, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 273, "id": "9802", "subject": "physics", "gold": "E", "pred": "E", "correct": true, "e2e_s": 5.333, "credits": 0.3084558872305141, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 274, "id": "9366", "subject": "physics", "gold": "B", "pred": "B", "correct": true, "e2e_s": 11.481, "credits": 0.1644801492537314, "reasoning_chars": 0, "raw_content": "B. 9.2"}
+{"pos": 275, "id": "9009", "subject": "physics", "gold": "D", "pred": "D", "correct": true, "e2e_s": 5.076, "credits": 0.3232092868988391, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 276, "id": "9762", "subject": "physics", "gold": "F", "pred": "F", "correct": true, "e2e_s": 4.278, "credits": 0.08516207296849089, "reasoning_chars": 0, "raw_content": "F"}
+{"pos": 277, "id": "9982", "subject": "physics", "gold": "I", "pred": "I", "correct": true, "e2e_s": 7.65, "credits": 0.12393056384742958, "reasoning_chars": 0, "raw_content": "I. 1.8"}
+{"pos": 278, "id": "1990", "subject": "psychology", "gold": "E", "pred": "E", "correct": true, "e2e_s": 11.599, "credits": 0.1703280762852405, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 279, "id": "1941", "subject": "psychology", "gold": "J", "pred": "J", "correct": true, "e2e_s": 4.755, "credits": 0.10184499170812604, "reasoning_chars": 0, "raw_content": "J"}
+{"pos": 280, "id": "2557", "subject": "psychology", "gold": "D", "pred": "D", "correct": true, "e2e_s": 42.303, "credits": 0.3119494693200663, "reasoning_chars": 0, "raw_content": "D"}
+{"pos": 281, "id": "2443", "subject": "psychology", "gold": "I", "pred": "I", "correct": true, "e2e_s": 7.534, "credits": 0.110750464344942, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 282, "id": "1905", "subject": "psychology", "gold": "I", "pred": "I", "correct": true, "e2e_s": 67.697, "credits": 0.4502832669983417, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 283, "id": "1985", "subject": "psychology", "gold": "G", "pred": "G", "correct": true, "e2e_s": 2.659, "credits": 0.2770789386401326, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 284, "id": "2661", "subject": "psychology", "gold": "B", "pred": "B", "correct": true, "e2e_s": 3.475, "credits": 0.28251127694859035, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 285, "id": "2132", "subject": "psychology", "gold": "G", "pred": "G", "correct": true, "e2e_s": 2.66, "credits": 0.27271525704809285, "reasoning_chars": 0, "raw_content": "G"}
+{"pos": 286, "id": "2060", "subject": "psychology", "gold": "E", "pred": "E", "correct": true, "e2e_s": 8.913, "credits": 0.15480286898839138, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 271, "id": "9230", "subject": "physics", "gold": "B", "pred": "H", "correct": false, "e2e_s": 327.168, "credits": 1.6551013432835822, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 288, "id": "2387", "subject": "psychology", "gold": "C", "pred": "C", "correct": true, "e2e_s": 3.384, "credits": 0.288092039800995, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 289, "id": "2382", "subject": "psychology", "gold": "A", "pred": "A", "correct": true, "e2e_s": 2.448, "credits": 0.27972089552238805, "reasoning_chars": 0, "raw_content": "A"}
+{"pos": 287, "id": "2306", "subject": "psychology", "gold": "I", "pred": "E", "correct": false, "e2e_s": 41.032, "credits": 0.1968175953565506, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 290, "id": "2108", "subject": "psychology", "gold": "C", "pred": "C", "correct": true, "e2e_s": 2.934, "credits": 0.28390646766169153, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 292, "id": "1950", "subject": "psychology", "gold": "B", "pred": "B", "correct": true, "e2e_s": 4.029, "credits": 0.2994910447761194, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 293, "id": "2058", "subject": "psychology", "gold": "B", "pred": "B", "correct": true, "e2e_s": 6.336, "credits": 0.10822830845771146, "reasoning_chars": 0, "raw_content": "B"}
+{"pos": 294, "id": "2278", "subject": "psychology", "gold": "I", "pred": "I", "correct": true, "e2e_s": 4.391, "credits": 0.0901788225538972, "reasoning_chars": 0, "raw_content": "I"}
+{"pos": 295, "id": "1892", "subject": "psychology", "gold": "E", "pred": "E", "correct": true, "e2e_s": 6.763, "credits": 0.10380419568822552, "reasoning_chars": 0, "raw_content": "E"}
+{"pos": 296, "id": "2289", "subject": "psychology", "gold": "H", "pred": "H", "correct": true, "e2e_s": 9.098, "credits": 0.0998232338308458, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 291, "id": "2300", "subject": "psychology", "gold": "I", "pred": "C", "correct": false, "e2e_s": 54.166, "credits": 0.3074628026533997, "reasoning_chars": 0, "raw_content": "C"}
+{"pos": 297, "id": "2161", "subject": "psychology", "gold": "J", "pred": "H", "correct": false, "e2e_s": 45.789, "credits": 0.27145819237147595, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 299, "id": "2182", "subject": "psychology", "gold": "H", "pred": "H", "correct": true, "e2e_s": 3.084, "credits": 0.2805520729684909, "reasoning_chars": 0, "raw_content": "H"}
+{"pos": 298, "id": "2355", "subject": "psychology", "gold": "F", "pred": "A", "correct": false, "e2e_s": 67.993, "credits": 0.5342756384742953, "reasoning_chars": 0, "raw_content": "A"}

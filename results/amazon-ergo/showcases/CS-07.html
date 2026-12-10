@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#03110c">
+  <title>Smaragd — Fluide Lichtlandschaft</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --emerald: #62f2b2;
+      --gold: #f4c76a;
+      --muted: rgba(220, 244, 232, 0.58);
+      --line: rgba(190, 238, 213, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #020a07;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      color: #edf8f1;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 26px 28px;
+      pointer-events: none;
+    }
+
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .pulse {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px #62f2b2, 0 0 24px rgba(98, 242, 178, 0.65);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      50% { opacity: 0.4; transform: scale(0.72); }
+    }
+
+    .eyebrow {
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(15px, 1.6vw, 20px);
+      font-weight: 450;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    h1 span { color: var(--gold); }
+
+    .fps {
+      min-width: 74px;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(2, 15, 10, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fps strong {
+      display: block;
+      color: var(--emerald);
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .fps small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 8px;
+      letter-spacing: 0.2em;
+    }
+
+    .controls {
+      position: fixed;
+      z-index: 2;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(2, minmax(190px, 260px));
+      gap: 26px;
+      width: min(590px, calc(100vw - 36px));
+      padding: 19px 22px 20px;
+      transform: translateX(-50%);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: linear-gradient(
+        135deg,
+        rgba(5, 25, 17, 0.67),
+        rgba(4, 14, 11, 0.48)
+      );
+      box-shadow:
+        0 18px 60px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.055);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+    }
+
+    .control { min-width: 0; }
+
+    .label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      color: rgba(235, 248, 240, 0.82);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    output {
+      color: var(--gold);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      height: 18px;
+      margin: 0;
+      padding: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 10px;
+      background: linear-gradient(
+        90deg,
+        rgba(98, 242, 178, 0.78),
+        rgba(244, 199, 106, 0.65)
+      );
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      width: 15px;
+      height: 15px;
+      margin-top: -6px;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 2px solid rgba(239, 255, 246, 0.9);
+      border-radius: 50%;
+      background: #153d2c;
+      box-shadow: 0 0 0 4px rgba(98, 242, 178, 0.1), 0 2px 9px #000;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 3px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(
+        90deg,
+        rgba(98, 242, 178, 0.78),
+        rgba(244, 199, 106, 0.65)
+      );
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(239, 255, 246, 0.9);
+      border-radius: 50%;
+      background: #153d2c;
+      box-shadow: 0 0 0 4px rgba(98, 242, 178, 0.1), 0 2px 9px #000;
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb {
+      transform: scale(1.13);
+      background: #236346;
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 6px;
+      border-radius: 4px;
+    }
+
+    #fallback {
+      position: fixed;
+      z-index: 4;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 30px;
+      background: radial-gradient(circle at 50% 40%, #123728, #020a07 70%);
+      color: #e9f8ef;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    #fallback[hidden] { display: none; }
+
+    @media (max-width: 560px) {
+      .topbar { padding: 20px; }
+      .controls {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        width: min(340px, calc(100vw - 36px));
+        padding: 17px 19px;
+      }
+      .label-row { margin-bottom: 7px; }
+      .eyebrow { font-size: 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glcanvas" role="img" aria-label="Animierte smaragdgrüne und goldene Raymarching-Landschaft"></canvas>
+
+  <header class="topbar">
+    <div class="identity">
+      <span class="pulse" aria-hidden="true"></span>
+      <div>
+        <div class="eyebrow">Generative Landschaft · WebGL2</div>
+        <h1>Smaragd <span>/</span> Fluss</h1>
+      </div>
+    </div>
+    <div class="fps" aria-label="Bilder pro Sekunde">
+      <strong id="fps">—</strong>
+      <small>FPS</small>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Shader-Einstellungen">
+    <div class="control">
+      <div class="label-row">
+        <label for="speed">Geschwindigkeit</label>
+        <output id="speedValue" for="speed">1,00×</output>
+      </div>
+      <input id="speed" type="range" min="0" max="2" step="0.01" value="1">
+    </div>
+    <div class="control">
+      <div class="label-row">
+        <label for="complexity">Komplexität</label>
+        <output id="complexityValue" for="complexity">5 Oktaven</output>
+      </div>
+      <input id="complexity" type="range" min="2" max="7" step="1" value="5">
+    </div>
+  </section>
+
+  <div id="fallback" hidden></div>
+  <noscript>Bitte aktiviere JavaScript, um die Landschaft zu rendern.</noscript>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("glcanvas");
+      const fallback = document.getElementById("fallback");
+      const fpsElement = document.getElementById("fps");
+      const speedInput = document.getElementById("speed");
+      const complexityInput = document.getElementById("complexity");
+      const speedValue = document.getElementById("speedValue");
+      const complexityValue = document.getElementById("complexityValue");
+
+      const gl = canvas.getContext("webgl2", {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        powerPreference: "high-performance"
+      });
+
+      if (!gl) {
+        fallback.textContent = "Diese Landschaft benötigt einen Browser mit WebGL2-Unterstützung.";
+        fallback.hidden = false;
+        return;
+      }
+
+      const vertexSource = `#version 300 es
+        precision highp float;
+
+        void main() {
+          vec2 p = vec2(
+            float((gl_VertexID << 1) & 2),
+            float(gl_VertexID & 2)
+          );
+          gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+        }
+      `;
+
+      const fragmentSource = `#version 300 es
+        precision highp float;
+        precision highp int;
+
+        uniform vec2 u_resolution;
+        uniform float u_time;
+        uniform float u_complexity;
+
+        out vec4 outColor;
+
+        const float MAX_DISTANCE = 45.0;
+
+        float hash(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += vec3(dot(p3, p3.yzx + 33.33));
+          return fract((p3.x + p3.y) * p3.z);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+
+          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+
+        float fbm(vec2 p) {
+          const mat2 rotation = mat2(
+            0.80, 0.60,
+           -0.60, 0.80
+          );
+
+          float sum = 0.0;
+          float amplitude = 0.5;
+          float normalization = 0.0;
+
+          for (int i = 0; i < 7; i++) {
+            if (i >= int(u_complexity)) break;
+            sum += amplitude * noise(p);
+            normalization += amplitude;
+            p = rotation * p * 2.03 + vec2(13.7, 9.2);
+            amplitude *= 0.5;
+          }
+
+          return sum / max(normalization, 0.0001);
+        }
+
+        float terrain(vec2 p) {
+          float t = u_time * 0.22;
+          vec2 q = p * 0.38;
+
+          vec2 flow = vec2(
+            sin(q.y * 0.72 + t * 0.80)
+              + 0.5 * sin(q.y * 1.70 - t * 0.45),
+            cos(q.x * 0.64 - t * 0.65)
+              + 0.5 * cos(q.x * 1.40 + t * 0.40)
+          );
+
+          float n = fbm(
+            q + flow * 0.42 + vec2(t * 0.06, -t * 0.04)
+          );
+
+          float swell = sin(p.x * 0.34 + n * 3.2 + t * 0.45)
+            * cos(p.y * 0.29 - n * 2.4 - t * 0.30);
+
+          return (n - 0.46) * 2.15 + swell * 0.16;
+        }
+
+        vec3 renderSky(vec3 rd) {
+          float elevation = clamp(rd.y * 0.5 + 0.5, 0.0, 1.0);
+
+          vec3 color = mix(
+            vec3(0.003, 0.018, 0.012),
+            vec3(0.001, 0.005, 0.006),
+            elevation
+          );
+
+          float horizon = exp(-abs(rd.y + 0.03) * 9.0);
+          color += vec3(0.055, 0.034, 0.006) * horizon;
+
+          vec3 sunDirection = normalize(vec3(-0.42, 0.58, 0.70));
+          float sunAlignment = max(dot(rd, sunDirection), 0.0);
+
+          color += vec3(0.50, 0.26, 0.05)
+            * pow(sunAlignment, 16.0) * 0.35;
+          color += vec3(1.0, 0.65, 0.18)
+            * pow(sunAlignment, 512.0) * 2.0;
+
+          return color;
+        }
+
+        vec3 acesToneMap(vec3 x) {
+          return clamp(
+            (x * (2.51 * x + 0.03))
+              / (x * (2.43 * x + 0.59) + 0.14),
+            0.0,
+            1.0
+          );
+        }
+
+        void main() {
+          vec2 uv = (2.0 * gl_FragCoord.xy - u_resolution.xy)
+            / u_resolution.y;
+
+          float travel = u_time;
+          vec3 rayOrigin = vec3(
+            sin(travel * 0.09) * 0.8,
+            2.65 + sin(travel * 0.13) * 0.15,
+            travel * 0.55
+          );
+
+          vec3 rayDirection = normalize(vec3(
+            uv.x * 0.85,
+            uv.y * 0.72 - 0.24,
+            1.35
+          ));
+
+          float yaw = sin(travel * 0.07) * 0.045;
+          float c = cos(yaw);
+          float s = sin(yaw);
+          rayDirection.xz = mat2(c, -s, s, c) * rayDirection.xz;
+
+          float distanceTravelled = 0.0;
+          float distanceToSurface = 0.0;
+          bool hit = false;
+
+          for (int i = 0; i < 112; i++) {
+            vec3 p = rayOrigin + rayDirection * distanceTravelled;
+            distanceToSurface = p.y - terrain(p.xz);
+
+            float threshold = 0.0015
+              * (1.0 + distanceTravelled * 0.06);
+
+            if (distanceToSurface < threshold) {
+              hit = true;
+              break;
+            }
+
+            distanceTravelled += max(
+              distanceToSurface * 0.65,
+              0.012
+            );
+
+            if (distanceTravelled > MAX_DISTANCE) break;
+          }
+
+          vec3 sky = renderSky(rayDirection);
+          vec3 color = sky;
+
+          if (hit) {
+            vec3 p = rayOrigin + rayDirection * distanceTravelled;
+            float height = p.y - distanceToSurface;
+
+            const float epsilon = 0.025;
+            float left = terrain(p.xz - vec2(epsilon, 0.0));
+            float right = terrain(p.xz + vec2(epsilon, 0.0));
+            float down = terrain(p.xz - vec2(0.0, epsilon));
+            float up = terrain(p.xz + vec2(0.0, epsilon));
+
+            vec3 normal = normalize(vec3(
+              left - right,
+              2.0 * epsilon,
+              down - up
+            ));
+
+            vec3 viewDirection = -rayDirection;
+            vec3 lightDirection = normalize(vec3(-0.45, 0.75, 0.35));
+
+            float diffuse = max(dot(normal, lightDirection), 0.0);
+            float backLight = max(
+              dot(normal, normalize(vec3(0.4, 0.2, -0.5))),
+              0.0
+            );
+            float fresnel = pow(
+              1.0 - max(dot(normal, viewDirection), 0.0),
+              3.0
+            );
+
+            float mineral = fbm(
+              p.xz * 0.62
+              + normal.xz * 0.55
+              + vec2(0.0, u_time * 0.018)
+            );
+
+            float veinPattern = abs(sin(
+              p.x * 0.72
+              + p.z * 0.34
+              + mineral * 8.0
+              + u_time * 0.08
+            ));
+
+            float veinWidth = 0.025 + fwidth(veinPattern) * 1.4;
+            float vein = 1.0 - smoothstep(
+              veinWidth,
+              veinWidth + 0.085,
+              veinPattern
+            );
+
+            float deposits = smoothstep(
+              0.60,
+              0.82,
+              mineral + height * 0.10
+            );
+
+            float goldAmount = clamp(
+              deposits * 0.70 + vein * 0.85,
+              0.0,
+              1.0
+            );
+
+            float elevation = smoothstep(-0.7, 0.9, height);
+            vec3 emerald = mix(
+              vec3(0.004, 0.045, 0.021),
+              vec3(0.015, 0.280, 0.105),
+              elevation
+            );
+
+            vec3 gold = vec3(0.85, 0.39, 0.055);
+            vec3 base = mix(emerald, gold, goldAmount * 0.86);
+
+            color = base * (0.24 + diffuse * 0.95 + backLight * 0.12);
+            color += gold * vein * 0.045;
+            color += vec3(0.02, 0.12, 0.06)
+              * fresnel * (0.4 + diffuse * 0.6);
+
+            float specular = pow(
+              max(dot(reflect(-lightDirection, normal), viewDirection), 0.0),
+              52.0
+            );
+
+            vec3 specularColor = mix(
+              vec3(0.12, 0.38, 0.20),
+              vec3(1.00, 0.64, 0.18),
+              goldAmount
+            );
+
+            color += specularColor * specular * (0.45 + goldAmount);
+
+            float fog = 1.0 - exp(
+              -0.0025 * distanceTravelled * distanceTravelled
+            );
+            color = mix(color, sky, clamp(fog, 0.0, 1.0));
+          }
+
+          color = acesToneMap(color);
+          color = pow(color, vec3(1.0 / 2.2));
+          color += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
+
+          outColor = vec4(color, 1.0);
+        }
+      `;
+
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const message = gl.getShaderInfoLog(shader);
+          gl.deleteShader(shader);
+          throw new Error(message || "Shader-Kompilierung fehlgeschlagen.");
+        }
+
+        return shader;
+      }
+
+      let program;
+
+      try {
+        const vertexShader = compileShader(gl.VERTEX_SHADER, vertexSource);
+        const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentSource);
+
+        program = gl.createProgram();
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+
+        gl.deleteShader(vertexShader);
+        gl.deleteShader(fragmentShader);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          throw new Error(gl.getProgramInfoLog(program) || "Shader-Link fehlgeschlagen.");
+        }
+      } catch (error) {
+        console.error(error);
+        fallback.textContent = "Der WebGL2-Shader konnte nicht initialisiert werden.";
+        fallback.hidden = false;
+        return;
+      }
+
+      gl.useProgram(program);
+      gl.bindVertexArray(gl.createVertexArray());
+
+      const resolutionLocation = gl.getUniformLocation(program, "u_resolution");
+      const timeLocation = gl.getUniformLocation(program, "u_time");
+      const complexityLocation = gl.getUniformLocation(program, "u_complexity");
+
+      let speed = Number(speedInput.value);
+      let complexity = Number(complexityInput.value);
+      let simulationTime = 18;
+      let previousTime = performance.now();
+      let fpsStart = previousTime;
+      let frames = 0;
+
+      function updateSpeed() {
+        speed = Number(speedInput.value);
+        speedValue.textContent = speed.toFixed(2).replace(".", ",") + "×";
+      }
+
+      function updateComplexity() {
+        complexity = Number(complexityInput.value);
+        complexityValue.textContent = complexity + " Oktaven";
+      }
+
+      speedInput.addEventListener("input", updateSpeed);
+      complexityInput.addEventListener("input", updateComplexity);
+      updateSpeed();
+      updateComplexity();
+
+      function resize() {
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.6);
+        let width = Math.max(1, Math.floor(canvas.clientWidth * pixelRatio));
+        let height = Math.max(1, Math.floor(canvas.clientHeight * pixelRatio));
+
+        const maxPixels = 1800000;
+        const scale = Math.min(
+          1,
+          Math.sqrt(maxPixels / (width * height))
+        );
+
+        width = Math.max(1, Math.floor(width * scale));
+        height = Math.max(1, Math.floor(height * scale));
+
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+          gl.viewport(0, 0, width, height);
+        }
+      }
+
+      window.addEventListener("resize", resize, { passive: true });
+
+      canvas.addEventListener("webglcontextlost", (event) => {
+        event.preventDefault();
+        fallback.textContent = "Der WebGL2-Kontext wurde unterbrochen. Bitte lade die Seite neu.";
+        fallback.hidden = false;
+      });
+
+      function render(now) {
+        const delta = Math.min((now - previousTime) / 1000, 0.05);
+        previousTime = now;
+        simulationTime += delta * speed;
+
+        resize();
+
+        gl.uniform2f(
+          resolutionLocation,
+          canvas.width,
+          canvas.height
+        );
+        gl.uniform1f(timeLocation, simulationTime);
+        gl.uniform1f(complexityLocation, complexity);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        frames++;
+        const fpsElapsed = now - fpsStart;
+
+        if (fpsElapsed >= 500) {
+          fpsElement.textContent = String(
+            Math.round(frames * 1000 / fpsElapsed)
+          );
+          frames = 0;
+          fpsStart = now;
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      resize();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101210">
+  <title>LocalBench Studio – Lokales KI-Benchmark-Cockpit</title>
+  <style>
+    :root {
+      --bg: #0d0f0e;
+      --surface: #141715;
+      --surface-2: #1a1e1b;
+      --surface-3: #202520;
+      --line: #2b312c;
+      --line-strong: #394139;
+      --text: #f4f0e8;
+      --muted: #999f98;
+      --muted-2: #6f766f;
+      --amber: #f1ad43;
+      --amber-soft: rgba(241, 173, 67, 0.13);
+      --amber-line: rgba(241, 173, 67, 0.34);
+      --emerald: #58d39b;
+      --emerald-soft: rgba(88, 211, 155, 0.12);
+      --red: #f07c72;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.33);
+      --radius: 18px;
+      --radius-sm: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 75% -5%, rgba(241, 173, 67, 0.09), transparent 30rem),
+        radial-gradient(circle at 10% 45%, rgba(88, 211, 155, 0.045), transparent 35rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    select {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      width: min(1420px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 50;
+      top: 0;
+      border-bottom: 1px solid rgba(57, 65, 57, 0.7);
+      background: rgba(13, 15, 14, 0.83);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav {
+      display: flex;
+      min-height: 68px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      position: relative;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid var(--amber-line);
+      border-radius: 10px;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .brand-mark::after {
+      position: absolute;
+      right: -7px;
+      bottom: -7px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--emerald);
+      content: "";
+      filter: blur(6px);
+      opacity: 0.55;
+    }
+
+    .brand-mark svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .brand em {
+      color: var(--amber);
+      font-style: normal;
+    }
+
+    .nav-meta {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #cdd5ce;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 5px rgba(88, 211, 155, 0.08);
+    }
+
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 160ms ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+    }
+
+    main {
+      padding-bottom: 60px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(330px, 0.7fr);
+      gap: 56px;
+      min-height: 440px;
+      align-items: center;
+      padding: 72px 0 50px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 20px;
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 28px;
+      height: 1px;
+      background: var(--amber);
+      content: "";
+    }
+
+    h1 {
+      max-width: 820px;
+      margin: 0;
+      font-size: clamp(44px, 6vw, 82px);
+      font-weight: 650;
+      letter-spacing: -0.06em;
+      line-height: 0.97;
+    }
+
+    h1 span {
+      color: var(--amber);
+    }
+
+    .hero-copy {
+      max-width: 690px;
+      margin: 26px 0 0;
+      color: #abb0aa;
+      font-size: clamp(16px, 2vw, 19px);
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 45px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 17px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 650;
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .button:hover {
+      border-color: #515b52;
+      background: var(--surface-3);
+      transform: translateY(-1px);
+    }
+
+    .button.primary {
+      border-color: var(--amber);
+      background: var(--amber);
+      color: #1b1409;
+    }
+
+    .button.primary:hover {
+      background: #ffc364;
+    }
+
+    .button svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .terminal {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        #111412;
+      background-size: 24px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .terminal::before {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(241, 173, 67, 0.06), transparent 42%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .terminal-head {
+      position: relative;
+      display: flex;
+      height: 48px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 17px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(20, 23, 21, 0.88);
+      color: var(--muted);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 11px;
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .terminal-dots i {
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--line-strong);
+    }
+
+    .terminal-dots i:first-child {
+      background: var(--amber);
+    }
+
+    .terminal-body {
+      position: relative;
+      min-height: 275px;
+      padding: 25px 24px;
+      color: #bbc1ba;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.85;
+    }
+
+    .terminal-line {
+      white-space: nowrap;
+    }
+
+    .prompt {
+      color: var(--emerald);
+    }
+
+    .command {
+      color: #f3ece0;
+    }
+
+    .dim {
+      color: #697169;
+    }
+
+    .terminal-result {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .terminal-score {
+      color: var(--amber);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .terminal-foot {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 17px;
+      border-top: 1px solid var(--line);
+      background: rgba(20, 23, 21, 0.85);
+      color: var(--muted-2);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 10px 0 50px;
+    }
+
+    .kpi {
+      position: relative;
+      overflow: hidden;
+      min-height: 160px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.025), transparent), var(--surface);
+    }
+
+    .kpi::after {
+      position: absolute;
+      top: 0;
+      left: 22px;
+      width: 42px;
+      height: 2px;
+      background: var(--accent, var(--amber));
+      content: "";
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .kpi-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--accent, var(--amber));
+    }
+
+    .kpi-icon svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .kpi-value {
+      margin-top: 12px;
+      font-size: 37px;
+      font-weight: 650;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .kpi-note {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .delta {
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .section {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.17);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 24px 25px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+    }
+
+    .section-description {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .result-count {
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .result-count strong {
+      color: var(--amber);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(150px, 0.7fr)) auto;
+      gap: 10px;
+      padding: 16px 25px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.012);
+    }
+
+    .field {
+      position: relative;
+      min-width: 0;
+    }
+
+    .field svg {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 13px;
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
+    .control {
+      width: 100%;
+      height: 42px;
+      padding: 0 36px 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      background: #101310;
+      color: #dfe1dc;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .field.search .control {
+      padding-left: 39px;
+    }
+
+    .control:hover {
+      border-color: var(--line-strong);
+    }
+
+    .control:focus {
+      border-color: var(--amber-line);
+      box-shadow: 0 0 0 3px var(--amber-soft);
+    }
+
+    .control::placeholder {
+      color: #666d66;
+    }
+
+    select.control {
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position:
+        calc(100% - 17px) 17px,
+        calc(100% - 12px) 17px;
+      background-repeat: no-repeat;
+      background-size: 5px 5px;
+    }
+
+    .reset {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #101310;
+      color: var(--muted);
+      transition: color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    .reset:hover {
+      border-color: var(--amber-line);
+      color: var(--amber);
+      transform: rotate(-20deg);
+    }
+
+    .reset svg {
+      width: 16px;
+      height: 16px;
+      vertical-align: middle;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 16px 18px;
+      text-align: left;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 25px;
+    }
+
+    th:last-child,
+    td:last-child {
+      padding-right: 25px;
+    }
+
+    thead {
+      background: #111411;
+    }
+
+    th {
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .sort-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+    }
+
+    .sort-button:hover,
+    .sort-button.active {
+      color: var(--text);
+    }
+
+    .sort-icon {
+      display: inline-flex;
+      color: var(--muted-2);
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .sort-button.active .sort-icon {
+      color: var(--amber);
+    }
+
+    tbody tr {
+      transition: background 140ms ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.022);
+    }
+
+    tbody td {
+      border-bottom: 1px solid rgba(43, 49, 44, 0.72);
+      color: #c5cac4;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .rank {
+      color: var(--muted-2);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .model-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .model-avatar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .model-name {
+      color: #f0eee8;
+      font-weight: 650;
+    }
+
+    .model-size {
+      margin-top: 2px;
+      color: var(--muted-2);
+      font-size: 11px;
+    }
+
+    .tag {
+      display: inline-flex;
+      min-height: 25px;
+      align-items: center;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.018);
+      color: #aeb4ad;
+      font-size: 11px;
+    }
+
+    .runtime {
+      color: #aab0aa;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .score-cell {
+      min-width: 140px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .score-bar {
+      width: 100%;
+      height: 3px;
+      margin-top: 7px;
+      overflow: hidden;
+      border-radius: 3px;
+      background: #2a2f2b;
+    }
+
+    .score-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--amber), #ffd184);
+    }
+
+    .metric {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .metric.good {
+      color: var(--emerald);
+    }
+
+    .metric.warn {
+      color: var(--amber);
+    }
+
+    .device {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .empty-state {
+      display: none;
+      padding: 60px 20px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .empty-state svg {
+      width: 28px;
+      height: 28px;
+      margin-bottom: 10px;
+      color: var(--muted-2);
+    }
+
+    .section-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 15px 25px;
+      border-top: 1px solid var(--line);
+      background: #111411;
+      color: var(--muted-2);
+      font-size: 11px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .legend span:last-child i {
+      background: var(--amber);
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 28px 2px 0;
+      color: var(--muted-2);
+      font-size: 11px;
+    }
+
+    .mono {
+      font-family: "SFMono-Regular", Consolas, monospace;
+    }
+
+    @media (max-width: 1050px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 38px;
+        padding-top: 56px;
+      }
+
+      .terminal {
+        max-width: 720px;
+      }
+
+      .filters {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .field.search {
+        grid-column: 1 / -1;
+      }
+
+      .reset {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100% - 24px, 1420px);
+      }
+
+      .nav {
+        min-height: 60px;
+      }
+
+      .nav-meta .nav-link,
+      .nav-meta .build {
+        display: none;
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 46px 0 36px;
+      }
+
+      h1 {
+        font-size: clamp(42px, 14vw, 62px);
+      }
+
+      .hero-copy {
+        margin-top: 20px;
+        font-size: 16px;
+      }
+
+      .hero-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .terminal-body {
+        min-height: 230px;
+        padding: 20px 17px;
+        font-size: 11px;
+        overflow-x: auto;
+      }
+
+      .terminal-result {
+        min-width: 300px;
+      }
+
+      .kpis {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-bottom: 36px;
+      }
+
+      .kpi {
+        min-height: 140px;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        padding: 20px 17px;
+      }
+
+      .result-count {
+        padding-top: 5px;
+      }
+
+      .filters {
+        grid-template-columns: 1fr;
+        padding: 14px 17px;
+      }
+
+      .field.search {
+        grid-column: auto;
+      }
+
+      th:first-child,
+      td:first-child {
+        padding-left: 17px;
+      }
+
+      th:last-child,
+      td:last-child {
+        padding-right: 17px;
+      }
+
+      .section-foot {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 17px;
+      }
+
+      footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav shell" aria-label="Hauptnavigation">
+      <a class="brand" href="#" aria-label="LocalBench Studio Startseite">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 18V7.5M5 18h13.5M8 14l3-3 2.3 2.3L18 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>LocalBench <em>Studio</em></span>
+      </a>
+
+      <div class="nav-meta">
+        <span class="status"><span class="status-dot"></span>System bereit</span>
+        <span class="build mono">build 2.4.1</span>
+        <a class="nav-link" href="#benchmarks">Benchmarks</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow">Local AI Performance Lab</div>
+        <h1 id="hero-title">Modelle messen.<br><span>Entscheidungen schärfen.</span></h1>
+        <p class="hero-copy">
+          Ein lokales Cockpit für reproduzierbare LLM-Benchmarks. Vergleiche Qualität,
+          Geschwindigkeit und Speicherbedarf direkt auf deiner Hardware.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#benchmarks">
+            Ergebnisse erkunden
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <button class="button" id="runDemo" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m9 7 8 5-8 5V7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            Demo-Lauf starten
+          </button>
+        </div>
+      </div>
+
+      <aside class="terminal" aria-label="Benchmark-Terminal">
+        <div class="terminal-head">
+          <div class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span>benchmark.log</span>
+          <span>LOCAL</span>
+        </div>
+        <div class="terminal-body" id="terminalBody">
+          <div class="terminal-line"><span class="prompt">lab@local</span><span class="dim">:</span><span class="command">~$ localbench run</span></div>
+          <div class="terminal-line dim">→ Lade llama-3.1-8b-q4_k_m.gguf</div>
+          <div class="terminal-line dim">→ Backend: Metal · Kontext: 8192</div>
+          <div class="terminal-line dim">→ Suite: reasoning-v3</div>
+          <div class="terminal-result">
+            <div>
+              <div class="dim">Gesamtscore</div>
+              <div class="terminal-score">87.4</div>
+            </div>
+            <div>
+              <div><span class="prompt">42.8</span> tok/s</div>
+              <div><span class="prompt">5.1</span> GB RAM</div>
+              <div><span class="prompt">326</span> ms TTFT</div>
+            </div>
+          </div>
+        </div>
+        <div class="terminal-foot">
+          <span id="terminalStatus">Lauf abgeschlossen</span>
+          <span>00:02:48</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="kpis" aria-label="Benchmark-Kennzahlen">
+      <article class="kpi" style="--accent: var(--amber)">
+        <div class="kpi-top">
+          <span class="kpi-label">Getestete Modelle</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="5" y="5" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m14 0h3M2 15h3m14 0h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="modelKpi">12</div>
+        <div class="kpi-note"><span class="delta">+3</span> seit dem letzten Lauf</div>
+      </article>
+
+      <article class="kpi" style="--accent: var(--emerald)">
+        <div class="kpi-top">
+          <span class="kpi-label">Bester Gesamtscore</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="scoreKpi">92,8</div>
+        <div class="kpi-note"><span class="delta">▲ 2,1</span> gegenüber Baseline</div>
+      </article>
+
+      <article class="kpi" style="--accent: #89a7ff">
+        <div class="kpi-top">
+          <span class="kpi-label">Ø Generierung</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="speedKpi">38,6 <small style="font-size:.42em;color:var(--muted);letter-spacing:0">tok/s</small></div>
+        <div class="kpi-note"><span class="delta">▲ 8,4 %</span> auf gleicher Hardware</div>
+      </article>
+    </section>
+
+    <section class="section" id="benchmarks" aria-labelledby="benchmark-title">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="benchmark-title">Benchmark-Matrix</h2>
+          <p class="section-description">Messwerte aus lokalen, reproduzierbaren Testläufen.</p>
+        </div>
+        <div class="result-count"><strong id="resultCount">12</strong> Ergebnisse</div>
+      </div>
+
+      <div class="filters" aria-label="Benchmark-Filter">
+        <label class="field search">
+          <span class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Modelle durchsuchen</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <input class="control" id="searchInput" type="search" placeholder="Modell oder Hardware suchen …" autocomplete="off">
+        </label>
+
+        <label class="field">
+          <span class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Aufgabe filtern</span>
+          <select class="control" id="taskFilter">
+            <option value="">Alle Aufgaben</option>
+            <option value="Reasoning">Reasoning</option>
+            <option value="Coding">Coding</option>
+            <option value="Chat">Chat</option>
+            <option value="Summarization">Zusammenfassung</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Runtime filtern</span>
+          <select class="control" id="runtimeFilter">
+            <option value="">Alle Runtimes</option>
+            <option value="llama.cpp">llama.cpp</option>
+            <option value="Ollama">Ollama</option>
+            <option value="MLX">MLX</option>
+            <option value="vLLM">vLLM</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Mindestscore filtern</span>
+          <select class="control" id="scoreFilter">
+            <option value="0">Jeder Score</option>
+            <option value="80">Score ≥ 80</option>
+            <option value="85">Score ≥ 85</option>
+            <option value="90">Score ≥ 90</option>
+          </select>
+        </label>
+
+        <button class="reset" id="resetFilters" type="button" title="Filter zurücksetzen" aria-label="Filter zurücksetzen">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4.9 8A8 8 0 1 1 4 13M4.9 8H9M4.9 8V4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table aria-describedby="benchmark-title">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th><button class="sort-button" data-sort="name" type="button">Modell <span class="sort-icon">↕</span></button></th>
+              <th><button class="sort-button" data-sort="task" type="button">Aufgabe <span class="sort-icon">↕</span></button></th>
+              <th><button class="sort-button" data-sort="runtime" type="button">Runtime <span class="sort-icon">↕</span></button></th>
+              <th><button class="sort-button active" data-sort="score" type="button" aria-sort="descending">Score <span class="sort-icon">↓</span></button></th>
+              <th><button class="sort-button" data-sort="speed" type="button">tok/s <span class="sort-icon">↕</span></button></th>
+              <th><button class="sort-button" data-sort="ttft" type="button">TTFT <span class="sort-icon">↕</span></button></th>
+              <th><button class="sort-button" data-sort="ram" type="button">RAM <span class="sort-icon">↕</span></button></th>
+              <th>Hardware</th>
+            </tr>
+          </thead>
+          <tbody id="benchmarkBody"></tbody>
+        </table>
+
+        <div class="empty-state" id="emptyState">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m16 16 4 4M8.5 11h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <div>Keine passenden Benchmark-Ergebnisse gefunden.</div>
+        </div>
+      </div>
+
+      <div class="section-foot">
+        <div class="legend">
+          <span><i></i> TTFT unter 400 ms</span>
+          <span><i></i> TTFT ab 400 ms</span>
+        </div>
+        <span>Letzte Messung: 09.12.2026 · 14:42 CET</span>
+      </div>
+    </section>
+
+    <footer>
+      <span>LocalBench Studio · Daten bleiben auf diesem Gerät.</span>
+      <span class="mono">Darwin 25.1 · Apple M3 Max · 64 GB</span>
+    </footer>
+  </main>
+
+  <script>
+    const benchmarkData = [
+      { name: "Qwen 2.5 Coder", short: "QW", size: "14B · Q4_K_M", task: "Coding", runtime: "llama.cpp", score: 92.8, speed: 31.4, ttft: 342, ram: 9.2, device: "M3 Max · GPU" },
+      { name: "Llama 3.1", short: "L3", size: "8B · Q4_K_M", task: "Reasoning", runtime: "MLX", score: 91.6, speed: 48.2, ttft: 284, ram: 5.1, device: "M3 Max · GPU" },
+      { name: "Mistral Nemo", short: "MN", size: "12B · Q5_K_M", task: "Chat", runtime: "Ollama", score: 89.7, speed: 35.9, ttft: 371, ram: 8.4, device: "M3 Max · GPU" },
+      { name: "Gemma 2", short: "G2", size: "9B · Q4_K_M", task: "Summarization", runtime: "llama.cpp", score: 88.9, speed: 42.1, ttft: 319, ram: 6.2, device: "M3 Max · GPU" },
+      { name: "DeepSeek R1 Distill", short: "DS", size: "14B · Q4_K_M", task: "Reasoning", runtime: "MLX", score: 88.2, speed: 28.6, ttft: 438, ram: 9.8, device: "M3 Max · GPU" },
+      { name: "Phi-4 Mini", short: "P4", size: "3.8B · Q8_0", task: "Reasoning", runtime: "Ollama", score: 86.5, speed: 68.7, ttft: 201, ram: 4.3, device: "M3 Max · GPU" },
+      { name: "Codestral", short: "CS", size: "22B · Q4_K_M", task: "Coding", runtime: "vLLM", score: 85.9, speed: 22.4, ttft: 512, ram: 13.7, device: "RTX 4090 · CUDA" },
+      { name: "Llama 3.2", short: "L3", size: "3B · Q6_K", task: "Chat", runtime: "llama.cpp", score: 84.6, speed: 74.3, ttft: 176, ram: 3.1, device: "M3 Max · GPU" },
+      { name: "Qwen 2.5", short: "QW", size: "7B · Q5_K_M", task: "Summarization", runtime: "MLX", score: 83.8, speed: 51.6, ttft: 247, ram: 5.4, device: "M3 Max · GPU" },
+      { name: "Nous Hermes 3", short: "NH", size: "8B · Q4_K_M", task: "Chat", runtime: "Ollama", score: 82.1, speed: 39.5, ttft: 405, ram: 5.8, device: "M2 Pro · GPU" },
+      { name: "StarCoder 2", short: "SC", size: "7B · Q4_K_M", task: "Coding", runtime: "llama.cpp", score: 79.4, speed: 45.2, ttft: 358, ram: 4.9, device: "M3 Max · GPU" },
+      { name: "TinyLlama", short: "TL", size: "1.1B · Q8_0", task: "Chat", runtime: "Ollama", score: 71.3, speed: 89.8, ttft: 121, ram: 1.7, device: "M2 Pro · GPU" }
+    ];
+
+    const state = {
+      sortKey: "score",
+      sortDirection: "desc"
+    };
+
+    const body = document.getElementById("benchmarkBody");
+    const resultCount = document.getElementById("resultCount");
+    const emptyState = document.getElementById("emptyState");
+    const searchInput = document.getElementById("searchInput");
+    const taskFilter = document.getElementById("taskFilter");
+    const runtimeFilter = document.getElementById("runtimeFilter");
+    const scoreFilter = document.getElementById("scoreFilter");
+    const sortButtons = [...document.querySelectorAll(".sort-button")];
+
+    const taskNames = {
+      Summarization: "Zusammenfassung"
+    };
+
+    const formatNumber = (value, digits = 1) =>
+      value.toLocaleString("de-DE", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+
+    function getFilteredData() {
+      const query = searchInput.value.trim().toLocaleLowerCase("de");
+      const minScore = Number(scoreFilter.value);
+
+      return benchmarkData.filter(item => {
+        const haystack = `${item.name} ${item.size} ${item.device}`.toLocaleLowerCase("de");
+        return (!query || haystack.includes(query)) &&
+          (!taskFilter.value || item.task === taskFilter.value) &&
+          (!runtimeFilter.value || item.runtime === runtimeFilter.value) &&
+          item.score >= minScore;
+      });
+    }
+
+    function sortData(data) {
+      const direction = state.sortDirection === "asc" ? 1 : -1;
+
+      return [...data].sort((a, b) => {
+        const left = a[state.sortKey];
+        const right = b[state.sortKey];
+
+        if (typeof left === "number") {
+          return (left - right) * direction;
+        }
+
+        return left.localeCompare(right, "de", { sensitivity: "base" }) * direction;
+      });
+    }
+
+    function renderTable() {
+      const rows = sortData(getFilteredData());
+      resultCount.textContent = rows.length;
+      emptyState.style.display = rows.length ? "none" : "block";
+
+      body.innerHTML = rows.map((item, index) => `
+        <tr>
+          <td><span class="rank">${String(index + 1).padStart(2, "0")}</span></td>
+          <td>
+            <div class="model-cell">
+              <span class="model-avatar">${item.short}</span>
+              <div>
+                <div class="model-name">${item.name}</div>
+                <div class="model-size">${item.size}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="tag">${taskNames[item.task] || item.task}</span></td>
+          <td><span class="runtime">${item.runtime}</span></td>
+          <td class="score-cell">
+            <div class="score-row"><span>${formatNumber(item.score)}</span></div>
+            <div class="score-bar"><div class="score-fill" style="width:${item.score}%"></div></div>
+          </td>
+          <td><span class="metric good">${formatNumber(item.speed)}</span></td>
+          <td><span class="metric ${item.ttft < 400 ? "good" : "warn"}">${item.ttft} ms</span></td>
+          <td><span class="metric">${formatNumber(item.ram)} GB</span></td>
+          <td><span class="device">${item.device}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function updateSortButtons() {
+      sortButtons.forEach(button => {
+        const active = button.dataset.sort === state.sortKey;
+        const icon = button.querySelector(".sort-icon");
+        button.classList.toggle("active", active);
+        button.removeAttribute("aria-sort");
+
+        if (active) {
+          const ariaDirection = state.sortDirection === "asc" ? "ascending" : "descending";
+          button.setAttribute("aria-sort", ariaDirection);
+          icon.textContent = state.sortDirection === "asc" ? "↑" : "↓";
+        } else {
+          icon.textContent = "↕";
+        }
+      });
+    }
+
+    [searchInput, taskFilter, runtimeFilter, scoreFilter].forEach(control => {
+      control.addEventListener("input", renderTable);
+      control.addEventListener("change", renderTable);
+    });
+
+    sortButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.sort;
+
+        if (state.sortKey === key) {
+          state.sortDirection = state.sortDirection === "asc" ? "desc" : "asc";
+        } else {
+          state.sortKey = key;
+          state.sortDirection = ["name", "task", "runtime"].includes(key) ? "asc" : "desc";
+        }
+
+        updateSortButtons();
+        renderTable();
+      });
+    });
+
+    document.getElementById("resetFilters").addEventListener("click", () => {
+      searchInput.value = "";
+      taskFilter.value = "";
+      runtimeFilter.value = "";
+      scoreFilter.value = "0";
+      state.sortKey = "score";
+      state.sortDirection = "desc";
+      updateSortButtons();
+      renderTable();
+      searchInput.focus();
+    });
+
+    document.getElementById("runDemo").addEventListener("click", function () {
+      const button = this;
+      const status = document.getElementById("terminalStatus");
+      const terminal = document.getElementById("terminalBody");
+      const original = terminal.innerHTML;
+
+      button.disabled = true;
+      button.style.opacity = ".65";
+      status.textContent = "Benchmark läuft …";
+      terminal.innerHTML = `
+        <div class="terminal-line"><span class="prompt">lab@local</span><span class="dim">:</span><span class="command">~$ localbench run --demo</span></div>
+        <div class="terminal-line dim">→ Initialisiere Runtime <span class="command">████████░░</span></div>
+        <div class="terminal-line dim">→ Lade Test-Suite und Modellgewichte</div>
+        <div class="terminal-line"><span class="prompt">●</span> Messung läuft lokal …</div>
+      `;
+
+      window.setTimeout(() => {
+        terminal.innerHTML = original;
+        status.textContent = "Lauf abgeschlossen";
+        button.disabled = false;
+        button.style.opacity = "";
+      }, 1900);
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>

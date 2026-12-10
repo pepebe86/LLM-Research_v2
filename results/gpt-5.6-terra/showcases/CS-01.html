@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LocalBench Studio – lokales KI-Benchmark-Cockpit" />
+  <title>LocalBench Studio</title>
+  <style>
+    :root {
+      --bg: #10110f;
+      --panel: #181a16;
+      --panel-2: #1f211c;
+      --line: rgba(239, 232, 213, 0.11);
+      --line-strong: rgba(239, 232, 213, 0.2);
+      --text: #f4f0e5;
+      --muted: #a7aa9d;
+      --dim: #717568;
+      --amber: #e7ad48;
+      --amber-soft: rgba(231, 173, 72, 0.13);
+      --emerald: #63d4a0;
+      --emerald-soft: rgba(99, 212, 160, 0.12);
+      --red: #e88076;
+      --radius: 14px;
+      --shadow: 0 22px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% -5%, rgba(231, 173, 72, 0.1), transparent 27rem),
+        radial-gradient(circle at 88% 4%, rgba(99, 212, 160, 0.075), transparent 28rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .shell {
+      width: min(1380px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 14px;
+      color: var(--amber);
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 14px currentColor;
+      content: "";
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 760;
+      letter-spacing: -0.025em;
+    }
+
+    .brand-mark {
+      position: relative;
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border: 1px solid rgba(231, 173, 72, 0.55);
+      border-radius: 9px;
+      color: var(--amber);
+      background: rgba(231, 173, 72, 0.08);
+      box-shadow: inset 0 0 18px rgba(231, 173, 72, 0.08);
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      position: absolute;
+      background: currentColor;
+      content: "";
+    }
+
+    .brand-mark::before {
+      width: 13px;
+      height: 1px;
+    }
+
+    .brand-mark::after {
+      width: 1px;
+      height: 13px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px rgba(99, 212, 160, 0.9);
+    }
+
+    .icon-button {
+      display: inline-grid;
+      width: 37px;
+      height: 37px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--muted);
+      background: transparent;
+      transition: 160ms ease;
+    }
+
+    .icon-button:hover {
+      color: var(--text);
+      border-color: var(--line-strong);
+      background: var(--panel);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 36px;
+      align-items: end;
+      padding: 73px 0 43px;
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 720px;
+      margin-bottom: 17px;
+      font-size: clamp(2.35rem, 5vw, 4.45rem);
+      font-weight: 690;
+      letter-spacing: -0.065em;
+      line-height: 0.98;
+    }
+
+    .hero h1 span {
+      color: var(--amber);
+    }
+
+    .hero-copy {
+      max-width: 650px;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .run-meta {
+      min-width: 236px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.025), transparent);
+    }
+
+    .run-meta-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--dim);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .run-meta strong {
+      display: block;
+      font-size: 0.91rem;
+      font-weight: 650;
+    }
+
+    .run-meta small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 19px;
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 156px;
+      padding: 21px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card::after {
+      position: absolute;
+      right: -18px;
+      bottom: -34px;
+      width: 130px;
+      height: 130px;
+      border: 1px solid rgba(231, 173, 72, 0.14);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .kpi-card:nth-child(2)::after {
+      border-color: rgba(99, 212, 160, 0.15);
+    }
+
+    .kpi-card-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .kpi-card-label svg {
+      color: var(--amber);
+    }
+
+    .kpi-card:nth-child(2) .kpi-card-label svg {
+      color: var(--emerald);
+    }
+
+    .kpi-value {
+      margin-bottom: 4px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: clamp(1.7rem, 2.7vw, 2.28rem);
+      font-weight: 700;
+      letter-spacing: -0.07em;
+      line-height: 1;
+    }
+
+    .kpi-detail {
+      color: var(--dim);
+      font-size: 0.76rem;
+    }
+
+    .kpi-delta {
+      margin-left: 7px;
+      color: var(--emerald);
+      font-weight: 650;
+    }
+
+    .kpi-delta.amber {
+      color: var(--amber);
+    }
+
+    .workspace {
+      margin-bottom: 34px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(24, 26, 22, 0.82);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .workspace-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 23px 24px 19px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .workspace-title {
+      margin: 0;
+      font-size: 1.03rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .result-count {
+      color: var(--dim);
+      font-size: 0.76rem;
+    }
+
+    .result-count b {
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(190px, 1.2fr) repeat(2, minmax(145px, 0.45fr)) auto;
+      gap: 10px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.09);
+    }
+
+    .field {
+      position: relative;
+    }
+
+    .field svg {
+      position: absolute;
+      top: 50%;
+      left: 12px;
+      width: 16px;
+      color: var(--dim);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+      color: var(--text);
+      background: var(--panel-2);
+      font-size: 0.81rem;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .field input {
+      padding: 0 12px 0 37px;
+    }
+
+    .field select {
+      padding: 0 34px 0 12px;
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position:
+        calc(100% - 16px) 17px,
+        calc(100% - 11px) 17px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: rgba(231, 173, 72, 0.62);
+      box-shadow: 0 0 0 3px rgba(231, 173, 72, 0.1);
+    }
+
+    .reset-button {
+      height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: 150ms ease;
+    }
+
+    .reset-button:hover {
+      color: var(--text);
+      border-color: var(--line-strong);
+      background: var(--panel-2);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 790px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 15px 24px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--dim);
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 24px;
+    }
+
+    th:last-child,
+    td:last-child {
+      padding-right: 24px;
+    }
+
+    tbody tr {
+      transition: background 130ms ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .sort-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: -5px;
+      padding: 5px;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+    }
+
+    .sort-button:hover,
+    .sort-button.active {
+      color: var(--amber);
+    }
+
+    .sort-icon {
+      width: 13px;
+      height: 13px;
+      opacity: 0.55;
+    }
+
+    .sort-button.active .sort-icon {
+      opacity: 1;
+    }
+
+    .model-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .model-mark {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      color: var(--amber);
+      background: rgba(231, 173, 72, 0.075);
+      font-family: Georgia, serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .model-mark.green {
+      color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    .model-mark.neutral {
+      color: #d3d6ca;
+      background: rgba(211, 214, 202, 0.07);
+    }
+
+    .model-name {
+      display: block;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 650;
+    }
+
+    .model-family {
+      display: block;
+      margin-top: 1px;
+      color: var(--dim);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.68rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 0.68rem;
+      font-weight: 650;
+    }
+
+    .score {
+      color: var(--amber);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .score.high {
+      color: var(--emerald);
+    }
+
+    .latency {
+      color: #d8dacd;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    .context {
+      color: var(--muted);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.78rem;
+    }
+
+    .state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--emerald);
+      font-size: 0.74rem;
+      font-weight: 650;
+    }
+
+    .state::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      content: "";
+    }
+
+    .empty-state {
+      display: none;
+      padding: 44px 24px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.86rem;
+    }
+
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 15px 24px;
+      border-top: 1px solid var(--line);
+      color: var(--dim);
+      font-size: 0.74rem;
+    }
+
+    .hardware {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hardware-item {
+      color: var(--muted);
+    }
+
+    .hardware-item + .hardware-item::before {
+      margin-right: 8px;
+      color: var(--dim);
+      content: "·";
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 0 29px;
+      color: var(--dim);
+      font-size: 0.72rem;
+    }
+
+    footer strong {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    @media (max-width: 800px) {
+      .shell {
+        width: min(100% - 28px, 1380px);
+      }
+
+      .topbar {
+        min-height: 66px;
+      }
+
+      .status {
+        display: none;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        padding: 53px 0 34px;
+      }
+
+      .run-meta {
+        width: 100%;
+      }
+
+      .kpis {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-card {
+        min-height: 132px;
+      }
+
+      .workspace-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+        padding: 19px 17px 16px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr 1fr;
+        padding: 13px 17px;
+      }
+
+      .controls .field:first-child {
+        grid-column: 1 / -1;
+      }
+
+      .reset-button {
+        grid-column: 1 / -1;
+      }
+
+      th,
+      td {
+        padding: 14px 17px;
+      }
+
+      th:first-child,
+      td:first-child {
+        padding-left: 17px;
+      }
+
+      th:last-child,
+      td:last-child {
+        padding-right: 17px;
+      }
+
+      .table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 17px;
+      }
+
+      footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .controls .field:first-child,
+      .reset-button {
+        grid-column: auto;
+      }
+
+      h1 {
+        font-size: 2.42rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="LocalBench Studio Startseite">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>LocalBench Studio</span>
+      </a>
+
+      <div class="topbar-right">
+        <div class="status" aria-label="Systemstatus: Bereit">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Lokale Runtime bereit</span>
+        </div>
+        <button class="icon-button" type="button" aria-label="Einstellungen" title="Einstellungen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.12 2.12-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.04 1.56V20.3h-3v-.08A1.7 1.7 0 0 0 10.66 18.7a1.7 1.7 0 0 0-1.88.34l-.06.06-2.12-2.12.06-.06A1.7 1.7 0 0 0 7 15.04a1.7 1.7 0 0 0-1.56-1.04h-.08v-3h.08A1.7 1.7 0 0 0 7 9.96a1.7 1.7 0 0 0-.34-1.88L6.6 8.02 8.72 5.9l.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 11.7 4.74v-.08h3v.08a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.12 2.12-.06.06a1.7 1.7 0 0 0-.34 1.88A1.7 1.7 0 0 0 20.96 11h.08v3h-.08A1.7 1.7 0 0 0 19.4 15Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Private AI Evaluation</p>
+          <h1 id="page-title">Miss, was lokal <span>möglich</span> ist.</h1>
+          <p class="hero-copy">
+            Vergleiche Modelle, Inferenzleistung und Qualität auf deiner eigenen Hardware.
+            Keine Cloud, keine Telemetrie, vollständige Kontrolle.
+          </p>
+        </div>
+
+        <aside class="run-meta" aria-label="Informationen zum letzten Benchmark-Lauf">
+          <span class="run-meta-label">Letzter vollständiger Lauf</span>
+          <strong>Heute, 11:32 Uhr</strong>
+          <small>124 Prompts · Deutsch &amp; Englisch · v2.4 Suite</small>
+        </aside>
+      </section>
+
+      <section class="kpis" aria-label="Benchmark-Kennzahlen">
+        <article class="kpi-card">
+          <div class="kpi-card-label">
+            <span>Beste Gesamtwertung</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M8 21h8M12 17v4M7 3h10l-1 9a4 4 0 0 1-8 0L7 3Z"></path>
+              <path d="M7 5H4v2a4 4 0 0 0 4 4M17 5h3v2a4 4 0 0 1-4 4"></path>
+            </svg>
+          </div>
+          <div class="kpi-value">82,7 <small style="font-size:.5em;letter-spacing:0">/ 100</small></div>
+          <div class="kpi-detail">Qwen2.5 14B Q4_K_M <span class="kpi-delta">+4,2</span></div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-card-label">
+            <span>Schnellste Inferenz</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M13 2 4 14h7l-1 8 10-14h-7l0-6Z"></path>
+            </svg>
+          </div>
+          <div class="kpi-value">89,4 <small style="font-size:.5em;letter-spacing:0">tok/s</small></div>
+          <div class="kpi-detail">Llama 3.2 3B Q4_K_M <span class="kpi-delta">+8,6 %</span></div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-card-label">
+            <span>Aktive Modelle</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <path d="M8 8h8M8 12h8M8 16h5"></path>
+            </svg>
+          </div>
+          <div class="kpi-value">12</div>
+          <div class="kpi-detail">8 getestet · 4 in Warteschlange <span class="kpi-delta amber">+2 neu</span></div>
+        </article>
+      </section>
+
+      <section class="workspace" aria-labelledby="models-heading">
+        <div class="workspace-header">
+          <h2 class="workspace-title" id="models-heading">Modellvergleich</h2>
+          <div class="result-count" id="resultCount" aria-live="polite"><b>6</b> von 6 Modellen</div>
+        </div>
+
+        <div class="controls" aria-label="Modellfilter">
+          <label class="field">
+            <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Modelle durchsuchen</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"></circle>
+              <path d="m16 16 4.2 4.2"></path>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Modelle durchsuchen …" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Familie filtern</span>
+            <select id="familyFilter" aria-label="Familie filtern">
+              <option value="">Alle Familien</option>
+              <option value="Qwen">Qwen</option>
+              <option value="Llama">Llama</option>
+              <option value="Mistral">Mistral</option>
+              <option value="Gemma">Gemma</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Status filtern</span>
+            <select id="statusFilter" aria-label="Status filtern">
+              <option value="">Jeder Status</option>
+              <option value="Bereit">Bereit</option>
+              <option value="Getestet">Getestet</option>
+            </select>
+          </label>
+
+          <button class="reset-button" id="resetButton" type="button">Filter zurücksetzen</button>
+        </div>
+
+        <div class="table-scroll">
+          <table aria-describedby="models-heading">
+            <thead>
+              <tr>
+                <th>
+                  <button class="sort-button" data-sort="name" type="button">Modell
+                    <svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                      <path d="m5 6 3-3 3 3M11 10l-3 3-3-3"></path>
+                    </svg>
+                  </button>
+                </th>
+                <th>
+                  <button class="sort-button active" data-sort="score" type="button">Score
+                    <svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                      <path d="m5 6 3-3 3 3M11 10l-3 3-3-3"></path>
+                    </svg>
+                  </button>
+                </th>
+                <th>
+                  <button class="sort-button" data-sort="speed" type="button">Inferenz
+                    <svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                      <path d="m5 6 3-3 3 3M11 10l-3 3-3-3"></path>
+                    </svg>
+                  </button>
+                </th>
+                <th>
+                  <button class="sort-button" data-sort="context" type="button">Kontext
+                    <svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                      <path d="m5 6 3-3 3 3M11 10l-3 3-3-3"></path>
+                    </svg>
+                  </button>
+                </th>
+                <th>Quantisierung</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="modelTable">
+              <tr data-name="Qwen2.5 14B" data-family="Qwen" data-status="Bereit" data-score="82.7" data-speed="31.8" data-context="32768">
+                <td>
+                  <div class="model-cell">
+                    <span class="model-mark">Q</span>
+                    <span><span class="model-name">Qwen2.5 14B</span><span class="model-family">qwen2.5:14b-instruct-q4</span></span>
+                  </div>
+                </td>
+                <td><span class="score high">82,7</span></td>
+                <td><span class="latency">31,8 tok/s</span></td>
+                <td><span class="context">32k</span></td>
+                <td><span class="tag">Q4_K_M</span></td>
+                <td><span class="state">Bereit</span></td>
+              </tr>
+              <tr data-name="Mistral Small 24B" data-family="Mistral" data-status="Bereit" data-score="80.4" data-speed="19.6" data-context="32768">
+                <td>
+                  <div class="model-cell">
+                    <span class="model-mark green">M</span>
+                    <span><span class="model-name">Mistral Small 24B</span><span class="model-family">mistral-small:24b-q4</span></span>
+                  </div>
+                </td>
+                <td><span class="score high">80,4</span></td>
+                <td><span class="latency">19,6 tok/s</span></td>
+                <td><span class="context">32k</span></td>
+                <td><span class="tag">Q4_K_M</span></td>
+                <td><span class="state">Bereit</span></td>
+              </tr>
+              <tr data-name="Llama 3.1 8B" data-family="Llama" data-status="Bereit" data-score="76.9" data-speed="54.2" data-context="16384">
+                <td>
+                  <div class="model-cell">
+                    <span class="model-mark neutral">L</span>
+                    <span><span class="model-name">Llama 3.1 8B</span><span class="model-family">llama3.1:8b-instruct-q4</span></span>
+                  </div>
+                </td>
+                <td><span class="score">76,9</span></td>
+                <td><span class="latency">54,2 tok/s</span></td>
+                <td><span class="context">16k</span></td>
+                <td><span class="tag">Q4_K_M</span></td>
+                <td><span class="state">Bereit</span></td>
+              </tr>
+              <tr data-name="Gemma 2 9B" data-family="Gemma" data-status="Getestet" data-score="74.6" data-speed="47.8" data-context="8192">
+                <td>
+                  <div class="model-cell">
+                    <span class="model-mark">G</span>
+                    <span><span class="model-name">Gemma 2 9B</span><span class="model-family">gemma2:9b-it-q4</span></span>
+                  </div>
+                </td>
+                <td><span class="score">74,6</span></td>
+                <td><span class="latency">47,8 tok/s</span></td>
+                <td><span class="context">8k</span></td>
+                <td><span class="tag">Q4_K_M</span></td>
+                <td><span class="state">Getestet</span></td>
+              </tr>
+              <tr data-name="Qwen2.5 Coder 7B" data-family="Qwen" data-status="Bereit" data-score="73.1" data-speed="58.6" data-context="32768">
+                <td>
+                  <div class="model-cell">
+                    <span class="model-mark">Q</span>
+                    <span><span class="model-name">Qwen2.5 Coder 7B</span><span class="model-family">qwen2.5-coder:7b-q4</span></span>
+                  </div>
+                </td>
+                <td><span class="score">73,1</span></td>
+                <td><span class="latency">58,6 tok/s</span></td>
+                <td><span class="context">32k</span></td>
+                <td><span class="tag">Q4_K_M</span></td>
+                <td><span class="state">Bereit</span></td>
+              </tr>
+              <tr data-name="Llama 3.2 3B" data-family="Llama" data-status="Getestet" data-score="68.3" data-speed="89.4" data-context="8192">
+                <td>
+                  <div class="model-cell">
+                    <span class="model-mark neutral">L</span>
+                    <span><span class="model-name">Llama 3.2 3B</span><span class="model-family">llama3.2:3b-instruct-q4</span></span>
+                  </div>
+                </td>
+                <td><span class="score">68,3</span></td>
+                <td><span class="latency">89,4 tok/s</span></td>
+                <td><span class="context">8k</span></td>
+                <td><span class="tag">Q4_K_M</span></td>
+                <td><span class="state">Getestet</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty-state" id="emptyState">Keine Modelle entsprechen den aktuellen Filtern.</div>
+        </div>
+
+        <div class="table-footer">
+          <div class="hardware" aria-label="Testhardware">
+            <span class="hardware-item">Apple M3 Max</span>
+            <span class="hardware-item">64 GB Unified Memory</span>
+            <span class="hardware-item">llama.cpp Metal</span>
+          </div>
+          <span>Sortierung: <strong id="sortLabel" style="color:var(--muted);font-weight:600">Score absteigend</strong></span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span><strong>LocalBench Studio</strong> · Lokale Evaluation für lokale Modelle</span>
+      <span>Benchmark Suite v2.4 · Daten verbleiben auf diesem Gerät</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const searchInput = document.getElementById("searchInput");
+      const familyFilter = document.getElementById("familyFilter");
+      const statusFilter = document.getElementById("statusFilter");
+      const resetButton = document.getElementById("resetButton");
+      const tableBody = document.getElementById("modelTable");
+      const resultCount = document.getElementById("resultCount");
+      const emptyState = document.getElementById("emptyState");
+      const sortLabel = document.getElementById("sortLabel");
+      const sortButtons = [...document.querySelectorAll(".sort-button")];
+      const allRows = [...tableBody.querySelectorAll("tr")];
+      const totalRows = allRows.length;
+
+      let sortKey = "score";
+      let sortDirection = "desc";
+
+      const sortNames = {
+        name: "Modell",
+        score: "Score",
+        speed: "Inferenz",
+        context: "Kontext"
+      };
+
+      function updateTable() {
+        const searchTerm = searchInput.value.trim().toLocaleLowerCase("de");
+        const family = familyFilter.value;
+        const status = statusFilter.value;
+
+        const filteredRows = allRows.filter((row) => {
+          const isSearchMatch = !searchTerm || row.textContent.toLocaleLowerCase("de").includes(searchTerm);
+          const isFamilyMatch = !family || row.dataset.family === family;
+          const isStatusMatch = !status || row.dataset.status === status;
+          return isSearchMatch && isFamilyMatch && isStatusMatch;
+        });
+
+        filteredRows.sort((first, second) => {
+          let valueA = first.dataset[sortKey];
+          let valueB = second.dataset[sortKey];
+
+          if (sortKey === "name") {
+            return sortDirection === "asc"
+              ? valueA.localeCompare(valueB, "de")
+              : valueB.localeCompare(valueA, "de");
+          }
+
+          valueA = Number(valueA);
+          valueB = Number(valueB);
+          return sortDirection === "asc" ? valueA - valueB : valueB - valueA;
+        });
+
+        allRows.forEach((row) => { row.hidden = true; });
+        filteredRows.forEach((row) => {
+          row.hidden = false;
+          tableBody.appendChild(row);
+        });
+
+        emptyState.style.display = filteredRows.length ? "none" : "block";
+        resultCount.innerHTML = `<b>${filteredRows.length}</b> von ${totalRows} Modellen`;
+        sortLabel.textContent = `${sortNames[sortKey]} ${sortDirection === "asc" ? "aufsteigend" : "absteigend"}`;
+      }
+
+      function setSort(button) {
+        const nextKey = button.dataset.sort;
+
+        if (nextKey === sortKey) {
+          sortDirection = sortDirection === "asc" ? "desc" : "asc";
+        } else {
+          sortKey = nextKey;
+          sortDirection = nextKey === "name" ? "asc" : "desc";
+        }
+
+        sortButtons.forEach((item) => {
+          const isActive = item === button;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-sort", isActive ? (sortDirection === "asc" ? "ascending" : "descending") : "none");
+        });
+
+        updateTable();
+      }
+
+      [searchInput, familyFilter, statusFilter].forEach((control) => {
+        control.addEventListener(control.tagName === "INPUT" ? "input" : "change", updateTable);
+      });
+
+      sortButtons.forEach((button) => {
+        button.addEventListener("click", () => setSort(button));
+      });
+
+      resetButton.addEventListener("click", () => {
+        searchInput.value = "";
+        familyFilter.value = "";
+        statusFilter.value = "";
+        sortKey = "score";
+        sortDirection = "desc";
+
+        sortButtons.forEach((button) => {
+          const isActive = button.dataset.sort === "score";
+          button.classList.toggle("active", isActive);
+          button.setAttribute("aria-sort", isActive ? "descending" : "none");
+        });
+
+        updateTable();
+        searchInput.focus();
+      });
+
+      updateTable();
+    })();
+  </script>
+</body>
+</html>

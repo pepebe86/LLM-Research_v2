@@ -1,0 +1,45 @@
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+  <!-- Hintergrund / Dunkler Schreibtisch -->
+  <rect width="800" height="500" fill="#1a1a1a" />
+  <path d="M0 400 L800 400 L800 500 L0 500 Z" fill="#121212" />
+  
+  <!-- Isometrische Tischoberfläche -->
+  <path d="M150 400 L650 400 L750 350 L250 350 Z" fill="#252525" />
+  <path d="M150 400 L250 350 L750 350 L650 400 Z" fill="#2a2a2a" />
+
+  <!-- Mac Studio Würfel (Isometrisch) -->
+  <g transform="translate(360, 300)">
+    <!-- Front/Side -->
+    <path d="M0 0 L100 0 L130 -30 L30 -30 Z" fill="#3d3d3d" />
+    <path d="M0 0 L0 60 L30 30 L30 -30 Z" fill="#2d2d2d" />
+    <path d="M100 0 L100 60 L130 30 L130 -30 Z" fill="#1a1a1a" />
+    <!-- Top -->
+    <path d="M0 -30 L100 -30 L130 -60 L30 -60 Z" fill="#4d4d4d" />
+    <!-- Status LED -->
+    <circle cx="15" cy="15" r="2" fill="#00ffcc" opacity="0.8" />
+  </g>
+
+  <!-- Hologramm-Chip -->
+  <g transform="translate(400, 180)">
+    <!-- Leuchtender Kern -->
+    <defs>
+      <radialGradient id="glow">
+        <stop offset="0%" stop-color="#00f2ff" stop-opacity="0.8" />
+        <stop offset="100%" stop-color="#00f2ff" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <circle cx="0" cy="0" r="40" fill="url(#glow)" />
+    <!-- Chip-Struktur -->
+    <rect x="-20" y="-20" width="40" height="40" fill="none" stroke="#00f2ff" stroke-width="1" opacity="0.9" />
+    <path d="M-15 -15 L15 15 M-15 15 L15 -15" stroke="#00f2ff" stroke-width="0.5" opacity="0.5" />
+    <circle cx="0" cy="0" r="5" fill="#ffffff" />
+  </g>
+
+  <!-- Datenlinien (Dezent) -->
+  <g stroke="#00f2ff" stroke-width="0.5" opacity="0.3">
+    <path d="M360 300 L400 180" />
+    <path d="M440 300 L400 180" />
+    <path d="M200 400 Q 400 350 600 400" fill="none" stroke-dasharray="5,5" />
+    <path d="M100 380 Q 400 320 700 380" fill="none" stroke-dasharray="2,4" />
+  </g>
+</svg>

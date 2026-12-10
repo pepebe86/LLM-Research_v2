@@ -1,0 +1,9 @@
+Das lokale LLM-Benchmark-Portal ist online. Es stellt reproduzierbare Messergebnisse für Sprachmodelle bereit, die auf eigener Hardware betrieben werden. Im Mittelpunkt stehen Latenz, Durchsatz, Speicherbedarf und Antwortqualität unter klar dokumentierten Bedingungen.
+
+Jeder Benchmark nennt Modellversion, Quantisierung, Kontextlänge, Prompt-Satz, Hardware und Inferenz-Stack. Die Tests laufen mit festen Parametern und werden mehrfach wiederholt. Ausgewiesen werden Median, Streuung und Ausfälle, damit einzelne Messungen nicht überbewertet werden. Rohdaten und Konfigurationen sind einsehbar; Ergebnisse lassen sich dadurch prüfen und auf vergleichbarer Hardware nachvollziehen.
+
+Das Portal richtet sich an Teams, die Modelle für interne Anwendungen auswählen oder ihre Inferenz-Infrastruktur dimensionieren. Filter ermöglichen den Vergleich nach Arbeitsspeicher, GPU, Modellgröße und Anwendungsfall. Qualitätsbewertungen werden getrennt von Leistungsmessungen ausgewiesen und nicht zu einem undurchsichtigen Gesamtscore verrechnet.
+
+Neue Modelle und Laufzeitumgebungen werden schrittweise ergänzt. Änderungen an der Testmethodik werden versioniert und mit Datum dokumentiert. Hinweise auf fehlerhafte Läufe, fehlende Messwerte oder abweichende Setups können direkt am jeweiligen Ergebnis gemeldet werden.
+
+Ziel ist eine belastbare Entscheidungsgrundlage: keine Rangliste nach Herstellerangaben, sondern nachvollziehbare Messungen am konkreten System.

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalBench Studio</title>
+<style>
+  :root {
+    --bg: #121212;
+    --panel: #1b1b1b;
+    --panel-2: #222222;
+    --border: #2e2e2e;
+    --text: #e9e6df;
+    --muted: #8f8a80;
+    --amber: #f2a93b;
+    --amber-soft: rgba(242, 169, 59, 0.14);
+    --emerald: #2fbf8a;
+    --emerald-soft: rgba(47, 191, 138, 0.14);
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Hero */
+  .hero {
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(900px 300px at 85% -20%, var(--emerald-soft), transparent 60%),
+      radial-gradient(700px 280px at 0% 0%, var(--amber-soft), transparent 60%),
+      var(--bg);
+    padding: 56px 0 44px;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--emerald);
+    border: 1px solid rgba(47, 191, 138, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .hero h1 span { color: var(--amber); }
+
+  .hero p {
+    margin-top: 14px;
+    max-width: 640px;
+    color: var(--muted);
+    font-size: 1.02rem;
+  }
+
+  /* KPI cards */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: -28px;
+    position: relative;
+  }
+
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .kpi-value {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+
+  .kpi-value.amber { color: var(--amber); }
+  .kpi-value.emerald { color: var(--emerald); }
+
+  .kpi-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Toolbar */
+  .section {
+    margin-top: 36px;
+    margin-bottom: 60px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .toolbar h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  input[type="search"], select {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font: inherit;
+    font-size: 14px;
+    min-width: 0;
+  }
+
+  input[type="search"] { width: 240px; }
+
+  input[type="search"]:focus, select:focus {
+    outline: none;
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px var(--amber-soft);
+  }
+
+  /* Table */
+  .table-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    background: var(--panel-2);
+    font-weight: 600;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  thead th:hover { color: var(--text); }
+
+  thead th.sorted { color: var(--amber); }
+
+  thead th .arrow {
+    display: inline-block;
+    width: 12px;
+    margin-left: 4px;
+    font-size: 11px;
+  }
+
+  tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr:hover { background: rgba(242, 169, 59, 0.04); }
+
+  td.num {
+    font-family: Consolas, "Courier New", monospace;
+    text-align: right;
+  }
+
+  th.num { text-align: right; }
+
+  .model-name { font-weight: 600; }
+
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: Consolas, "Courier New", monospace;
+  }
+
+  .tag.gpu { color: var(--emerald); border-color: rgba(47, 191, 138, 0.35); background: var(--emerald-soft); }
+  .tag.cpu { color: var(--amber); border-color: rgba(242, 169, 59, 0.35); background: var(--amber-soft); }
+
+  .bar {
+    display: inline-block;
+    width: 70px;
+    height: 6px;
+    background: var(--panel-2);
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-right: 8px;
+    overflow: hidden;
+  }
+
+  .bar > i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--emerald), var(--amber));
+    border-radius: 3px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+  }
+
+  .footer-note {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .kpis { grid-template-columns: 1fr; margin-top: -20px; }
+    .filters { justify-content: flex-start; width: 100%; }
+    input[type="search"] { flex: 1; width: auto; min-width: 180px; }
+  }
+
+  @media (max-width: 520px) {
+    .container { padding: 0 14px; }
+    .hero { padding: 40px 0 36px; }
+    .kpi-value { font-size: 1.6rem; }
+    select { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow">Local Inference Lab</span>
+    <h1>LocalBench <span>Studio</span></h1>
+    <p>Vergleiche lokal ausgeführte Sprachmodelle nach Durchsatz, Speicherbedarf und Qualität. Filtere nach Hardware und sortiere jede Spalte per Klick.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="kpis" aria-label="Kennzahlen">
+    <div class="kpi">
+      <div class="kpi-label">Getestete Modelle</div>
+      <div class="kpi-value amber" id="kpi-count">–</div>
+      <div class="kpi-sub" id="kpi-count-sub">im aktuellen Filter</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Ø Tokens / Sekunde</div>
+      <div class="kpi-value emerald" id="kpi-speed">–</div>
+      <div class="kpi-sub">über alle sichtbaren Einträge</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Bestes Qualitätsergebnis</div>
+      <div class="kpi-value amber" id="kpi-best">–</div>
+      <div class="kpi-sub" id="kpi-best-sub">Score im aktuellen Filter</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="toolbar">
+      <h2>Benchmark-Tabelle</h2>
+      <div class="filters">
+        <input type="search" id="search" placeholder="Modell suchen …" aria-label="Modell suchen">
+        <select id="filter-hw" aria-label="Hardware filtern">
+          <option value="all">Alle Hardware</option>
+          <option value="GPU">Nur GPU</option>
+          <option value="CPU">Nur CPU</option>
+        </select>
+        <select id="filter-quant" aria-label="Quantisierung filtern">
+          <option value="all">Alle Quantisierungen</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-key="name">Modell <span class="arrow"></span></th>
+            <th data-key="params" class="num">Parameter <span class="arrow"></span></th>
+            <th data-key="quant">Quant. <span class="arrow"></span></th>
+            <th data-key="hw">Hardware <span class="arrow"></span></th>
+            <th data-key="vram" class="num">Speicher (GB) <span class="arrow"></span></th>
+            <th data-key="tps" class="num">Tokens/s <span class="arrow"></span></th>
+            <th data-key="score" class="num">Score <span class="arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-note">
+      <span id="row-count"></span>
+      <span>Beispieldaten · Werte dienen der Illustration</span>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const DATA = [
+    { name: "Llama 3.1 8B",        params: 8,   quant: "Q4_K_M", hw: "GPU", vram: 5.8,  tps: 92,  score: 68.4 },
+    { name: "Llama 3.1 8B",        params: 8,   quant: "Q8_0",   hw: "GPU", vram: 9.1,  tps: 71,  score: 70.2 },
+    { name: "Mistral 7B v0.3",     params: 7,   quant: "Q4_K_M", hw: "GPU", vram: 4.9,  tps: 104, score: 62.7 },
+    { name: "Qwen 2.5 14B",        params: 14,  quant: "Q4_K_M", hw: "GPU", vram: 9.4,  tps: 55,  score: 76.1 },
+    { name: "Qwen 2.5 32B",        params: 32,  quant: "Q4_K_M", hw: "GPU", vram: 19.8, tps: 24,  score: 82.5 },
+    { name: "Gemma 2 9B",          params: 9,   quant: "Q5_K_M", hw: "GPU", vram: 6.8,  tps: 78,  score: 71.3 },
+    { name: "Phi-3.5 Mini",        params: 3.8, quant: "Q8_0",   hw: "CPU", vram: 4.1,  tps: 21,  score: 64.0 },
+    { name: "Phi-3.5 Mini",        params: 3.8, quant: "Q4_K_M", hw: "CPU", vram: 2.4,  tps: 33,  score: 61.8 },
+    { name: "TinyLlama 1.1B",      params: 1.1, quant: "Q4_K_M", hw: "CPU", vram: 0.7,  tps: 58,  score: 34.9 },
+    { name: "Llama 3.2 3B",        params: 3,   quant: "Q4_K_M", hw: "CPU", vram: 2.1,  tps: 36,  score: 58.2 },
+    { name: "Mixtral 8x7B",        params: 47,  quant: "Q4_K_M", hw: "GPU", vram: 26.4, tps: 18,  score: 79.6 },
+    { name: "DeepSeek Coder 6.7B", params: 6.7, quant: "Q5_K_M", hw: "GPU", vram: 5.6,  tps: 88,  score: 66.5 }
+  ];
+
+  const state = { sortKey: "score", sortDir: "desc", search: "", hw: "all", quant: "all" };
+
+  const rowsEl = document.getElementById("rows");
+  const searchEl = document.getElementById("search");
+  const hwEl = document.getElementById("filter-hw");
+  const quantEl = document.getElementById("filter-quant");
+  const headers = document.querySelectorAll("thead th[data-key]");
+
+  // Quantisierungs-Optionen dynamisch aus den Daten erzeugen
+  [...new Set(DATA.map(d => d.quant))].sort().forEach(q => {
+    const opt = document.createElement("option");
+    opt.value = q;
+    opt.textContent = q;
+    quantEl.appendChild(opt);
+  });
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function getFiltered() {
+    const q = state.search.trim().toLowerCase();
+    const list = DATA.filter(d =>
+      (state.hw === "all" || d.hw === state.hw) &&
+      (state.quant === "all" || d.quant === state.quant) &&
+      (q === "" || d.name.toLowerCase().includes(q))
+    );
+
+    const key = state.sortKey;
+    const dir = state.sortDir === "asc" ? 1 : -1;
+    list.sort((a, b) => {
+      const va = a[key], vb = b[key];
+      if (typeof va === "number") return (va - vb) * dir;
+      return String(va).localeCompare(String(vb), "de") * dir;
+    });
+    return list;
+  }
+
+  function renderKpis(list) {
+    document.getElementById("kpi-count").textContent = list.length;
+    document.getElementById("kpi-count-sub").textContent =
+      list.length === DATA.length ? "im Datensatz" : `von ${DATA.length} im Datensatz`;
+
+    if (list.length === 0) {
+      document.getElementById("kpi-speed").textContent = "–";
+      document.getElementById("kpi-best").textContent = "–";
+      document.getElementById("kpi-best-sub").textContent = "keine Treffer";
+      return;
+    }
+
+    const avgTps = list.reduce((s, d) => s + d.tps, 0) / list.length;
+    document.getElementById("kpi-speed").textContent = avgTps.toFixed(1);
+
+    const best = list.reduce((b, d) => (d.score > b.score ? d : b), list[0]);
+    document.getElementById("kpi-best").textContent = best.score.toFixed(1);
+    document.getElementById("kpi-best-sub").textContent = `${best.name} · ${best.quant}`;
+  }
+
+  function renderTable(list) {
+    if (list.length === 0) {
+      rowsEl.innerHTML = `<tr><td colspan="7" class="empty">Keine Modelle passen zu den Filtern.</td></tr>`;
+    } else {
+      const maxTps = Math.max(...DATA.map(d => d.tps));
+      rowsEl.innerHTML = list.map(d => {
+        const pct = Math.round((d.tps / maxTps) * 100);
+        const hwClass = d.hw === "GPU" ? "gpu" : "cpu";
+        return `
+          <tr>
+            <td class="model-name">${escapeHtml(d.name)}</td>
+            <td class="num">${d.params} B</td>
+            <td><span class="tag">${escapeHtml(d.quant)}</span></td>
+            <td><span class="tag ${hwClass}">${escapeHtml(d.hw)}</span></td>
+            <td class="num">${d.vram.toFixed(1)}</td>
+            <td class="num"><span class="bar"><i style="width:${pct}%"></i></span>${d.tps}</td>
+            <td class="num">${d.score.toFixed(1)}</td>
+          </tr>`;
+      }).join("");
+    }
+    document.getElementById("row-count").textContent =
+      `${list.length} von ${DATA.length} Einträgen sichtbar`;
+  }
+
+  function renderHeaders() {
+    headers.forEach(th => {
+      const isActive = th.dataset.key === state.sortKey;
+      th.classList.toggle("sorted", isActive);
+      th.querySelector(".arrow").textContent = isActive
+        ? (state.sortDir === "asc" ? "▲" : "▼")
+        : "";
+    });
+  }
+
+  function update() {
+    const list = getFiltered();
+    renderKpis(list);
+    renderTable(list);
+    renderHeaders();
+  }
+
+  headers.forEach(th => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.key;
+      if (state.sortKey === key) {
+        state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+      } else {
+        state.sortKey = key;
+        state.sortDir = typeof DATA[0][key] === "number" ? "desc" : "asc";
+      }
+      update();
+    });
+  });
+
+  searchEl.addEventListener("input", e => { state.search = e.target.value; update(); });
+  hwEl.addEventListener("change", e => { state.hw = e.target.value; update(); });
+  quantEl.addEventListener("change", e => { state.quant = e.target.value; update(); });
+
+  update();
+</script>
+
+</body>
+</html>

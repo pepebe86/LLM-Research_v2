@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synthwave Procedural Sequencer</title>
+    <style>
+        body {
+            background: #0d0221;
+            color: #ff00ff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            text-shadow: 0 0 5px #ff00ff;
+        }
+        .container {
+            background: #1a0b2e;
+            padding: 2rem;
+            border-radius: 15px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 20px #00ffff55;
+            text-align: center;
+        }
+        canvas {
+            width: 100%;
+            height: 150px;
+            background: #000;
+            border: 1px solid #ff00ff;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+        button {
+            background: #ff00ff;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 5px;
+            text-transform: uppercase;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover { background: #00ffff; color: #000; box-shadow: 0 0 15px #00ffff; }
+        button:active { transform: scale(0.95); }
+        input[type=range] { accent-color: #00ffff; cursor: pointer; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 5px;
+            margin-top: 20px;
+        }
+        .step {
+            width: 25px;
+            height: 25px;
+            background: #331a4d;
+            border: 1px solid #553377;
+        }
+        .step.active { background: #00ffff; box-shadow: 0 0 8px #00ffff; }
+        .step.playing { border: 2px solid #fff; }
+        label { font-size: 0.9rem; color: #00ffff; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="margin-top:0; color: #00ffff;">SYNTHWAVE SEQ</h1>
+    <canvas id="oscilloscope"></canvas>
+    
+    <div class="controls">
+        <button id="playBtn">Play</button>
+        <div>
+            <label>BPM: <span id="bpmVal">120</span></label><br>
+            <input type="range" id="bpmSlider" min="90" max="140" value="120">
+        </div>
+    </div>
+
+    <div id="sequencerGrid" class="grid"></div>
+</div>
+
+<script>
+    // --- Audio Engine Setup ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const masterGain = audioCtx.createGain();
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 2048;
+    masterGain.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    masterGain.gain.value = 0.5;
+
+    // --- State ---
+    let isPlaying = false;
+    let currentStep = 0;
+    let bpm = 120;
+    let nextStepTime = 0;
+    const totalSteps = 16;
+
+    // Pattern Data (0 = off, 1 = on)
+    // Rows: 0: Kick, 1: Snare, 2: Bass, 3: Arp
+    const pattern = [
+        [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0], // Kick
+        [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], // Snare
+        [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1], // Bass (constant pulse)
+        [1,0,1,0, 0,1,0,1, 1,0,1,0, 0,1,0,1]  // Arp
+    ];
+
+    // --- Synthesizer Functions ---
+    function createKick(time) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(masterGain);
+
+        osc.frequency.setValueAtTime(150, time);
+        osc.frequency.exponentialRampToValueAtTime(0.01, time + 0.5);
+        
+        gain.gain.setValueAtTime(1, time);
+        gain.gain.exponentialRampToValueAtTime(0.01, time + 0.5);
+
+        osc.start(time);
+        osc.stop(time + 0.5);
+    }
+
+    function createSnare(time) {
+        const noise = audioCtx.createBufferSource();
+        const bufferSize = audioCtx.sampleRate * 0.1;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        noise.buffer = buffer;
+
+        const noiseFilter = audioCtx.createBiquadFilter();
+        noiseFilter.type = 'highpass';
+        noiseFilter.frequency.value = 1000;
+
+        const noiseGain = audioCtx.createGain();
+        noise.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(masterGain);
+
+        noiseGain.gain.setValueAtTime(0.3, time);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, time + 0.2);
+
+        noise.start(time);
+        noise.stop(time + 0.2);
+    }
+
+    function createBass(time, freq) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.connect(gain);
+        gain.connect(masterGain);
+
+        // Low pass filter for that "warm" synthwave feel
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 400;
+        gain.connect(filter);
+        filter.connect(masterGain);
+
+        osc.frequency.setValueAtTime(freq, time);
+        gain.gain.setValueAtTime(0.4, time);
+        gain.gain.exponentialRampToValueAtTime(0.01, time + 0.3);
+
+        osc.start(time);
+        osc.stop(time + 0.3);
+    }
+
+    function createArp(time, freq) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.connect(gain);
+        gain.connect(masterGain);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 1200;
+        gain.connect(filter);
+        filter.connect(masterGain);
+
+        osc.frequency.setValueAtTime(freq, time);
+        gain.gain.setValueAtTime(0.15, time);
+        gain.gain.exponentialRampToValueAtTime(0.01, time + 0.15);
+
+        osc.start(time);
+        osc.stop(time + 0.15);
+    }
+
+    // --- Sequencer Logic ---
+    const notes = [55, 48, 41, 65, 53, 46, 39, 58]; // Bass & Arp frequencies
+
+    function scheduler() {
+        while (nextStepTime < audioCtx.currentTime + 0.1) {
+            playStep(currentStep, nextStepTime);
+            nextStepTime += (60 / bpm) / 4; // 16th notes
+            currentStep = (currentStep + 1) % totalSteps;
+        }
+        if (isPlaying) requestAnimationFrame(scheduler);
+    }
+
+    function playStep(step, time) {
+        // Kick
+        if (pattern[0][step]) createKick(time);
+        // Snare
+        if (pattern[1][step]) createSnare(time);
+        // Bass
+        if (pattern[2][step]) createBass(time, notes[0]);
+        // Arp
+        if (pattern[3][step]) {
+            const arpNote = notes[3 + (step % 4)];
+            createArp(time, arpNote);
+        }
+
+        // UI Update
+        setTimeout(() => {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('playing'));
+            document.querySelectorAll(`.step-col-${step}`).forEach(s => s.classList.add('playing'));
+        }, (time - audioCtx.currentTime) * 1000);
+    }
+
+    // --- UI & Visuals ---
+    const gridEl = document.getElementById('sequencerGrid');
+    for (let i = 0; i < totalSteps; i++) {
+        const div = document.createElement('div');
+        div.className = `step step-col-${i}`;
+        gridEl.appendChild(div);
+    }
+
+    const canvas = document.getElementById('oscilloscope');
+    const ctx = canvas.getContext('2d');
+
+    function draw() {
+        requestAnimationFrame(draw);
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+        analyser.getByteTimeDomainData(dataArray);
+
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#00ffff';
+        ctx.beginPath();
+
+        const sliceWidth = canvas.width / bufferLength;
+        let x = 0;
+
+        for (let i = 0; i < bufferLength; i++) {
+            const v = dataArray[i] / 128.0;
+            const y = v * canvas.height / 2;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+            x += sliceWidth;
+        }
+        ctx.lineTo(canvas.width, canvas.height / 2);
+        ctx.stroke();
+    }
+    draw();
+
+    // --- Event Listeners ---
+    document.getElementById('playBtn').addEventListener('click', (e) => {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isPlaying = !isPlaying;
+        if (isPlaying) {
+            currentStep = 0;
+            nextStepTime = audioCtx.currentTime;
+            e.target.innerText = 'Stop';
+            scheduler();
+        } else {
+            e.target.innerText = 'Play';
+        }
+    });
+
+    document.getElementById('bpmSlider').addEventListener('input', (e) => {
+        bpm = parseInt(e.target.value);
+        document.getElementById('bpmVal').innerText = bpm;
+    });
+
+</script>
+</body>
+</html>

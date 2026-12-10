@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Smaragdplasma</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #020806;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .panel {
+      position: fixed;
+      z-index: 2;
+      left: max(18px, env(safe-area-inset-left));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      width: min(390px, calc(100vw - 36px));
+      padding: 15px 17px 14px;
+      color: #f4ead0;
+      background:
+        linear-gradient(135deg, rgba(7, 31, 24, 0.82), rgba(3, 13, 11, 0.67));
+      border: 1px solid rgba(214, 178, 91, 0.28);
+      border-radius: 16px;
+      box-shadow:
+        0 15px 50px rgba(0, 0, 0, 0.35),
+        inset 0 1px rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      user-select: none;
+    }
+
+    .header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      color: #e8cf8c;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    #fps {
+      color: #83d7ad;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+
+    .control {
+      display: grid;
+      grid-template-columns: 92px 1fr 38px;
+      align-items: center;
+      gap: 10px;
+      min-height: 31px;
+    }
+
+    label {
+      color: rgba(238, 239, 219, 0.82);
+      font-size: 12px;
+    }
+
+    output {
+      color: #e5c676;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 18px;
+      margin: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #177857, #d4ad55);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #177857, #d4ad55);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      width: 15px;
+      height: 15px;
+      margin-top: -5.5px;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 2px solid #f0d58d;
+      border-radius: 50%;
+      background: #0d3f31;
+      box-shadow: 0 0 12px rgba(214, 177, 84, 0.45);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: 2px solid #f0d58d;
+      border-radius: 50%;
+      background: #0d3f31;
+      box-shadow: 0 0 12px rgba(214, 177, 84, 0.45);
+    }
+
+    #error {
+      position: fixed;
+      z-index: 3;
+      inset: 20px;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      color: #f5d8ba;
+      background: #07100d;
+      white-space: pre-wrap;
+      font: 13px/1.5 monospace;
+    }
+
+    @media (max-width: 520px) {
+      .panel {
+        padding: 13px 14px 12px;
+      }
+
+      .control {
+        grid-template-columns: 82px 1fr 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+
+  <section class="panel" aria-label="Shader-Steuerung">
+    <div class="header">
+      <span class="title">Smaragdplasma</span>
+      <span id="fps">0 FPS</span>
+    </div>
+
+    <div class="control">
+      <label for="speed">Geschwindigkeit</label>
+      <input id="speed" type="range" min="0" max="2.5" step="0.05" value="1">
+      <output id="speedValue" for="speed">1.00</output>
+    </div>
+
+    <div class="control">
+      <label for="complexity">Komplexität</label>
+      <input id="complexity" type="range" min="1" max="8" step="1" value="5">
+      <output id="complexityValue" for="complexity">5</output>
+    </div>
+  </section>
+
+  <pre id="error"></pre>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("gl");
+      const errorBox = document.getElementById("error");
+      const gl = canvas.getContext("webgl2", {
+        antialias: false,
+        alpha: false,
+        depth: false,
+        stencil: false,
+        powerPreference: "high-performance"
+      });
+
+      if (!gl) {
+        errorBox.style.display = "grid";
+        errorBox.textContent = "WebGL 2 wird von diesem Browser oder Gerät nicht unterstützt.";
+        return;
+      }
+
+      const vertexSource = `#version 300 es
+        precision highp float;
+
+        const vec2 POSITIONS[3] = vec2[3](
+          vec2(-1.0, -1.0),
+          vec2( 3.0, -1.0),
+          vec2(-1.0,  3.0)
+        );
+
+        void main() {
+          gl_Position = vec4(POSITIONS[gl_VertexID], 0.0, 1.0);
+        }
+      `;
+
+      const fragmentSource = `#version 300 es
+        precision highp float;
+
+        out vec4 fragColor;
+
+        uniform vec2 uResolution;
+        uniform float uTime;
+        uniform float uComplexity;
+        uniform vec2 uPointer;
+
+        #define PI 3.14159265359
+        #define MAX_STEPS 120
+        #define MAX_DIST 55.0
+
+        mat2 rot(float a) {
+          float s = sin(a);
+          float c = cos(a);
+          return mat2(c, -s, s, c);
+        }
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+
+          float a = hash21(i);
+          float b = hash21(i + vec2(1.0, 0.0));
+          float c = hash21(i + vec2(0.0, 1.0));
+          float d = hash21(i + vec2(1.0, 1.0));
+
+          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+
+        float fbm(vec2 p) {
+          float value = 0.0;
+          float amplitude = 0.52;
+          mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
+          int octaves = int(clamp(uComplexity, 1.0, 8.0));
+
+          for (int i = 0; i < 8; ++i) {
+            if (i >= octaves) break;
+            value += amplitude * noise(p);
+            p = m * p * 2.03 + vec2(7.1, 3.8);
+            amplitude *= 0.51;
+          }
+
+          return value;
+        }
+
+        float terrainHeight(vec2 p) {
+          float t = uTime;
+          vec2 q = p * 0.21;
+          q += vec2(
+            sin(p.y * 0.15 + t * 0.17),
+            cos(p.x * 0.13 - t * 0.13)
+          ) * 0.55;
+
+          float broad = fbm(q + vec2(t * 0.045, -t * 0.025));
+          float folded = abs(fbm(q * 1.85 - vec2(t * 0.035, 0.0)) - 0.52);
+          float waves = sin(p.x * 0.31 + sin(p.y * 0.22) + t * 0.48) * 0.13;
+
+          return (broad - 0.46) * 3.3 - folded * 0.8 + waves;
+        }
+
+        float mapScene(vec3 p) {
+          return p.y - terrainHeight(p.xz);
+        }
+
+        vec3 getNormal(vec3 p, float distanceToCamera) {
+          float e = 0.0025 + distanceToCamera * 0.00035;
+          vec2 h = vec2(e, 0.0);
+          return normalize(vec3(
+            mapScene(p + h.xyy) - mapScene(p - h.xyy),
+            mapScene(p + h.yxy) - mapScene(p - h.yxy),
+            mapScene(p + h.yyx) - mapScene(p - h.yyx)
+          ));
+        }
+
+        float raymarch(vec3 ro, vec3 rd, out float glow) {
+          float depth = 0.0;
+          glow = 0.0;
+          int steps = int(mix(38.0, float(MAX_STEPS), (uComplexity - 1.0) / 7.0));
+
+          for (int i = 0; i < MAX_STEPS; ++i) {
+            if (i >= steps) break;
+
+            vec3 p = ro + rd * depth;
+            float d = mapScene(p);
+            float ridge = abs(fbm(p.xz * 0.30 + uTime * 0.025) - 0.53);
+            glow += exp(-ridge * 27.0) * exp(-depth * 0.055) * 0.012;
+
+            if (abs(d) < 0.0018 * max(depth, 1.0) || depth > MAX_DIST) break;
+            depth += max(abs(d) * 0.48, 0.018);
+          }
+
+          return depth;
+        }
+
+        vec3 plasmaSky(vec3 rd) {
+          vec2 p = rd.xy / max(0.16, abs(rd.z));
+          p *= 0.62;
+
+          float cloud = fbm(p * 1.7 + vec2(uTime * 0.035, -uTime * 0.018));
+          float filament = abs(
+            sin(p.x * 3.2 + cloud * 5.8 + uTime * 0.12) +
+            sin(p.y * 3.8 - cloud * 4.5)
+          );
+
+          vec3 deep = vec3(0.003, 0.025, 0.020);
+          vec3 emerald = vec3(0.015, 0.25, 0.16);
+          vec3 gold = vec3(0.95, 0.62, 0.18);
+
+          vec3 sky = mix(deep, emerald, smoothstep(0.20, 0.90, cloud) * 0.62);
+          sky += gold * pow(max(0.0, 1.0 - filament * 0.60), 8.0) * 0.14;
+
+          float halo = pow(max(dot(rd, normalize(vec3(-0.42, 0.38, 0.82))), 0.0), 24.0);
+          sky += gold * halo * 0.55;
+
+          return sky;
+        }
+
+        float softShadow(vec3 ro, vec3 rd) {
+          float result = 1.0;
+          float t = 0.04;
+
+          for (int i = 0; i < 20; ++i) {
+            float h = mapScene(ro + rd * t);
+            result = min(result, 12.0 * h / t);
+            t += clamp(h, 0.025, 0.45);
+            if (h < 0.001 || t > 8.0) break;
+          }
+
+          return clamp(result, 0.18, 1.0);
+        }
+
+        vec3 shadeSurface(vec3 p, vec3 rd, float depth, float marchGlow) {
+          vec3 n = getNormal(p, depth);
+          vec3 lightDir = normalize(vec3(-0.55, 0.72, 0.38));
+          vec3 halfDir = normalize(lightDir - rd);
+
+          float diffuse = max(dot(n, lightDir), 0.0);
+          float shadow = softShadow(p + n * 0.015, lightDir);
+          float specular = pow(max(dot(n, halfDir), 0.0), 58.0);
+          float fresnel = pow(1.0 + dot(n, rd), 4.0);
+
+          vec2 flowP = p.xz * 0.34;
+          float flow = fbm(flowP + vec2(uTime * 0.055, -uTime * 0.032));
+          float veins = abs(fbm(flowP * 2.15 - uTime * 0.024) - 0.51);
+          float goldVein = smoothstep(0.095, 0.005, veins);
+          float pulse = 0.72 + 0.28 * sin(uTime * 0.8 + p.x * 0.42 + p.z * 0.28);
+
+          vec3 darkEmerald = vec3(0.006, 0.075, 0.052);
+          vec3 emerald = vec3(0.015, 0.42, 0.245);
+          vec3 gold = vec3(1.00, 0.62, 0.16);
+
+          vec3 base = mix(darkEmerald, emerald, smoothstep(0.18, 0.88, flow));
+          base = mix(base, gold, goldVein * 0.72);
+
+          vec3 color = base * (0.20 + diffuse * shadow * 1.15);
+          color += gold * specular * shadow * 1.8;
+          color += mix(emerald, gold, 0.22) * fresnel * 0.48;
+          color += gold * goldVein * pulse * 0.55;
+          color += gold * marchGlow * 0.40;
+
+          return color;
+        }
+
+        void main() {
+          vec2 uv = (2.0 * gl_FragCoord.xy - uResolution.xy) / uResolution.y;
+          vec2 pointer = uPointer * 2.0 - 1.0;
+
+          float travel = uTime * 0.72;
+          vec3 ro = vec3(
+            sin(travel * 0.16) * 2.2 + pointer.x * 0.75,
+            2.65 + sin(travel * 0.22) * 0.22 + pointer.y * 0.38,
+            travel
+          );
+
+          vec3 target = vec3(
+            sin(travel * 0.16 + 0.32) * 2.0,
+            0.05,
+            travel + 5.8
+          );
+
+          vec3 forward = normalize(target - ro);
+          vec3 right = normalize(cross(forward, vec3(0.0, 1.0, 0.0)));
+          vec3 up = cross(right, forward);
+          vec3 rd = normalize(forward * 1.65 + right * uv.x + up * uv.y);
+
+          vec3 color = plasmaSky(rd);
+          float marchGlow = 0.0;
+          float depth = raymarch(ro, rd, marchGlow);
+
+          if (depth < MAX_DIST) {
+            vec3 p = ro + rd * depth;
+            vec3 surface = shadeSurface(p, rd, depth, marchGlow);
+            float fog = 1.0 - exp(-depth * depth * 0.00165);
+            vec3 fogColor = plasmaSky(rd) + vec3(0.02, 0.10, 0.065);
+            color = mix(surface, fogColor, fog);
+          }
+
+          float vignette = 1.0 - 0.22 * dot(uv * 0.55, uv * 0.55);
+          color *= vignette;
+          color = color / (color + vec3(0.78));
+          color = pow(max(color, 0.0), vec3(0.88));
+
+          float grain = hash21(gl_FragCoord.xy + fract(uTime) * 173.0) - 0.5;
+          color += grain * 0.018;
+
+          fragColor = vec4(color, 1.0);
+        }
+      `;
+
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const log = gl.getShaderInfoLog(shader);
+          gl.deleteShader(shader);
+          throw new Error(log);
+        }
+
+        return shader;
+      }
+
+      function createProgram(vertex, fragment) {
+        const program = gl.createProgram();
+        gl.attachShader(program, compileShader(gl.VERTEX_SHADER, vertex));
+        gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, fragment));
+        gl.linkProgram(program);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          const log = gl.getProgramInfoLog(program);
+          gl.deleteProgram(program);
+          throw new Error(log);
+        }
+
+        return program;
+      }
+
+      let program;
+
+      try {
+        program = createProgram(vertexSource, fragmentSource);
+      } catch (error) {
+        errorBox.style.display = "grid";
+        errorBox.textContent = "Shader-Fehler:\n\n" + error.message;
+        return;
+      }
+
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      gl.useProgram(program);
+
+      const uniforms = {
+        resolution: gl.getUniformLocation(program, "uResolution"),
+        time: gl.getUniformLocation(program, "uTime"),
+        complexity: gl.getUniformLocation(program, "uComplexity"),
+        pointer: gl.getUniformLocation(program, "uPointer")
+      };
+
+      const speedInput = document.getElementById("speed");
+      const complexityInput = document.getElementById("complexity");
+      const speedValue = document.getElementById("speedValue");
+      const complexityValue = document.getElementById("complexityValue");
+      const fpsLabel = document.getElementById("fps");
+
+      let speed = Number(speedInput.value);
+      let complexity = Number(complexityInput.value);
+      let pointerX = 0.5;
+      let pointerY = 0.5;
+      let targetPointerX = 0.5;
+      let targetPointerY = 0.5;
+      let simulationTime = 0;
+      let previousTime = performance.now();
+      let fpsFrames = 0;
+      let fpsElapsed = 0;
+
+      speedInput.addEventListener("input", () => {
+        speed = Number(speedInput.value);
+        speedValue.value = speed.toFixed(2);
+      });
+
+      complexityInput.addEventListener("input", () => {
+        complexity = Number(complexityInput.value);
+        complexityValue.value = String(complexity);
+      });
+
+      function setPointer(clientX, clientY) {
+        targetPointerX = clientX / window.innerWidth;
+        targetPointerY = 1 - clientY / window.innerHeight;
+      }
+
+      window.addEventListener("pointermove", event => {
+        setPointer(event.clientX, event.clientY);
+      }, { passive: true });
+
+      window.addEventListener("pointerleave", () => {
+        targetPointerX = 0.5;
+        targetPointerY = 0.5;
+      });
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(1, Math.floor(window.innerWidth * dpr));
+        const height = Math.max(1, Math.floor(window.innerHeight * dpr));
+
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+          gl.viewport(0, 0, width, height);
+        }
+      }
+
+      window.addEventListener("resize", resize, { passive: true });
+      resize();
+
+      function render(now) {
+        resize();
+
+        const delta = Math.min((now - previousTime) / 1000, 0.1);
+        previousTime = now;
+        simulationTime += delta * speed;
+
+        pointerX += (targetPointerX - pointerX) * Math.min(1, delta * 3.5);
+        pointerY += (targetPointerY - pointerY) * Math.min(1, delta * 3.5);
+
+        gl.useProgram(program);
+        gl.bindVertexArray(vao);
+        gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
+        gl.uniform1f(uniforms.time, simulationTime);
+        gl.uniform1f(uniforms.complexity, complexity);
+        gl.uniform2f(uniforms.pointer, pointerX, pointerY);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        fpsFrames++;
+        fpsElapsed += delta;
+
+        if (fpsElapsed >= 0.5) {
+          fpsLabel.textContent = Math.round(fpsFrames / fpsElapsed) + " FPS";
+          fpsFrames = 0;
+          fpsElapsed = 0;
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

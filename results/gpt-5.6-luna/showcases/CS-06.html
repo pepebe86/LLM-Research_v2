@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synthwave 16-Step Sequencer</title>
+  <style>
+    :root {
+      --bg: #090516;
+      --panel: rgba(18, 10, 39, 0.88);
+      --pink: #ff2da6;
+      --cyan: #20e6ff;
+      --purple: #9d4edd;
+      --yellow: #ffe66d;
+      --text: #f8eaff;
+      --muted: #ad9abc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(87, 24, 129, 0.28), transparent 42%),
+        linear-gradient(180deg, #120620 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: min(1180px, 94vw);
+      margin: 0 auto;
+      padding: 34px 0 42px;
+    }
+
+    header {
+      position: relative;
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    header::after {
+      content: "";
+      display: block;
+      height: 2px;
+      margin: 20px auto 0;
+      max-width: 700px;
+      background: linear-gradient(90deg, transparent, var(--pink), var(--cyan), transparent);
+      box-shadow: 0 0 14px var(--pink);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--pink);
+      font-size: clamp(2rem, 6vw, 4.3rem);
+      font-weight: 900;
+      letter-spacing: 0.13em;
+      line-height: 1;
+      text-shadow:
+        3px 3px 0 #66105f,
+        0 0 9px var(--pink),
+        0 0 28px rgba(255, 45, 166, 0.9);
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      color: var(--cyan);
+      font-size: 0.76rem;
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      text-shadow: 0 0 9px var(--cyan);
+    }
+
+    .panel {
+      margin-bottom: 18px;
+      padding: 22px;
+      border: 1px solid rgba(255, 45, 166, 0.56);
+      border-radius: 12px;
+      background: var(--panel);
+      box-shadow:
+        0 0 24px rgba(255, 45, 166, 0.13),
+        inset 0 0 22px rgba(85, 22, 109, 0.2);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 17px 26px;
+    }
+
+    button {
+      border: 1px solid var(--cyan);
+      border-radius: 5px;
+      padding: 13px 27px;
+      color: #07121d;
+      background: var(--cyan);
+      box-shadow:
+        0 0 10px rgba(32, 230, 255, 0.7),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      transition: transform 100ms ease, background 100ms ease, box-shadow 100ms ease;
+    }
+
+    button:hover {
+      background: #9bf6ff;
+      box-shadow: 0 0 20px var(--cyan);
+    }
+
+    button:active {
+      transform: translateY(2px);
+    }
+
+    button.playing {
+      color: white;
+      border-color: var(--pink);
+      background: var(--pink);
+      box-shadow: 0 0 18px var(--pink);
+    }
+
+    .tempo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: min(100%, 360px);
+    }
+
+    .tempo label {
+      color: var(--yellow);
+      font-size: 0.8rem;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+      text-shadow: 0 0 7px var(--yellow);
+    }
+
+    input[type="range"] {
+      width: 210px;
+      height: 5px;
+      appearance: none;
+      border-radius: 5px;
+      outline: none;
+      background: linear-gradient(90deg, var(--pink), var(--cyan));
+      box-shadow: 0 0 8px rgba(32, 230, 255, 0.55);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      width: 18px;
+      height: 18px;
+      appearance: none;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 10px var(--pink);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 10px var(--pink);
+      cursor: pointer;
+    }
+
+    #bpmValue {
+      min-width: 48px;
+      color: var(--cyan);
+      font-family: monospace;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .status strong {
+      color: var(--cyan);
+    }
+
+    .sequencer {
+      display: grid;
+      gap: 13px;
+    }
+
+    .track {
+      display: grid;
+      grid-template-columns: 94px repeat(16, minmax(24px, 1fr));
+      gap: 6px;
+      align-items: center;
+    }
+
+    .track-name {
+      padding-right: 8px;
+      color: var(--cyan);
+      font-size: 0.7rem;
+      font-weight: bold;
+      letter-spacing: 0.11em;
+      text-align: right;
+      text-transform: uppercase;
+      text-shadow: 0 0 8px var(--cyan);
+    }
+
+    .step {
+      position: relative;
+      height: 32px;
+      border: 1px solid rgba(160, 99, 190, 0.5);
+      border-radius: 4px;
+      background: rgba(46, 24, 67, 0.82);
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.28);
+      transition: transform 80ms ease, background 80ms ease, box-shadow 80ms ease;
+    }
+
+    .step:nth-child(5n) {
+      margin-left: 3px;
+    }
+
+    .step.active {
+      border-color: var(--pink);
+      background: linear-gradient(180deg, #ff4eb6, #a81787);
+      box-shadow: 0 0 9px rgba(255, 45, 166, 0.9);
+    }
+
+    .track.arp .step.active {
+      border-color: var(--cyan);
+      background: linear-gradient(180deg, #2cecff, #147ba3);
+      box-shadow: 0 0 9px rgba(32, 230, 255, 0.9);
+    }
+
+    .track.drums .step.active {
+      border-color: var(--yellow);
+      background: linear-gradient(180deg, #fff48c, #cc7623);
+      box-shadow: 0 0 9px rgba(255, 230, 109, 0.9);
+    }
+
+    .step.current {
+      transform: scale(1.11);
+      z-index: 2;
+      outline: 2px solid white;
+      outline-offset: 1px;
+    }
+
+    .step-number {
+      display: grid;
+      grid-template-columns: 94px repeat(16, minmax(24px, 1fr));
+      gap: 6px;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-family: monospace;
+      font-size: 0.63rem;
+      text-align: center;
+    }
+
+    .step-number span:first-child {
+      visibility: hidden;
+    }
+
+    .scope-wrap {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .scope-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 10px;
+      color: var(--pink);
+      font-size: 0.76rem;
+      font-weight: bold;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-shadow: 0 0 8px var(--pink);
+    }
+
+    #scope {
+      display: block;
+      width: 100%;
+      height: 245px;
+      background:
+        linear-gradient(rgba(255, 45, 166, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(32, 230, 255, 0.04) 1px, transparent 1px),
+        #080613;
+      background-size: 42px 42px;
+      border-top: 1px solid rgba(32, 230, 255, 0.34);
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 25px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 7px currentColor;
+    }
+
+    .legend .cyan::before {
+      background: var(--cyan);
+    }
+
+    .legend .yellow::before {
+      background: var(--yellow);
+    }
+
+    footer {
+      margin-top: 20px;
+      color: #755e84;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        width: 98vw;
+        padding-top: 22px;
+      }
+
+      .panel {
+        padding: 14px 8px;
+      }
+
+      .track {
+        grid-template-columns: 53px repeat(16, minmax(15px, 1fr));
+        gap: 3px;
+      }
+
+      .step-number {
+        grid-template-columns: 53px repeat(16, minmax(15px, 1fr));
+        gap: 3px;
+      }
+
+      .track-name {
+        font-size: 0.53rem;
+        letter-spacing: 0;
+      }
+
+      .step {
+        height: 25px;
+      }
+
+      .step:nth-child(5n) {
+        margin-left: 1px;
+      }
+
+      .tempo {
+        min-width: 100%;
+        justify-content: center;
+      }
+
+      input[type="range"] {
+        width: min(45vw, 210px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>NEON//PULSE</h1>
+      <p class="subtitle">Procedural Synthwave Sequencer</p>
+    </header>
+
+    <section class="panel controls">
+      <button id="playButton" type="button">▶ Start</button>
+
+      <div class="tempo">
+        <label for="bpm">BPM</label>
+        <input id="bpm" type="range" min="90" max="140" value="112" step="1">
+        <output id="bpmValue">112</output>
+      </div>
+
+      <div class="status">Status: <strong id="status">Bereit</strong></div>
+    </section>
+
+    <section class="panel">
+      <div class="step-number">
+        <span>STEP</span>
+        <span>01</span><span>02</span><span>03</span><span>04</span>
+        <span>05</span><span>06</span><span>07</span><span>08</span>
+        <span>09</span><span>10</span><span>11</span><span>12</span>
+        <span>13</span><span>14</span><span>15</span><span>16</span>
+      </div>
+
+      <div class="sequencer" aria-label="16-Step-Sequencer">
+        <div class="track bass" id="bassTrack">
+          <div class="track-name">Bassline</div>
+        </div>
+        <div class="track arp" id="arpTrack">
+          <div class="track-name">Arpeggio</div>
+        </div>
+        <div class="track drums" id="kickTrack">
+          <div class="track-name">Kick</div>
+        </div>
+        <div class="track drums" id="snareTrack">
+          <div class="track-name">Snare</div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span>Bassline</span>
+        <span class="cyan">Arpeggio</span>
+        <span class="yellow">Drums</span>
+      </div>
+    </section>
+
+    <section class="panel scope-wrap">
+      <div class="scope-title">
+        <span>Live Waveform</span>
+        <span id="audioState">Audio Engine Offline</span>
+      </div>
+      <canvas id="scope"></canvas>
+    </section>
+
+    <footer>WebAudio API · Analog-inspired synthesis · 16 steps</footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STEP_COUNT = 16;
+      const bassPattern = [36, null, 36, 43, 36, null, 48, null, 36, null, 36, 43, 31, null, 34, null];
+      const arpPattern = [72, 76, 79, 84, 79, 76, 72, 67, 70, 74, 77, 82, 77, 74, 70, 67];
+      const kickPattern = [1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0];
+      const snarePattern = [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0];
+
+      const playButton = document.getElementById("playButton");
+      const bpmInput = document.getElementById("bpm");
+      const bpmValue = document.getElementById("bpmValue");
+      const statusElement = document.getElementById("status");
+      const audioState = document.getElementById("audioState");
+      const scope = document.getElementById("scope");
+      const scopeContext = scope.getContext("2d");
+
+      let audioContext = null;
+      let masterGain = null;
+      let analyser = null;
+      let isPlaying = false;
+      let currentStep = 0;
+      let nextNoteTime = 0;
+      let schedulerTimer = null;
+      let animationFrame = null;
+      let noiseBuffer = null;
+      let visualStep = -1;
+
+      const LOOKAHEAD_MS = 25;
+      const SCHEDULE_AHEAD_TIME = 0.1;
+
+      function createTrackSteps(element, pattern) {
+        pattern.forEach((value, index) => {
+          const step = document.createElement("div");
+          step.className = "step" + (value !== null && value !== 0 ? " active" : "");
+          step.dataset.step = String(index);
+          step.setAttribute("aria-label", `Step ${index + 1}`);
+          element.appendChild(step);
+        });
+      }
+
+      createTrackSteps(document.getElementById("bassTrack"), bassPattern);
+      createTrackSteps(document.getElementById("arpTrack"), arpPattern);
+      createTrackSteps(document.getElementById("kickTrack"), kickPattern);
+      createTrackSteps(document.getElementById("snareTrack"), snarePattern);
+
+      function setVisualStep(stepIndex) {
+        document.querySelectorAll(".step.current").forEach((element) => {
+          element.classList.remove("current");
+        });
+
+        document.querySelectorAll(`.step[data-step="${stepIndex}"]`).forEach((element) => {
+          element.classList.add("current");
+        });
+
+        visualStep = stepIndex;
+      }
+
+      function midiToFrequency(note) {
+        return 440 * Math.pow(2, (note - 69) / 12);
+      }
+
+      function ensureAudio() {
+        if (audioContext) {
+          return;
+        }
+
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        masterGain = audioContext.createGain();
+        masterGain.gain.value = 0.58;
+
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0.78;
+
+        masterGain.connect(analyser);
+        analyser.connect(audioContext.destination);
+
+        noiseBuffer = audioContext.createBuffer(
+          1,
+          audioContext.sampleRate * 2,
+          audioContext.sampleRate
+        );
+
+        const noiseData = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < noiseData.length; i++) {
+          noiseData[i] = Math.random() * 2 - 1;
+        }
+
+        audioState.textContent = "Audio Engine Ready";
+      }
+
+      function createEnvelope(destination, startTime, attack, decay, peak, release = 0) {
+        const gain = audioContext.createGain();
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.linearRampToValueAtTime(peak, startTime + attack);
+        gain.gain.exponentialRampToValueAtTime(
+          Math.max(0.0001, peak * 0.42),
+          startTime + attack + decay
+        );
+
+        if (release > 0) {
+          gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            startTime + attack + decay + release
+          );
+        }
+
+        gain.connect(destination);
+        return gain;
+      }
+
+      function playBass(note, time, duration) {
+        const oscillator = audioContext.createOscillator();
+        const subOscillator = audioContext.createOscillator();
+        const filter = audioContext.createBiquadFilter();
+        const envelope = createEnvelope(masterGain, time, 0.008, duration * 0.8, 0.24, 0.04);
+
+        oscillator.type = "sawtooth";
+        oscillator.frequency.setValueAtTime(midiToFrequency(note), time);
+
+        subOscillator.type = "square";
+        subOscillator.frequency.setValueAtTime(midiToFrequency(note - 12), time);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(640, time);
+        filter.frequency.exponentialRampToValueAtTime(185, time + duration);
+        filter.Q.value = 4.5;
+
+        oscillator.connect(filter);
+        subOscillator.connect(filter);
+        filter.connect(envelope);
+
+        oscillator.start(time);
+        subOscillator.start(time);
+        oscillator.stop(time + duration + 0.1);
+        subOscillator.stop(time + duration + 0.1);
+      }
+
+      function playArpeggio(note, time, duration) {
+        const oscillator = audioContext.createOscillator();
+        const secondOscillator = audioContext.createOscillator();
+        const filter = audioContext.createBiquadFilter();
+        const envelope = createEnvelope(masterGain, time, 0.004, duration * 0.6, 0.105, 0.045);
+
+        oscillator.type = "square";
+        secondOscillator.type = "triangle";
+        oscillator.frequency.setValueAtTime(midiToFrequency(note), time);
+        secondOscillator.frequency.setValueAtTime(midiToFrequency(note + 12), time);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2600, time);
+        filter.frequency.exponentialRampToValueAtTime(850, time + duration);
+        filter.Q.value = 2.2;
+
+        oscillator.connect(filter);
+        secondOscillator.connect(filter);
+        filter.connect(envelope);
+
+        oscillator.start(time);
+        secondOscillator.start(time);
+        oscillator.stop(time + duration + 0.08);
+        secondOscillator.stop(time + duration + 0.08);
+      }
+
+      function playKick(time) {
+        const oscillator = audioContext.createOscillator();
+        const envelope = createEnvelope(masterGain, time, 0.002, 0.12, 0.66, 0.18);
+
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(150, time);
+        oscillator.frequency.exponentialRampToValueAtTime(43, time + 0.18);
+
+        oscillator.connect(envelope);
+        oscillator.start(time);
+        oscillator.stop(time + 0.32);
+      }
+
+      function playSnare(time) {
+        const noise = audioContext.createBufferSource();
+        const noiseFilter = audioContext.createBiquadFilter();
+        const noiseEnvelope = createEnvelope(masterGain, time, 0.002, 0.055, 0.2, 0.11);
+
+        noise.buffer = noiseBuffer;
+        noiseFilter.type = "highpass";
+        noiseFilter.frequency.setValueAtTime(1300, time);
+        noiseFilter.Q.value = 0.6;
+
+        noise.connect(noiseFilter);
+        noiseFilter.connect(noiseEnvelope);
+        noise.start(time);
+        noise.stop(time + 0.24);
+
+        const body = audioContext.createOscillator();
+        const bodyEnvelope = createEnvelope(masterGain, time, 0.002, 0.045, 0.1, 0.08);
+
+        body.type = "triangle";
+        body.frequency.setValueAtTime(180, time);
+        body.frequency.exponentialRampToValueAtTime(90, time + 0.1);
+        body.connect(bodyEnvelope);
+        body.start(time);
+        body.stop(time + 0.18);
+      }
+
+      function scheduleStep(step, time) {
+        const secondsPerBeat = 60 / Number(bpmInput.value);
+        const stepDuration = secondsPerBeat / 4;
+
+        if (bassPattern[step] !== null) {
+          playBass(bassPattern[step], time, stepDuration * 0.92);
+        }
+
+        if (arpPattern[step] !== null) {
+          playArpeggio(arpPattern[step], time, stepDuration * 0.72);
+        }
+
+        if (kickPattern[step]) {
+          playKick(time);
+        }
+
+        if (snarePattern[step]) {
+          playSnare(time);
+        }
+
+        window.setTimeout(() => {
+          if (isPlaying) {
+            setVisualStep(step);
+          }
+        }, Math.max(0, (time - audioContext.currentTime) * 1000));
+      }
+
+      function advanceStep() {
+        const secondsPerBeat = 60 / Number(bpmInput.value);
+        nextNoteTime += secondsPerBeat / 4;
+        currentStep = (currentStep + 1) % STEP_COUNT;
+      }
+
+      function scheduler() {
+        if (!isPlaying || !audioContext) {
+          return;
+        }
+
+        while (nextNoteTime < audioContext.currentTime + SCHEDULE_AHEAD_TIME) {
+          scheduleStep(currentStep, nextNoteTime);
+          advanceStep();
+        }
+      }
+
+      function startSequencer() {
+        ensureAudio();
+
+        if (audioContext.state === "suspended") {
+          audioContext.resume();
+        }
+
+        isPlaying = true;
+        currentStep = 0;
+        nextNoteTime = audioContext.currentTime + 0.08;
+        schedulerTimer = window.setInterval(scheduler, LOOKAHEAD_MS);
+
+        playButton.textContent = "■ Stop";
+        playButton.classList.add("playing");
+        statusElement.textContent = "Läuft";
+        audioState.textContent = "Audio Engine Running";
+        scheduler();
+      }
+
+      function stopSequencer() {
+        isPlaying = false;
+
+        if (schedulerTimer !== null) {
+          window.clearInterval(schedulerTimer);
+          schedulerTimer = null;
+        }
+
+        document.querySelectorAll(".step.current").forEach((element) => {
+          element.classList.remove("current");
+        });
+
+        playButton.textContent = "▶ Start";
+        playButton.classList.remove("playing");
+        statusElement.textContent = "Bereit";
+
+        if (audioContext) {
+          audioState.textContent = "Audio Engine Ready";
+        }
+      }
+
+      function resizeCanvas() {
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const width = scope.clientWidth;
+        const height = scope.clientHeight;
+
+        scope.width = Math.floor(width * pixelRatio);
+        scope.height = Math.floor(height * pixelRatio);
+        scopeContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      }
+
+      function drawScope() {
+        const width = scope.clientWidth;
+        const height = scope.clientHeight;
+
+        scopeContext.clearRect(0, 0, width, height);
+
+        scopeContext.fillStyle = "#080613";
+        scopeContext.fillRect(0, 0, width, height);
+
+        scopeContext.strokeStyle = "rgba(32, 230, 255, 0.08)";
+        scopeContext.lineWidth = 1;
+
+        for (let x = 0; x <= width; x += 42) {
+          scopeContext.beginPath();
+          scopeContext.moveTo(x, 0);
+          scopeContext.lineTo(x, height);
+          scopeContext.stroke();
+        }
+
+        for (let y = 0; y <= height; y += 42) {
+          scopeContext.beginPath();
+          scopeContext.moveTo(0, y);
+          scopeContext.lineTo(width, y);
+          scopeContext.stroke();
+        }
+
+        const centerY = height / 2;
+        scopeContext.strokeStyle = "rgba(255, 45, 166, 0.22)";
+        scopeContext.beginPath();
+        scopeContext.moveTo(0, centerY);
+        scopeContext.lineTo(width, centerY);
+        scopeContext.stroke();
+
+        if (!analyser) {
+          scopeContext.fillStyle = "rgba(255, 45, 166, 0.45)";
+          scopeContext.font = "12px monospace";
+          scopeContext.textAlign = "center";
+          scopeContext.fillText("PRESS START TO INITIALIZE AUDIO", width / 2, centerY + 4);
+          animationFrame = requestAnimationFrame(drawScope);
+          return;
+        }
+
+        const waveform = new Uint8Array(analyser.fftSize);
+        analyser.getByteTimeDomainData(waveform);
+
+        scopeContext.beginPath();
+        for (let i = 0; i < waveform.length; i++) {
+          const x = (i / (waveform.length - 1)) * width;
+          const y = centerY + ((waveform[i] - 128) / 128) * (height * 0.38);
+
+          if (i === 0) {
+            scopeContext.moveTo(x, y);
+          } else {
+            scopeContext.lineTo(x, y);
+          }
+        }
+
+        scopeContext.shadowBlur = 18;
+        scopeContext.shadowColor = "#ff2da6";
+        scopeContext.strokeStyle = "#ff50b4";
+        scopeContext.lineWidth = 2;
+        scopeContext.stroke();
+
+        scopeContext.shadowBlur = 0;
+        scopeContext.beginPath();
+        for (let i = 0; i < waveform.length; i++) {
+          const x = (i / (waveform.length - 1)) * width;
+          const y = centerY + ((waveform[i] - 128) / 128) * (height * 0.18);
+
+          if (i === 0) {
+            scopeContext.moveTo(x, y);
+          } else {
+            scopeContext.lineTo(x, y);
+          }
+        }
+
+        scopeContext.strokeStyle = "rgba(32, 230, 255, 0.85)";
+        scopeContext.lineWidth = 1;
+        scopeContext.stroke();
+
+        animationFrame = requestAnimationFrame(drawScope);
+      }
+
+      playButton.addEventListener("click", () => {
+        if (isPlaying) {
+          stopSequencer();
+        } else {
+          startSequencer();
+        }
+      });
+
+      bpmInput.addEventListener("input", () => {
+        bpmValue.textContent = bpmInput.value;
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      resizeCanvas();
+      drawScope();
+    })();
+  </script>
+</body>
+</html>

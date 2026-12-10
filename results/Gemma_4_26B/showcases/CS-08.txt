@@ -1,0 +1,14 @@
+Hier ist ein Entwurf, der den Fokus auf technische Präzision und objektive Metriken legt:
+
+**Launch: Benchmark-Portal für lokale Large Language Models (LLMs)**
+
+Mit dem heutigen Release stellen wir eine spezialisierte Plattform zur Evaluierung lokaler Large Language Models bereit. Das Portal dient der objektiven Messung der Leistungsfähigkeit von Modellen, die auf lokaler Hardware (On-Premise oder Workstation) ausgeführt werden.
+
+Der Fokus liegt auf der Quantifizierung von drei Kernmetriken:
+1. **Inferenz-Latenz:** Messung der Token-Generierungsgeschwindigkeit (Tokens per Second) unter Berücksichtigung der spezifischen Hardware-Konfiguration (GPU/VRAM-Auslastung).
+2. **Modell-Präzision:** Evaluierung der Antwortqualität mittels standardisierter Datensätze zur Messung von Logik, Code-Generierung und Sprachverständnis.
+3. **Ressourcen-Effizienz:** Analyse des Speicherbedarfs (VRAM/RAM) in Abhängigkeit von Quantisierungsverfahren (z. B. GGUF, EXL2).
+
+Die Plattform ermöglicht den direkten Vergleich verschiedener Modellarchitekturen und Quantisierungsstufen auf einer einheitlichen Datenbasis. Dies erlaubt es Systemarchitekten und Entwicklern, die optimale Balance zwischen Rechenleistung, Speicherbedarf und Antwortqualität für spezifische Anwendungsfälle zu ermitteln. 
+
+Die Testumgebung basiert auf reproduzierbaren Parametern, um eine konsistente Vergleichbarkeit der Ergebnisse zu gewährleisten. Die Datenbank wird fortlaufend um neue Modell-Releases und Hardware-Profile erweitert.

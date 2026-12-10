@@ -1,0 +1,13 @@
+**Lokales LLM-Benchmark-Portal – Jetzt verfügbar**
+
+Wer Large Language Models evaluiert, steht vor einem strukturellen Problem: Öffentliche Leaderboards messen unter kontrollierten Bedingungen, während produktive Umgebungen andere Anforderungen stellen. Latenz, Quantisierungseffekte, Kontextfenster-Grenzen und Hardware-Constraints bleiben dort unberücksichtigt.
+
+Dieses Portal schließt diese Lücke. Wir betreiben reproduzierbare Benchmarks auf lokaler Infrastruktur – keine Cloud-Abstraktionsschicht, keine versteckten API-Limits. Getestet werden offene und geschlossene Modelle unter identischen Bedingungen: gleiche Hardware, gleiche Prompts, gleiche Messkriterien.
+
+Der Fokus liegt auf vier Dimensionen: Inferenzgeschwindigkeit (Tokens pro Sekunde bei variierender Batch-Größe), Qualität bei deutschen Sprachaufgaben, Ressourcenverbrauch (VRAM, Strom) und Stabilität über längere Laufzeiten. Jeder Testlauf wird versioniert und ist reproduzierbar – inklusive Skripten und Konfigurationsdateien.
+
+Die Ergebnisse stehen als offene Daten zur Verfügung. Wer eigene Tests einbringen möchte, findet die Harness-Dokumentation im Repository.
+
+Das Portal läuft seit der letzten Woche in Beta. Registrierung offen, keine Kosten, keine Datenweitergabe an Dritte.
+
+**Zum Repository.** Feedback über Issues, nicht über E-Mail.

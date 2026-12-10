@@ -1,0 +1,167 @@
+{
+ "model": "Qwen4-35B-A3B-oQ4e-mtp",
+ "status": "completed",
+ "context_profile": "code_mixed",
+ "omlx_version": "0.8.6rc1",
+ "engine": "auto",
+ "results": [
+  {
+   "test_type": "single",
+   "pp": 1024,
+   "tg": 1024,
+   "ttft_ms": 279.5,
+   "tpot_ms": 6.7,
+   "gen_tps": 149.2,
+   "processing_tps": 3664.0,
+   "e2e_latency_s": 7.1,
+   "total_throughput": 286.6,
+   "prompt_tokens": 1024,
+   "completion_tokens": 1024,
+   "system_metrics": {
+    "memory": {
+     "mlx_active_peak": 34.1
+    }
+   }
+  },
+  {
+   "test_type": "single",
+   "pp": 4096,
+   "tg": 1024,
+   "ttft_ms": 807.9,
+   "tpot_ms": 4.5,
+   "gen_tps": 222.5,
+   "processing_tps": 5069.9,
+   "e2e_latency_s": 5.4,
+   "total_throughput": 946.0,
+   "prompt_tokens": 4096,
+   "completion_tokens": 1024,
+   "system_metrics": {
+    "memory": {
+     "mlx_active_peak": 34.4
+    }
+   }
+  },
+  {
+   "test_type": "single",
+   "pp": 8192,
+   "tg": 1024,
+   "ttft_ms": 1509.6,
+   "tpot_ms": 8.3,
+   "gen_tps": 120.2,
+   "processing_tps": 5426.6,
+   "e2e_latency_s": 10.0,
+   "total_throughput": 918.5,
+   "prompt_tokens": 8192,
+   "completion_tokens": 1024,
+   "system_metrics": {
+    "memory": {
+     "mlx_active_peak": 35.1
+    }
+   }
+  },
+  {
+   "test_type": "single",
+   "pp": 16384,
+   "tg": 1024,
+   "ttft_ms": 3083.4,
+   "tpot_ms": 8.5,
+   "gen_tps": 117.9,
+   "processing_tps": 5313.7,
+   "e2e_latency_s": 11.8,
+   "total_throughput": 1479.3,
+   "prompt_tokens": 16384,
+   "completion_tokens": 1024,
+   "system_metrics": {
+    "memory": {
+     "mlx_active_peak": 35.8
+    }
+   }
+  },
+  {
+   "test_type": "single",
+   "pp": 32768,
+   "tg": 1024,
+   "ttft_ms": 6084.2,
+   "tpot_ms": 7.2,
+   "gen_tps": 139.7,
+   "processing_tps": 5385.7,
+   "e2e_latency_s": 13.4,
+   "total_throughput": 2518.7,
+   "prompt_tokens": 32768,
+   "completion_tokens": 1024,
+   "system_metrics": {
+    "memory": {
+     "mlx_active_peak": 36.3
+    }
+   }
+  },
+  {
+   "test_type": "single",
+   "pp": 65536,
+   "tg": 1024,
+   "ttft_ms": 12232.3,
+   "tpot_ms": 6.0,
+   "gen_tps": 168.0,
+   "processing_tps": 5357.6,
+   "e2e_latency_s": 18.3,
+   "total_throughput": 3631.1,
+   "prompt_tokens": 65536,
+   "completion_tokens": 1024,
+   "system_metrics": {
+    "memory": {
+     "mlx_active_peak": 37.3
+    }
+   }
+  },
+  {
+   "test_type": "single",
+   "pp": 131072,
+   "tg": 1024,
+   "ttft_ms": 24959.7,
+   "tpot_ms": 8.4,
+   "gen_tps": 119.5,
+   "processing_tps": 5251.3,
+   "e2e_latency_s": 33.5,
+   "total_throughput": 3939.1,
+   "prompt_tokens": 131072,
+   "completion_tokens": 1024,
+   "system_metrics": {
+    "memory": {
+     "mlx_active_peak": 39.3
+    }
+   }
+  },
+  {
+   "test_type": "batch",
+   "pp": 1024,
+   "tg": 1024,
+   "batch_size": 2,
+   "tg_tps": 289.0,
+   "pp_tps": 3918.4,
+   "avg_ttft_ms": 516.4,
+   "e2e_latency_s": 7.6
+  },
+  {
+   "test_type": "batch",
+   "pp": 1024,
+   "tg": 1024,
+   "batch_size": 4,
+   "tg_tps": 281.3,
+   "pp_tps": 3875.1,
+   "avg_ttft_ms": 1006.9,
+   "e2e_latency_s": 15.6
+  },
+  {
+   "test_type": "batch",
+   "pp": 1024,
+   "tg": 1024,
+   "batch_size": 8,
+   "tg_tps": 366.0,
+   "pp_tps": 3508.6,
+   "avg_ttft_ms": 2115.7,
+   "e2e_latency_s": 24.6
+  }
+ ],
+ "spec_decode": "mtp",
+ "note": "MTP speculative decoding (model's own MTP head), rerun series"
+}

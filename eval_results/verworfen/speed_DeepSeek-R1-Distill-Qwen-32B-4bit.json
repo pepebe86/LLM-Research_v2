@@ -1,0 +1,163 @@
+{
+  "model": "DeepSeek-R1-Distill-Qwen-32B-4bit",
+  "status": "completed",
+  "context_profile": "code_mixed",
+  "results": [
+    {
+      "test_type": "single",
+      "pp": 1024,
+      "tg": 1024,
+      "ttft_ms": 1677.2,
+      "tpot_ms": 37.8,
+      "gen_tps": 26.4,
+      "processing_tps": 610.5,
+      "e2e_latency_s": 40.4,
+      "total_throughput": 50.7,
+      "prompt_tokens": 1024,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 18.5
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 4096,
+      "tg": 1024,
+      "ttft_ms": 4556.8,
+      "tpot_ms": 38.8,
+      "gen_tps": 25.8,
+      "processing_tps": 898.9,
+      "e2e_latency_s": 44.2,
+      "total_throughput": 115.8,
+      "prompt_tokens": 4096,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 19.0
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 8192,
+      "tg": 1024,
+      "ttft_ms": 9350.4,
+      "tpot_ms": 41.5,
+      "gen_tps": 24.1,
+      "processing_tps": 876.1,
+      "e2e_latency_s": 51.8,
+      "total_throughput": 178.0,
+      "prompt_tokens": 8192,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 20.0
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 16384,
+      "tg": 1024,
+      "ttft_ms": 20261.0,
+      "tpot_ms": 45.7,
+      "gen_tps": 21.9,
+      "processing_tps": 808.6,
+      "e2e_latency_s": 67.0,
+      "total_throughput": 259.9,
+      "prompt_tokens": 16384,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 21.9
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 32768,
+      "tg": 1024,
+      "ttft_ms": 46949.5,
+      "tpot_ms": 54.0,
+      "gen_tps": 18.5,
+      "processing_tps": 697.9,
+      "e2e_latency_s": 102.2,
+      "total_throughput": 330.7,
+      "prompt_tokens": 32768,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 25.9
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 65536,
+      "tg": 1024,
+      "ttft_ms": 121856.6,
+      "tpot_ms": 72.0,
+      "gen_tps": 13.9,
+      "processing_tps": 537.8,
+      "e2e_latency_s": 195.5,
+      "total_throughput": 340.4,
+      "prompt_tokens": 65536,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 33.9
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 131072,
+      "tg": 1024,
+      "ttft_ms": 369042.8,
+      "tpot_ms": 103.6,
+      "gen_tps": 9.7,
+      "processing_tps": 355.2,
+      "e2e_latency_s": 475.0,
+      "total_throughput": 278.1,
+      "prompt_tokens": 131072,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 49.9
+        }
+      }
+    },
+    {
+      "test_type": "batch",
+      "pp": 1024,
+      "tg": 1024,
+      "batch_size": 2,
+      "tg_tps": 50.3,
+      "pp_tps": 855.7,
+      "avg_ttft_ms": 2372.3,
+      "e2e_latency_s": 43.0
+    },
+    {
+      "test_type": "batch",
+      "pp": 1024,
+      "tg": 1024,
+      "batch_size": 4,
+      "tg_tps": 89.2,
+      "pp_tps": 857.9,
+      "avg_ttft_ms": 4619.5,
+      "e2e_latency_s": 50.6
+    },
+    {
+      "test_type": "batch",
+      "pp": 1024,
+      "tg": 1024,
+      "batch_size": 8,
+      "tg_tps": 154.8,
+      "pp_tps": 833.4,
+      "avg_ttft_ms": 9257.6,
+      "e2e_latency_s": 62.5
+    }
+  ]
+}

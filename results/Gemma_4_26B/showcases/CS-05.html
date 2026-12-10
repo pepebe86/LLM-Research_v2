@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Performance Visualization</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        svg {
+            overflow: visible;
+        }
+        .axis line, .axis path {
+            stroke: #333;
+        }
+        .axis text {
+            font-size: 12px;
+            fill: #666;
+        }
+        .dot {
+            cursor: pointer;
+            transition: opacity 0.2s, stroke-width 0.2s;
+            opacity: 0.7;
+        }
+        .dot:hover {
+            opacity: 1;
+            stroke: #000;
+            stroke-width: 2px;
+        }
+        .pareto {
+            stroke: #ff4757;
+            stroke-width: 2;
+            stroke-dasharray: 4;
+            fill: none;
+        }
+        .pareto-label {
+            font-size: 10px;
+            fill: #ff4757;
+            font-weight: bold;
+        }
+        #tooltip {
+            position: absolute;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+        }
+        .legend {
+            font-size: 12px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Model Performance Analysis</h2>
+    <div class="container">
+        <div id="tooltip"></div>
+        <svg id="chart" width="600" height="400"></svg>
+        <div class="legend">
+            <span style="color: #ff4757;">--- Pareto-Optimum</span> | 
+            <span>Größe = RAM (GB)</span>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            {model:"A", tok_s:111, ram:22, score:90.7}, 
+            {model:"B", tok_s:118, ram:34, score:90.8}, 
+            {model:"C", tok_s:68, ram:74, score:93.3}, 
+            {model:"D", tok_s:15, ram:21, score:94.3}
+        ];
+
+        // Configuration
+        const margin = {top: 40, right: 40, bottom: 50, left: 60};
+        const width = 600 - margin.left - margin.right;
+        const height = 400 - margin.top - margin.bottom;
+
+        const svg = document.getElementById('chart');
+        const tooltip = document.getElementById('tooltip');
+
+        // Scales
+        // X = Speed (tok_s) -> Lower is better, but usually plotted as value. 
+        // To make "High Speed" right, we use tok_s. Note: In LLM context, higher tok/s is faster.
+        const xScale = (val) => margin.left + ((val - 0) / 130) * width;
+        const yScale = (val) => margin.top + height - ((val - 90) / 6) * height;
+        const rScale = (val) => Math.sqrt(val) * 2.5; // Radius scale
+
+        // Pareto Calculation (Maximize Score, Maximize Speed)
+        // A point is Pareto optimal if no other point has (higher speed AND higher score)
+        const paretoPoints = data.filter(p1 => {
+            return !data.some(p2 => 
+                (p2.tok_s > p1.tok_s && p2.score >= p1.score) || 
+                (p2.score > p1.score && p2.tok_s >= p1.tok_s)
+            );
+        });
+
+        // Draw Axes
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("transform", `translate(${margin.left},${margin.top})`);
+        svg.appendChild(g);
+
+        // X Axis
+        const xAxis = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        xAxis.setAttribute("transform", `translate(0,${height})`);
+        for(let i=0; i<=130; i+=20) {
+            const x = (i/130) * width;
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute("x1", x); line.setAttribute("y1", 0);
+            line.setAttribute("x2", x); line.setAttribute("y2", 5);
+            xAxis.appendChild(line);
+            
+            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            text.setAttribute("x", x); text.setAttribute("y", 20);
+            text.setAttribute("text-anchor", "middle");
+            text.textContent = i;
+            xAxis.appendChild(text);
+        }
+        const xLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        xLabel.setAttribute("x", width/2); xLabel.setAttribute("y", height + 40);
+        xLabel.setAttribute("text-anchor", "middle");
+        xLabel.textContent = "Speed (tokens/s)";
+        g.appendChild(xAxis);
+        g.appendChild(xLabel);
+
+        // Y Axis
+        const yAxis = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        for(let i=90; i<=95; i+=0.5) {
+            const y = height - ((i - 90) / 5) * height;
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute("x1", -5); line.setAttribute("y1", y);
+            line.setAttribute("x2", 0); line.setAttribute("y2", y);
+            yAxis.appendChild(line);
+
+            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            text.setAttribute("x", -10); text.setAttribute("y", y + 4);
+            text.setAttribute("text-anchor", "end");
+            text.textContent = i.toFixed(1);
+            yAxis.appendChild(text);
+        }
+        const yLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        yLabel.setAttribute("transform", `rotate(-90, ${-margin.left/2}, ${height/2})`);
+        yLabel.setAttribute("x", -height/2); yLabel.setAttribute("y", -40);
+        yLabel.setAttribute("text-anchor", "middle");
+        yLabel.textContent = "Score";
+        g.appendChild(yAxis);
+        g.appendChild(yLabel);
+
+        // Draw Pareto Line
+        if (paretoPoints.length > 1) {
+            const sortedPareto = [...paretoPoints].sort((a, b) => a.tok_s - b.tok_s);
+            const polyline = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+            const pointsStr = sortedPareto.map(p => `${xScale(p.tok_s)},${yScale(p.score)}`).join(" ");
+            polyline.setAttribute("points", pointsStr);
+            polyline.setAttribute("class", "pareto");
+            g.appendChild(polyline);
+        }
+
+        // Draw Bubbles
+        data.forEach(d => {
+            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            const cx = xScale(d.tok_s);
+            const cy = yScale(d.score);
+            const r = rScale(d.ram);
+
+            circle.setAttribute("cx", cx);
+            circle.setAttribute("cy", cy);
+            circle.setAttribute("r", r);
+            circle.setAttribute("fill", "#3498db");
+            circle.setAttribute("class", "dot");
+
+            // Interaction
+            circle.addEventListener('mousemove', (e) => {
+                tooltip.style.display = 'block';
+                tooltip.style.left = (e.pageX + 15) + 'px';
+                tooltip.style.top = (e.pageY - 28) + 'px';
+                tooltip.innerHTML = `
+                    <strong>Model ${d.model}</strong><br/>
+                    Speed: ${d.tok_s} tok/s<br/>
+                    Score: ${d.score}<br/>
+                    RAM: ${d.ram} GB
+                `;
+            });
+
+            circle.addEventListener('mouseout', () => {
+                tooltip.style.display = 'none';
+            });
+
+            g.appendChild(circle);
+
+            // Label for model name
+            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            text.setAttribute("x", cx);
+            text.setAttribute("y", cy - r - 5);
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("font-size", "12px");
+            text.setAttribute("font-weight", "bold");
+            text.textContent = d.model;
+            g.appendChild(text);
+        });
+
+        // Set SVG dimensions
+        svg.setAttribute("width", 600);
+        svg.setAttribute("height", 400);
+
+    </script>
+</body>
+</html>

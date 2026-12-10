@@ -1,0 +1,5 @@
+Das lokale LLM-Benchmark-Portal stellt reproduzierbare Messdaten für Sprachmodelle bereit, die auf eigener Hardware betrieben werden. Es erfasst Durchsatz, Antwortlatenz, Speicherbedarf, Energieverbrauch und Qualität bei definierten Aufgabenprofilen. Die Ergebnisse werden nach Modellversion, Quantisierung, Kontextlänge, Inferenz-Engine und Hardwarekonfiguration aufgeschlüsselt.
+
+Damit lassen sich Entscheidungen auf konkrete Betriebsdaten stützen. Teams können beispielsweise vergleichen, ob ein 7B-Modell mit 4-Bit-Quantisierung für eine interne Wissenssuche ausreicht oder ob ein größeres Modell den zusätzlichen Ressourcenbedarf rechtfertigt. Neben synthetischen Tests unterstützt das Portal eigene Datensätze und nachvollziehbare Testläufe unter kontrollierten Bedingungen.
+
+Jeder Benchmark dokumentiert die verwendete Software, Treiberversionen, Parameter und Messmethoden. Abweichungen zwischen Systemen bleiben damit erklärbar, statt in aggregierten Punktwerten zu verschwinden. Das Portal richtet sich an Entwicklungsteams, IT-Betrieb und Forschung, die lokale Modelle evaluieren, Kapazitäten planen und Änderungen an ihrer Inferenzumgebung messbar bewerten möchten.

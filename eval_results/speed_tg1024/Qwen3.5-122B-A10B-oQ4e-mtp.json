@@ -1,0 +1,165 @@
+{
+  "model": "Qwen3.5-122B-A10B-oQ4e-mtp",
+  "status": "completed",
+  "context_profile": "code_mixed",
+  "source": "oMLX-Admin-Benchmark (app, 2026-12-05 14:21–14:31, Engine: Auto, Context: Code (Mixed))",
+  "mtp_note": "MTP AKTIV im Run (server.log): 'MTP path activated' pro Test, tok/cycle 2.17–4.43, accept 80–94 %, qwen35_verify_sdpa_split (hd-256) engaged. ANE-Prefill deaktiviert (qwen35_ane_prefill_enabled=false, ane_tile=0). Batch-Sektion ist TG128 (oMLX-Benchmark), nicht TG1024.",
+  "results": [
+    {
+      "test_type": "single",
+      "pp": 1024,
+      "tg": 1024,
+      "ttft_ms": 775.4,
+      "tpot_ms": 13.3,
+      "gen_tps": 75.3,
+      "processing_tps": 1320.7,
+      "e2e_latency_s": 14.382,
+      "total_throughput": 142.4,
+      "prompt_tokens": 1024,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 70.92
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 4096,
+      "tg": 1024,
+      "ttft_ms": 2304.5,
+      "tpot_ms": 15.01,
+      "gen_tps": 66.7,
+      "processing_tps": 1777.4,
+      "e2e_latency_s": 17.662,
+      "total_throughput": 289.9,
+      "prompt_tokens": 4096,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 71.79
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 8192,
+      "tg": 1024,
+      "ttft_ms": 4584.5,
+      "tpot_ms": 14.24,
+      "gen_tps": 70.3,
+      "processing_tps": 1786.9,
+      "e2e_latency_s": 19.16,
+      "total_throughput": 481.0,
+      "prompt_tokens": 8192,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 71.9
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 16384,
+      "tg": 1024,
+      "ttft_ms": 10015.7,
+      "tpot_ms": 16.83,
+      "gen_tps": 59.5,
+      "processing_tps": 1635.8,
+      "e2e_latency_s": 27.249,
+      "total_throughput": 638.8,
+      "prompt_tokens": 16384,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 72.12
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 32768,
+      "tg": 1024,
+      "ttft_ms": 23966.1,
+      "tpot_ms": 13.6,
+      "gen_tps": 73.6,
+      "processing_tps": 1367.3,
+      "e2e_latency_s": 37.916,
+      "total_throughput": 891.2,
+      "prompt_tokens": 32768,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 72.56
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 65536,
+      "tg": 1024,
+      "ttft_ms": 64971.9,
+      "tpot_ms": 21.83,
+      "gen_tps": 45.8,
+      "processing_tps": 1008.7,
+      "e2e_latency_s": 87.372,
+      "total_throughput": 761.8,
+      "prompt_tokens": 65536,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 73.45
+        }
+      }
+    },
+    {
+      "test_type": "single",
+      "pp": 131072,
+      "tg": 1024,
+      "ttft_ms": 200709.7,
+      "tpot_ms": 31.33,
+      "gen_tps": 32.0,
+      "processing_tps": 653.0,
+      "e2e_latency_s": 232.881,
+      "total_throughput": 567.2,
+      "prompt_tokens": 131072,
+      "completion_tokens": 1024,
+      "system_metrics": {
+        "memory": {
+          "mlx_active_peak": 75.27
+        }
+      }
+    },
+    {
+      "test_type": "batch",
+      "pp": 1024,
+      "tg": 128,
+      "batch_size": 2,
+      "tg_tps": 90.5,
+      "pp_tps": 1380.9,
+      "avg_ttft_ms": 1457.4,
+      "e2e_latency_s": 24.088
+    },
+    {
+      "test_type": "batch",
+      "pp": 1024,
+      "tg": 128,
+      "batch_size": 4,
+      "tg_tps": 111.0,
+      "pp_tps": 1311.7,
+      "avg_ttft_ms": 2991.6,
+      "e2e_latency_s": 39.926
+    },
+    {
+      "test_type": "batch",
+      "pp": 1024,
+      "tg": 128,
+      "batch_size": 8,
+      "tg_tps": 119.5,
+      "pp_tps": 1365.3,
+      "avg_ttft_ms": 5519.9,
+      "e2e_latency_s": 74.248
+    }
+  ]
+}
