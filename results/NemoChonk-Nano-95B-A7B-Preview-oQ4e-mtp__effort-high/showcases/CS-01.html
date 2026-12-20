@@ -1,0 +1,62 @@
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LocalBench Studio – lokales KI-Benchmark-Cockpit für Scores, Läufe und Systemmetriken.">
+  <title>LocalBench Studio — Lokales KI-Benchmark-Cockpit</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d0e;
+      --panel: #141819;
+      --panel-2: #191d1e;
+      --panel-3: #0f1213;
+      --line: #2a3031;
+      --line-soft: #202526;
+      --text: #f4f1e8;
+      --muted: #98a09e;
+      --faint: #687270;
+      --amber: #f0b44c;
+      --amber-light: #ffd58a;
+      --emerald: #55d6a9;
+      --danger: #f07878;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 88% -10%, rgba(240, 180, 76, 0.08), transparent 65%),
+        radial-gradient(720px 520px at -10% 38%, rgba(85, 214, 169, 0.045), transparent 65%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      color: #17120a;
+      background: var(--amber);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    a,
+    input

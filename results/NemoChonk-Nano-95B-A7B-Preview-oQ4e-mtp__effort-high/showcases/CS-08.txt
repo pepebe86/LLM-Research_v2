@@ -1,0 +1,1 @@
+Das lokale LLM-Benchmark-Portal macht die Leistung von Sprachmodellen auf eigener Hardware vergleichbar. Es bündelt standardisierte Messungen zu Antwortqualität, Latenz

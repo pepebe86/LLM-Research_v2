@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interaktiver Modellvergleich</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: min(100%, 960px);
+      padding: 16px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .grid {
+      stroke: #e2e8f0;
+      stroke-width: 1;
+    }
+
+    .axis {
+      stroke: #64748b;
+      stroke-width: 1.4;
+    }
+
+    .tick-label,
+    .axis-label,
+    .footer {
+      fill: #475569;
+      font-size: 14px;
+    }
+
+    .axis-label {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .chart-title {
+      fill: #0f172a;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .chart-subtitle {
+      fill: #64748b;
+      font-size: 14px;
+    }
+
+    .legend-text {
+      fill: #475569;
+      font-size: 13px;
+    }
+
+    .point {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .bubble {
+      stroke: #ffffff;
+      stroke-width: 2;
+      transition: stroke-width 120ms ease, opacity 120ms ease;
+    }
+
+    .point:hover .bubble,
+    .point:focus .bubble {
+      stroke: #0f172a;
+      stroke-width: 3;
+    }
+
+    .point-label {
+      fill: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .point.dominated .point-label {
+      fill: #ffffff;
+    }
+
+    .tooltip {
+      position: absolute;
+      z-index: 10;
+      min-width: 190px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      font-size: 13px;
+      line-height: 1.55;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 100ms ease, transform 100ms ease;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tooltip strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    .tooltip .status {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #0d9488;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tooltip .status.dominated {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="chart-wrap" id="chartWrap">
+    <svg id="chart" viewBox="0 0 920 580" role="img" aria-labelledby="svgTitle svgDesc">
+      <title id="svgTitle">Speed, Score und RAM der Modelle A bis D</title>
+      <desc id="svgDesc">
+        Bubble-Diagramm. Die X-Achse zeigt die Speed in Tokens pro Sekunde,
+        die Y-Achse den Score. Die Bubble-Fläche ist proportional zum RAM.
+        Die Modelle B, C und D bilden das Pareto-Optimum; A ist dominiert.
+      </desc>
+    </svg>
+    <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const data = [
+      { model: "A", tok_s: 111, ram: 22, score: 90.7 },
+      { model: "B", tok_s: 118, ram: 34, score: 90.8 },
+      { model: "C", tok_s: 68,  ram: 74, score: 93.3 },
+      { model: "D", tok_s: 15,  ram: 21, score: 94.3 }
+    ];
+
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.getElementById("chart");
+    const wrap = document.getElementById("chartWrap");
+    const tooltip = document.getElementById("tooltip");
+
+    const plot = { left: 80, right: 850, top: 80, bottom: 460 };
+    const xDomain = [0, 130];
+    const yDomain = [89.5, 95];
+
+    const x = value =>
+      plot.left + (value - xDomain[0]) / (xDomain[1] - xDomain[0]) *
+      (plot.right - plot.left);
+
+    const y = value =>
+      plot.bottom - (value - yDomain[0]) / (yDomain[1] - yDomain[0]) *
+      (plot.bottom - plot.top);
+
+    function element(tag, attributes = {}, text = "") {
+      const node = document.createElementNS(NS, tag);
+      Object.entries(attributes).forEach(([key, value]) => {
+        node.setAttribute(key, value);
+      });
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function add(tag, attributes, text, parent = svg) {
+      const node = element(tag, attributes, text);
+      parent.appendChild(node);
+      return node;
+    }
+
+    // Titel und Untertitel
+    add("text", { x: 40, y: 32, class: "chart-title" },
+      "Modellvergleich: Speed, Score und RAM");
+    add("text", { x: 40, y: 55, class: "chart-subtitle" },
+      "Bubble-Fläche proportional zu RAM · Pareto-Optimum hervorgehoben");
+
+    // Legende
+    add("line", {
+      x1: 680, y1: 31, x2: 710, y2: 31,
+      stroke: "#0d9488", "stroke-width": 2, "stroke-dasharray": "5 4"
+    });
+    add("text", { x: 718, y: 36, class: "legend-text" }, "Pareto-optimal");
+    add("circle", {
+      cx: 695, cy: 53, r: 7, fill: "#94a3b8", stroke: "#ffffff", "stroke-width": 2
+    });
+    add("text", { x: 718, y: 58, class: "legend-text" }, "dominiert");
+
+    // Gitter und Achsen
+    const xTicks = [0, 20, 40, 60, 80, 100, 120];
+    const yTicks = [90, 91, 92, 93, 94, 95];
+
+    xTicks.forEach(tick => {
+      add("line", {
+        x1: x(tick), y1: plot.top, x2: x(tick), y2: plot.bottom,
+        class: "grid"
+      });
+      add("text", {
+        x: x(tick), y: 486, "text-anchor": "middle", class: "tick-label"
+      }, String(tick));
+    });
+
+    yTicks.forEach(tick => {
+      add("line", {
+        x1: plot.left, y1: y(tick), x2: plot.right, y2: y(tick),
+        class: "grid"
+      });
+      add("text", {
+        x: 68, y: y(tick) + 5, "text-anchor": "end", class: "tick-label"
+      }, String(tick));
+    });
+
+    add("line", {
+      x1: plot.left, y1: plot.bottom, x2: plot.right, y2: plot.bottom,
+      class: "axis"
+    });
+    add("line", {
+      x1: plot.left, y1: plot.top, x2: plot.left, y2: plot.bottom,
+      class: "axis"
+    });
+
+    add("text", {
+      x: (plot.left + plot.right) / 2,
+      y: 525,
+      "text-anchor": "middle",
+      class: "axis-label"
+    }, "Speed (tok/s)");
+
+    add("text", {
+      x: 0, y: 0,
+      transform: "translate(24 270) rotate(-90)",
+      "text-anchor": "middle",
+      class: "axis-label"
+    }, "Score");
+
+    // Pareto-Optimum: Speed und Score werden jeweils maximiert.
+    const pareto = data.filter(d =>
+      !data.some(other =>
+        other !== d &&
+        other.tok_s >= d.tok_s &&
+        other.score >= d.score &&
+        (other.tok_s > d.tok_s || other.score > d.score)
+      )
+    );
+
+    const frontier = [...pareto].sort((a, b) => a.tok_s - b.tok_s);
+    const frontierPath = frontier.map((d, index) =>
+      `${index === 0 ? "M" : "L"} ${x(d.tok_s)} ${y(d.score)}`
+    ).join(" ");
+
+    add("path", {
+      d: frontierPath,
+      fill: "none",
+      stroke: "#0d9488",
+      "stroke-width": 2.5,
+      "stroke-dasharray": "7 6",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      opacity: 0.8
+    });
+
+    add("text", {
+      x: 405, y: 177,
+      fill: "#0f766e",
+      "font-size": 13,
+      "font-weight": 700,
+      transform: "rotate(-10 405 177)"
+    }, "Pareto-Front");
+
+    function formatScore(value) {
+      return value.toFixed(1).replace(".", ",");
+    }
+
+    function positionTooltip(clientX, clientY) {
+      const bounds = wrap.getBoundingClientRect();
+      const tooltipWidth = tooltip.offsetWidth || 210;
+      const tooltipHeight = tooltip.offsetHeight || 130;
+
+      let left = clientX - bounds.left + 16;
+      let top = clientY - bounds.top + 16;
+
+      left = Math.max(8, Math.min(left, bounds.width - tooltipWidth - 8));
+      top = Math.max(8, Math.min(top, bounds.height - tooltipHeight - 8));
+
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    function showTooltip(d, event) {
+      const isPareto = pareto.includes(d);
+      tooltip.innerHTML = `
+        <strong>Modell ${d.model}</strong>
+        Speed: ${d.tok_s} tok/s<br>
+        Score: ${formatScore(d.score)}<br>
+        RAM: ${d.ram}
+        <span class="status ${isPareto ? "" : "dominated"}">
+          ${isPareto ? "Pareto-optimal" : "Dominiert"}
+        </span>
+      `;
+      tooltip.classList.add("visible");
+
+      if (event && event.clientX) {
+        positionTooltip(event.clientX, event.clientY);
+      } else {
+        const point = svg.createSVGPoint();
+        point.x = x(d.tok_s);
+        point.y = y(d.score);
+        const screenPoint = point.matrixTransform(svg.getScreenCTM());
+        positionTooltip(screenPoint.x, screenPoint.y);
+      }
+    }
+
+    function hideTooltip() {
+      tooltip.classList.remove("visible");
+    }
+
+    // Bubbles
+    data.forEach(d => {
+      const isPareto = pareto.includes(d);
+      const radius = Math.sqrt(d.ram) * 2.4;
+      const group = add("g", {
+        class: `point ${isPareto ? "pareto" : "dominated"}`,
+        tabindex: "0",
+        role: "img",
+        "aria-label": `Modell ${d.model}: ${d.tok_s} Tokens pro Sekunde, Score ${formatScore(d.score)}, RAM ${d.ram}${isPareto ? ", Pareto-optimal" : ", dominiert"}`
+      });
+
+      add("title", {}, `Modell ${d.model}`, group);
+
+      if (isPareto) {
+        add("circle", {
+          cx: x(d.tok_s),
+          cy: y(d.score),
+          r: radius + 6,
+          fill: "none",
+          stroke: "#0d9488",
+          "stroke-width": 2,
+          opacity: 0.45
+        }, "", group);
+      }
+
+      add("circle", {
+        cx: x(d.tok_s),
+        cy: y(d.score),
+        r: radius,
+        fill: isPareto ? "#0d9488" : "#94a3b8",
+        class: "bubble"
+      }, "", group);
+
+      add("text", {
+        x: x(d.tok_s),
+        y: y(d.score),
+        class: "point-label"
+      }, d.model, group);
+
+      group.addEventListener("pointerenter", event => showTooltip(d, event));
+      group.addEventListener("pointermove", event => showTooltip(d, event));
+      group.addEventListener("pointerleave", hideTooltip);
+      group.addEventListener("focus", () => showTooltip(d));
+      group.addEventListener("blur", hideTooltip);
+    });
+
+    add("text", {
+      x: plot.left,
+      y: 558,
+      class: "footer"
+    }, "Pareto-Front: D → C → B · Modell A wird von Modell B dominiert");
+  </script>
+</body>
+</html>
