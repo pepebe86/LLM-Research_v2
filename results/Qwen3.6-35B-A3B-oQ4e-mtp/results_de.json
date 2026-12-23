@@ -5,7 +5,7 @@
   "timestamp_utc": "2026-12-23T21:50:34.463740+00:00",
   "det_passed": 24,
   "det_total": 32,
-  "creative_passed": 5,
+  "creative_passed": 4,
   "creative_total": 8,
   "results": [
     {
@@ -1218,9 +1218,9 @@
       "case_id": "CS-07",
       "suite": "creative",
       "title": "Echtzeit-WebGL-Shader / Generative Art",
-      "passed": true,
-      "score": "7/7",
-      "details": "Checks: {'doctype': True, 'end_html': True, 'canvas': True, 'shader_or_flow': True, 'sliders': True, 'no_cdn': True, 'js_syntax': True}",
+      "passed": false,
+      "score": "0/7 (GLSL-Err)",
+      "details": "Fragment shader compile error: undeclared 'fragColor' (missing gl_FragColor or #version 300 es out)",
       "ttft_s": 0.172,
       "e2e_s": 20.965,
       "tg_tps_est": 249.4,

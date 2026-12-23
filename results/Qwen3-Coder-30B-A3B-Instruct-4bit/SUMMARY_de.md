@@ -1,7 +1,7 @@
 # Benchmark Summary: `Qwen3-Coder-30B-A3B-Instruct-4bit` (DE)
 - Timestamp: `2026-12-23T21:28:41.813237+00:00`
 - Deterministic Pass Rate: **13/32**
-- Creative Gates Passed: **4/8**
+- Creative Gates Passed: **2/8**
 
 ## Results
 | ID | Title | Passed | Score | TTFT (s) | E2E (s) | TPS |
@@ -42,7 +42,7 @@
 | `CS-02` | Hochauflösende SVG-Illustration | FAIL | 0/6 | 2.463 | 127.156 | 98.5 |
 | `CS-03` | Schach gegen Stockfish (Elo 1350) | PASS | Result 0-1 | ACPL=598.2 | illegal=0 | - | - | - |
 | `CS-04` | Spielbares 2D-Mini-Game (Canvas + WebAudio) | FAIL | 6/7 | 0.085 | 27.956 | 110.6 |
-| `CS-05` | Interaktive Datenvisualisierung | PASS | 7/7 | 0.491 | 11.353 | 113.5 |
+| `CS-05` | Interaktive Datenvisualisierung | FAIL | 0/7 (d3 undef.)| 0.491 | 11.353 | 113.5 |
 | `CS-06` | Prozedurales WebAudio-Sounddesign | FAIL | 6/7 | 0.29 | 14.438 | 112.9 |
-| `CS-07` | Echtzeit-WebGL-Shader / Generative Art | PASS | 7/7 | 0.327 | 16.258 | 112.4 |
+| `CS-07` | Echtzeit-WebGL-Shader / Generative Art | FAIL | 0/7 (WebGL-Bug)| 0.327 | 16.258 | 112.4 |
 | `CS-08` | Pointiertes Copywriting (DE) | PASS | 1/1 | 0.293 | 3.009 | 118.2 |
