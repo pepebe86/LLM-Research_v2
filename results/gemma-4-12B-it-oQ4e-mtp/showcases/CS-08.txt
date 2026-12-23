@@ -1,0 +1,7 @@
+Hier ist der Launch-Text im gewünschten Stil:
+
+**Systemspezifikationen und Performance-Metriken für lokale LLM-Inferenz**
+
+Das Portal dient der systematischen Evaluierung und Dokumentation der Performance von lokal ausgeführten Large Language Models (LLMs). Ziel ist die Bereitstellung von objektiven, reproduzierbaren Daten zur Unterstützung von Infrastrukturentscheidungen in produktiven Umgebungen.
+
+Die Benchmarks konzentrieren sich auf die Messung von Durchsatz (Tokens per Second), Latenz (Time to First Token) und dem spezifischen Speicherbedarf unter variierenden Hardware-Konfigurationen (NVIDIA GPUs, AMD GPUs, Apple Silicon sowie CPU-basierte Inference). Dabei werden verschiedene Quantisierungsverfahren (z. B.

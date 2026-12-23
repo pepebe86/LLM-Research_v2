@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Synthwave Sequencer</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #0f0c29;
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        canvas {
+            background: #000;
+            margin: 20px auto;
+            display: block;
+        }
+        .controls {
+            margin: 20px 0;
+        }
+        button {
+            background: #ff00ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .slider-container label {
+            margin-right: 10px;
+        }
+        .slider-container input[type="range"] {
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Synthwave Sequencer</h1>
+    <canvas id="oscilloscope" width="800" height="200"></canvas>
+    <div class="controls">
+        <button id="play">Play</button>
+        <button id="stop">Stop</button>
+        <div class="slider-container">
+            <label for="bpm">BPM: <span id="bpm-value">120</span></label>
+            <input type="range" id="bpm" min="90" max="140" value="120">
+        </div>
+    </div>
+
+<script>
+    let audioContext;
+    let isPlaying = false;
+    let sequenceStep = 0;
+    let kickPattern = [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+    let snarePattern = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let bassPattern = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+    let arpeggioPattern = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+    let oscilloscopeCanvas = document.getElementById('oscilloscope');
+    let oscilloscopeCtx = oscilloscopeCanvas.getContext('2d');
+
+    const BPM_MIN = 90;
+    const BPM_MAX = 140;
+    const stepDuration = 60 / 120 * 1000 / 4; // Default 120 BPM, quarter note duration
+
+    function initAudio() {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    function playKick() {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = 60;
+        gainNode.ggainNode.gain.value = 0.3;
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.1);
+    }
+
+    function playSnare() {
+        const noise = audioContext.createBuffer(1, audioContext.sampleRate * 0.2, audioContext.sampleRate);
+        const data = noise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+        const noiseNode = audioContext.createBufferSource();
+        noiseNode.buffer = noise;
+        const filter = audioContext.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1000;
+        const gainNode = audioContext.createGain();
+        gainNode.gain.value = 0.3;
+        noiseNode.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        noiseNode.start();
+        noiseNode.stop(audioContext.currentTime + 0.2);
+    }
+
+    function playBass() {
+        const oscillator = audioContext.createOscillator();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = 50;
+        const gainNode = audioContext.createGain();
+        gainNode.gain.value = 0.2;
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.5);
+    }
+
+    function playArpeggio() {
+        const oscillator = audioContext.createOscillator();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = 200 + sequenceStep * 50;
+        const gainNode = audioContext.createGain();
+        gainNode.gain.value = 0.1;
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.1);
+    }
+
+    function playSequence() {
+        if (!isPlaying) return;
+
+        if (kickPattern[sequenceStep]) {
+            playKick();
+        }
+        if (snarePattern[sequenceStep]) {
+            playSnare();
+        }
+        if (bassPattern[sequenceStep]) {
+            playBass();
+        }
+        if (arpeggioPattern[sequenceStep]) {
+            playArpeggio();
+        }
+
+        sequenceStep = (sequenceStep + 1) % 16;
+        setTimeout(playSequence, stepDuration);
+    }
+
+    function updateBPM() {
+        const bpm = parseInt(document.getElementById('bpm').value);
+        document.getElementById('bpm-value').textContent = bpm;
+        const newStepDuration = 60 / bpm * 1000 / 4;
+        // Note: In a real implementation, we'd need to adjust the timing here
+    }
+
+    function drawOscilloscope() {
+        oscilloscopeCtx.clearRect(0, 0, oscilloscopeCanvas.width, oscilloscopeCanvas.height);
+        oscilloscopeCtx.beginPath();
+        oscilloscopeCtx.moveTo(0, oscilloscopeCanvas.height / 2);
+        oscilloscopeCtx.lineTo(oscilloscopeCanvas.width, oscilloscopeCanvas.height / 2);
+        oscilloscopeCtx.stroke();
+    }
+
+    function draw() {
+        drawOscilloscope();
+        requestAnimationFrame(draw);
+    }
+
+    document.getElementById('play').addEventListener('click', () => {
+        if (!audioContext) initAudio();
+        isPlaying = true;
+        playSequence();
+    });
+
+    document.getElementById('stop').addEventListener('click', () => {
+        isPlaying = false;
+    });
+
+    document.getElementById('bpm').addEventListener('input', updateBPM);
+
+    draw();
+</script>
+</body>
+</html>

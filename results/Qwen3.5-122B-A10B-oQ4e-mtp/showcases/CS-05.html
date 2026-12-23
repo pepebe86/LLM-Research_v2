@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktives Pareto-Diagramm</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+
+        svg {
+            border: 1px solid #eee;
+            background-color: #fff;
+            cursor: crosshair;
+        }
+
+        .axis-label {
+            font-size: 14px;
+            font-weight: bold;
+            fill: #555;
+        }
+
+        .grid-line {
+            stroke: #e0e0e0;
+            stroke-dasharray: 4;
+        }
+
+        .pareto-line {
+            fill: none;
+            stroke: #ff9800;
+            stroke-width: 2;
+            stroke-dasharray: 5, 5;
+            opacity: 0.6;
+        }
+
+        .bubble {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            opacity: 0.8;
+        }
+
+        .bubble:hover {
+            opacity: 1;
+            stroke: #333;
+            stroke-width: 2px;
+        }
+
+        .pareto-bubble {
+            fill: #ff9800; /* Orange for Pareto */
+        }
+
+        .non-pareto-bubble {
+            fill: #90caf9; /* Blue for non-Pareto */
+        }
+
+        /* Tooltip Styles */
+        #tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .tooltip-title {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 4px;
+            border-bottom: 1px solid #555;
+            padding-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chart-container">
+    <h2>Modell-Performance Analyse</h2>
+    <div id="tooltip"></div>
+    <svg id="chart" width="600" height="400"></svg>
+</div>
+
+<script>
+    // 1. Daten
+    const data = [
+        {model:"A", tok_s:111, ram:22, score:90.7},
+        {model:"B", tok_s:118, ram:34, score:90.8},
+        {model:"C", tok_s:68, ram:74, score:93.3},
+        {model:"D", tok_s:15, ram:21, score:94.3}
+    ];
+
+    // 2. Konfiguration
+    const width = 600;
+    const height = 400;
+    const margin = { top: 40, right: 40, bottom: 60, left: 60 };
+    const innerWidth = width - margin.left - margin.right;
+    const innerHeight = height - margin.top - margin.bottom;
+
+    const svg = document.getElementById('chart');
+    const tooltip = document.getElementById('tooltip');
+
+    // 3. Skalen berechnen
+    // X: Speed (tok_s) - Wir wollen mehr ist besser, also 0 bis Max + Puffer
+    const maxSpeed = Math.max(...data.map(d => d.tok_s));
+    const xScale = (val) => margin.left + (val / (maxSpeed * 1.1)) * innerWidth;
+
+    // Y: Score - Wir wollen mehr ist besser, also invertieren (SVG Y=0 ist oben)
+    const minScore = Math.min(...data.map(d => d.score)) - 2; // Puffer unten
+    const maxScore = Math.max(...data.map(d => d.score)) + 2; // Puffer oben
+    const yScale = (val) => margin.top + innerHeight - ((val - minScore) / (maxScore - minScore)) * innerHeight;
+
+    // Radius: RAM - Logarithmisch oder linear? Linear reicht hier für kleine Unterschiede.
+    // Wir skalieren RAM so, dass es sichtbar ist. Max RAM ist 74.
+    const maxRam = Math.max(...data.map(d => d.ram));
+    const rScale = (val) => 5 + (val / maxRam) * 20; // Min Radius 5px, Max ~25px
+
+    // 4. Pareto-Frontier berechnen
+    // Ein Punkt ist Pareto-optimal, wenn kein anderer Punkt in BEIDEN Kategorien (Speed & Score) besser ist.
+    function isParetoOptimal(point, allPoints) {
+        return !allPoints.some(other => {
+            return (other.tok_s >= point.tok_s && other.score >= point.score) && 
+                   (other.tok_s > point.tok_s || other.score > point.score);
+        });
+    }
+
+    const paretoPoints = data.filter(d => isParetoOptimal(d, data));
+    // Sortieren für die Linie (nach Speed aufsteigend)
+    paretoPoints.sort((a, b) => a.tok_s - b.tok_s);
+
+    // 5. SVG Elemente zeichnen
+
+    // Hintergrund / Grid (Optional)
+    // Wir zeichnen einfach die Achsen
+
+    // Achsen Linien
+    const axisGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    svg.appendChild(axisGroup);
+
+    // X-Achse
+    const xAxisLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    xAxisLine.setAttribute("x1", margin.left);
+    xAxisLine.setAttribute("y1", margin.top + innerHeight);
+    xAxisLine.setAttribute("x2", margin.left + innerWidth);
+    xAxisLine.setAttribute("y2", margin.top + innerHeight);
+    xAxisLine.setAttribute("stroke", "#333");
+    xAxisLine.setAttribute("stroke-width", "2");
+    axisGroup.appendChild(xAxisLine);
+
+    // Y-Achse
+    const yAxisLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    yAxisLine.setAttribute("x1", margin.left);
+    yAxisLine.setAttribute("y1", margin.top);
+    yAxisLine.setAttribute("x2", margin.left);
+    yAxisLine.setAttribute("y2", margin.top + innerHeight);
+    yAxisLine.setAttribute("stroke", "#333");
+    yAxisLine.setAttribute("stroke-width", "2");
+    axisGroup.appendChild(yAxisLine);
+
+    // Achsen Beschriftungen
+    const xLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    xLabel.setAttribute("x", width / 2);
+    xLabel.setAttribute("y", height - 10);
+    xLabel.setAttribute("text-anchor", "middle");
+    xLabel.setAttribute("class", "axis-label");
+    xLabel.textContent = "Speed (Tokens/Sek)";
+    svg.appendChild(xLabel);
+
+    const yLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    yLabel.setAttribute("x", 15);
+    yLabel.setAttribute("y", height / 2);
+    yLabel.setAttribute("text-anchor", "middle");
+    yLabel.setAttribute("transform", `rotate(-90, 15, ${height/2})`);
+    yLabel.setAttribute("class", "axis-label");
+    yLabel.textContent = "Score (Qualität)";
+    svg.appendChild(yLabel);
+
+    // Pareto Linie zeichnen
+    if (paretoPoints.length > 1) {
+        let pathD = `M ${xScale(paretoPoints[0].tok_s)} ${yScale(paretoPoints[0].score)}`;
+        for (let i = 1; i < paretoPoints.length; i++) {
+            pathD += ` L ${xScale(paretoPoints[i].tok_s)} ${yScale(paretoPoints[i].score)}`;
+        }
+        const paretoPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        paretoPath.setAttribute("d", pathD);
+        paretoPath.setAttribute("class", "pareto-line");
+        svg.appendChild(paretoPath);
+    }
+
+    // Datenpunkte (Bubbles)
+    data.forEach(d => {
+        const isPareto = paretoPoints.includes(d);
+        const cx = xScale(d.tok_s);
+        const cy = yScale(d.score);
+        const r = rScale(d.ram);
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", cx);
+        circle.setAttribute("cy", cy);
+        circle.setAttribute("r", r);
+        circle.setAttribute("class", `bubble ${isPareto ? 'pareto-bubble' : 'non-pareto-bubble'}`);
+        
+        // Event Listener für Tooltip
+        circle.addEventListener('mousemove', (e) => {
+            tooltip.style.opacity = 1;
+            tooltip.style.left = (e.pageX + 15) + 'px';
+            tooltip.style.top = (e.pageY - 15) + 'px';
+            
+            const paretoText = isPareto ? '<span style="color:#ff9800">★ Pareto Optimal</span>' : '';
+            
+            tooltip.innerHTML = `
+                <div class="tooltip-title">${d.model}</div>
+                Speed: ${d.tok_s} tok/s<br>
+                Score: ${d.score}<br>
+                RAM: ${d.ram} GB<br>
+                ${paretoText}
+            `;
+        });
+
+        circle.addEventListener('mouseout', () => {
+            tooltip.style.opacity = 0;
+        });
+
+        svg.appendChild(circle);
+
+        // Label neben dem Bubble
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", cx + r + 5);
+        text.setAttribute("y", cy + 4);
+        text.setAttribute("font-size", "12px");
+        text.setAttribute("fill", "#666");
+        text.textContent = d.model;
+        svg.appendChild(text);
+    });
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emerald & Gold Plasma Landscape</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+#ui{position:fixed;top:20px;left:20px;z-index:10;background:rgba(0,10,5,0.75);backdrop-filter:blur(12px);border:1px solid rgba(0,255,120,0.2);border-radius:14px;padding:20px 24px;color:#c0ffc0;min-width:260px;box-shadow:0 0 30px rgba(0,255,100,0.08)}
+#ui h2{font-size:14px;font-weight:600;margin-bottom:14px;color:#7fff7f;letter-spacing:1px;text-transform:uppercase}
+.ctrl{margin-bottom:12px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:#a0dda0}
+.ctrl label span{color:#ffd700;font-weight:700}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,#003320,#00aa55);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#ffd700,#b8860b);border:2px solid #003320;box-shadow:0 0 8px rgba(255,215,0,0.5)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#ffd700,#b8860b);border:2px solid #003320;box-shadow:0 0 8px rgba(255,215,0,0.5)}
+#fps{position:fixed;top:20px;right:20px;z-index:10;background:rgba(0,10,5,0.75);backdrop-filter:blur(12px);border:1px solid rgba(255,215,0,0.2);border-radius:10px;padding:10px 16px;color:#ffd700;font-size:13px;font-weight:700;letter-spacing:0.5px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <h2>⬡ Plasma Controls</h2>
+  <div class="ctrl">
+    <label>Geschwindigkeit <span id="speedVal">1.00</span></label>
+    <input type="range" id="speed" min="0" max="3" step="0.01" value="1">
+  </div>
+  <div class="ctrl">
+    <label>Komplexität <span id="complexVal">4.0</span></label>
+    <input type="range" id="complex" min="1" max="8" step="0.5" value="4">
+  </div>
+  <div class="ctrl">
+    <label>Fluss-Intensität <span id="flowVal">1.00</span></label>
+    <input type="range" id="flow" min="0" max="3" step="0.01" value="1">
+  </div>
+</div>
+<div id="fps">FPS: --</div>
+
+<script>
+"use strict";
+const canvas=document.getElementById("c");
+const gl=canvas.getContext("webgl2",{antialias:false,alpha:false});
+if(!gl){document.body.innerHTML="<h1 style='color:#fff;text-align:center;margin-top:40vh'>WebGL2 nicht verfügbar</h1>";throw 0}
+
+const speedSlider=document.getElementById("speed");
+const complexSlider=document.getElementById("complex");
+const flowSlider=document.getElementById("flow");
+const speedVal=document.getElementById("speedVal");
+const complexVal=document.getElementById("complexVal");
+const flowVal=document.getElementById("flowVal");
+const fpsEl=document.getElementById("fps");
+
+let speed=1, complexity=4, flowIntensity=1;
+speedSlider.oninput=()=>{speed=+speedSlider.value;speedVal.textContent=speed.toFixed(2)};
+complexSlider.oninput=()=>{complexity=+complexSlider.value;complexVal.textContent=complexity.toFixed(1)};
+flowSlider.oninput=()=>{flowIntensity=+flowSlider.value;flowVal.textContent=flowIntensity.toFixed(2)};
+
+function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.floor(window.innerWidth*dpr);
+  canvas.height=Math.floor(window.innerHeight*dpr);
+  gl.viewport(0,0,canvas.width,canvas.height);
+}
+window.addEventListener("resize",resize);
+resize();
+
+const vsSource=`#version 300 es
+in vec2 a_pos;
+void main(){gl_Position=vec4(a_pos,0,1);}`;
+
+const fsSource=`#version 300 es
+precision highp float;
+uniform vec2 u_res;
+uniform float u_time;
+uniform float u_speed;
+uniform float u_complexity;
+uniform float u_flow;
+out vec4 fragColor;
+
+#define PI 3.14159265359
+#define TAU 6.28318530718
+#define MAX_STEPS 128
+#define MAX_DIST 50.0
+#define SURF_DIST 0.001
+
+// ---- Hash & Noise ----
+vec3 hash(vec3 p){
+  p=vec3(dot(p,vec3(127.1,311.7,74.7)),
+         dot(p,vec3(269.5,183.3,246.1)),
+         dot(p,vec3(113.5,271.9,124.6)));
+  return -1.0+2.0*fract(sin(p)*43758.5453123);
+}
+
+float noise(vec3 p){
+  vec3 i=floor(p),f=fract(p);
+  f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(dot(hash(i+vec3(0,0,0)),f-vec3(0,0,0)),
+                     dot(hash(i+vec3(1,0,0)),f-vec3(1,0,0)),f.x),
+                 mix(dot(hash(i+vec3(0,1,0)),f-vec3(0,1,0)),
+                     dot(hash(i+vec3(1,1,0)),f-vec3(1,1,0)),f.x),f.y),
+             mix(mix(dot(hash(i+vec3(0,0,1)),f-vec3(0,0,1)),
+                     dot(hash(i+vec3(1,0,1)),f-vec3(1,0,1)),f.x),
+                 mix(dot(hash(i+vec3(0,1,1)),f-vec3(0,1,1)),
+                     dot(hash(i+vec3(1,1,1)),f-vec3(1,1,1)),f.x),f.y),f.z);
+}
+
+float fbm(vec3 p){
+  float v=0.0,a=0.5;
+  for(int i=0;i<8;i++){
+    v+=a*noise(p);
+    p*=2.03;
+    a*=0.495;
+  }
+  return v;
+}
+
+// ---- SDF ----
+float sdPlane(vec3 p){return p.y;}
+
+float map(vec3 p){
+  float t=u_time*u_speed*0.15;
+  float c=u_complexity;
+
+  // Terrain displacement
+  float n1=fbm(vec3(p.x*0.4+c*0.3,p.z*0.4+c*0.3,t*0.3));
+  float n2=fbm(vec3(p.x*0.8+c*0.2,p.z*0.8+c*0.2,t*0.5));
+  float n3=fbm(vec3(p.x*1.6+c*0.15,p.z*1.6+c*0.15,t*0.7));
+
+  float terrain=n1*2.5+n2*1.2+n3*0.5;
+
+  // Flow field displacement
+  float fx=sin(p.x*0.5+t*flowIntensity)*cos(p.z*0.3+t*0.7*flowIntensity)*0.8;
+  float fz=cos(p.x*0.4+t*0.6*flowIntensity)*sin(p.z*0.5+t*flowIntensity)*0.8;
+  terrain+=fx+fz;
+
+  // Organic ridges
+  float ridge=1.0-abs(2.0*fbm(vec3(p.x*0.6+c*0.25,p.z*0.6+c*0.25,t*0.4))-1.0);
+  ridge=ridge*ridge*1.5;
+  terrain+=ridge;
+
+  return p.y-terrain;
+}
+
+// ---- Raymarch ----
+vec3 raymarch(vec3 ro,vec3 rd){
+  float t=0.0;
+  float glow=0.0;
+  for(int i=0;i<MAX_STEPS;i++){
+    vec3 p=ro+rd*t;
+    float d=map(p);
+    if(d<SURF_DIST) return vec3(t,glow,0.0);
+    if(t>MAX_DIST) break;
+
+    // Glow accumulation near surface
+    float glowDist=map(p+rd*0.5);
+    glow+=smoothstep(0.0,0.5,1.0-abs(glowDist))*0.02;
+
+    t+=d*0.7;
+  }
+  return vec3(t,glow,0.0);
+}
+
+// ---- Normal ----
+vec3 getNormal(vec3 p){
+  vec2 e=vec2(0.001,0);
+  return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),
+                        map(p+e.yxy)-map(p-e.yxy),
+                        map(p+e.yyx)-map(p-e.yyx)));
+}
+
+// ---- Plasma ----
+float plasma(vec2 uv,float t){
+  float v=0.0;
+  v+=sin(uv.x*3.0+t*0.8)*cos(uv.y*2.5-t*0.6);
+  v+=sin((uv.x+uv.y)*2.0+t*1.2)*0.5;
+  v+=sin(uv.x*5.0-uv.y*4.0+t*1.5)*0.3;
+  v+=cos(uv.x*7.0+uv.y*6.0-t*0.9)*0.2;
+  v+=sin(length(uv)*4.0-t*2.0)*0.4;
+  return v/2.4;
+}
+
+// ---- Emerald & Gold Palette ----
+vec3 emeraldGold(float t){
+  // t in [0,1]
+  vec3 emerald1=vec3(0.0,0.65,0.35);
+  vec3 emerald2=vec3(0.0,0.9,0.55);
+  vec3 emerald3=vec3(0.1,0.45,0.25);
+  vec3 gold1=vec3(1.0,0.84,0.0);
+  vec3 gold2=vec3(0.85,0.65,0.0);
+  vec3 gold3=vec3(1.0,0.95,0.3);
+  vec3 darkEmerald=vec3(0.0,0.15,0.08);
+
+  vec3 col;
+  if(t<0.25){
+    col=mix(darkEmerald,emerald3,t/0.25);
+  }else if(t<0.5){
+    col=mix(emerald3,emerald1,(t-0.25)/0.25);
+  }else if(t<0.7){
+    col=mix(emerald1,emerald2,(t-0.5)/0.2);
+  }else if(t<0.85){
+    col=mix(emerald2,gold2,(t-0.7)/0.15);
+  }else{
+    col=mix(gold2,gold3,(t-0.85)/0.15);
+  }
+  return col;
+}
+
+// ---- Main ----
+void main(){
+  vec2 uv=(gl_FragCoord.xy-0.5*u_res)/u_res.y;
+  float t=u_time*u_speed;
+
+  // Camera
+  float camAngle=t*0.08;
+  float camHeight=2.5+sin(t*0.12)*0.8;
+  vec3 ro=vec3(sin(camAngle)*8.0,camHeight,cos(camAngle)*8.0);
+  vec3 target=vec3(0.0,0.0,0.0);
+  vec3 fwd=normalize(target-ro);
+  vec3 right=normalize(cross(fwd,vec3(0,1,0)));
+  vec3 up=cross(right,fwd);
+  vec3 rd=normalize(fwd*1.5+right*uv.x+up*uv.y);
+
+  // Raymarch
+  vec3 hit=raymarch(ro,rd);
+  float dist=hit.x;
+  float glow=hit.y;
+
+  vec3 col=vec3(0.0);
+
+  if(dist<MAX_DIST){
+    vec3 p=ro+rd*dist;
+    vec3 n=getNormal(p);
+
+    // Lighting
+    vec3 lightDir1=normalize(vec3(1.0,2.0,1.0));
+    vec3 lightDir2=normalize(vec3(-0.5,1.5,-1.0));
+    float diff1=max(dot(n,lightDir1),0.0);
+    float diff2=max(dot(n,lightDir2),0.0);
+
+    // Fresnel
+    float fresnel=pow(1.0-max(dot(n,-rd),0.0),3.0);
+
+    // Material color based on height
+    float height=p.y;
+    float matT=smoothstep(-3.0,3.0,height);
+    vec3 matCol=emeraldGold(matT);
+
+    // Gold veins
+    float vein=fbm(vec3(p.x*2.0,p.y*2.0,p.z*2.0+u_time*0.1));
+    vein=smoothstep(0.6,0.9,vein);
+    matCol=mix(matCol,vec3(1.0,0.85,0.15),vein*0.6);
+
+    // Specular
+    vec3 h1=normalize(lightDir1-rd);
+    float spec1=pow(max(dot(n,h1),0.0),64.0);
+    vec3 h2=normalize(lightDir2-rd);
+    float spec2=pow(max(dot(n,h2),0.0),32.0);
+
+    // Combine
+    col=matCol*(0.15+diff1*0.5+diff2*0.3);
+    col+=vec3(1.0,0.9,0.5)*spec1*0.8;
+    col+=vec3(0.8,1.0,0.7)*spec2*0.4;
+    col+=matCol*fresnel*0.5;
+
+    // Glow
+    col+=vec3(0.0,0.8,0.4)*glow*2.0;
+    col+=vec3(1.0,0.7,0.1)*glow*1.5;
+
+    // Fog
+    float fog=1.0-exp(-dist*0.04);
+    vec3 fogCol=mix(vec3(0.0,0.05,0.02),vec3(0.0,0.15,0.06),fog);
+    col=mix(col,fogCol,fog);
+  }else{
+    // Sky - plasma
+    vec2 skyUv=uv*1.5;
+    float pl=plasma(skyUv,t*0.5);
+    float pl2=plasma(skyUv+vec2(5.0,3.0),t*0.3);
+
+    vec3 skyCol=emeraldGold(0.5+pl*0.3);
+    skyCol+=vec3(1.0,0.8,0.1)*smoothstep(0.3,0.8,pl2)*0.3;
+    skyCol+=vec3(0.0,0.3,0.15)*smoothstep(-0.5,0.5,pl)*0.4;
+
+    // Stars
+    vec2 starUv=skyUv*20.0;
+    float star=hash(floor(starUv));
+    star=step(0.97,star)*smoothstep(0.0,0.1,fract(sin(starUv.x*12.9898+starUv.y*78.233)*43758.5453));
+    skyCol+=vec3(1.0,0.95,0.7)*star*0.5;
+
+    col=skyCol;
+  }
+
+  // Post-processing
+  // Vignette
+  vec2 vUv=gl_FragCoord.xy/u_res;
+  float vig=1.0-0.4*length(vUv-0.5);
+  col*=vig;
+
+  // Tone mapping
+  col=col/(col+0.8);
+
+  // Gamma
+  col=pow(col,vec3(0.4545));
+
+  // Subtle chromatic aberration
+  float ca=0.002;
+  float plR=plasma(uv+ca,t*0.5);
+  float plB=plasma(uv-ca,t*0.5);
+  col.r*=0.9+plR*0.1;
+  col.b*=0.9+plB*0.1;
+
+  fragColor=vec4(col,1.0);
+}`;
+
+function createShader(type,source){
+  const s=gl.createShader(type);
+  gl.shaderSource(s,source);
+  gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){
+    console.error(gl.getShaderInfoLog(s));
+    gl.deleteShader(s);
+    return null;
+  }
+  return s;
+}
+
+const vs=createShader(gl.VERTEX_SHADER,vsSource);
+const fs=createShader(gl.FRAGMENT_SHADER,fsSource);
+const prog=gl.createProgram();
+gl.attachShader(prog,vs);
+gl.attachShader(prog,fs);
+gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){
+  console.error(gl.getProgramInfoLog(prog));
+}
+gl.useProgram(prog);
+
+const buf=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const aPos=gl.getAttribLocation(prog,"a_pos");
+gl.enableVertexAttribArray(aPos);
+gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,0,0);
+
+const uRes=gl.getUniformLocation(prog,"u_res");
+const uTime=gl.getUniformLocation(prog,"u_time");
+const uSpeed=gl.getUniformLocation(prog,"u_speed");
+const uComplexity=gl.getUniformLocation(prog,"u_complexity");
+const uFlow=gl.getUniformLocation(prog,"u_flow");
+
+// FPS tracking
+let lastTime=performance.now(),frames=0,fps=0;
+const fpsInterval=500;
+
+function render(now){
+  requestAnimationFrame(render);
+
+  frames++;
+  if(now-lastTime>=fpsInterval){
+    fps=Math.round(frames/((now-lastTime)/1000));
+    fpsEl.textContent="FPS: "+fps;
+    frames=0;
+    lastTime=now;
+  }
+
+  const t=now*0.001;
+  gl.uniform2f(uRes,canvas.width,canvas.height);
+  gl.uniform1f(uTime,t);
+  gl.uniform1f(uSpeed,speed);
+  gl.uniform1f(uComplexity,complexity);
+  gl.uniform1f(uFlow,flowIntensity);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

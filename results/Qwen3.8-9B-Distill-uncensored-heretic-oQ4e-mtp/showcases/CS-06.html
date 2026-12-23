@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procedural Synthwave Sequencer</title>
+    <style>
+        :root {
+            --bg-color: #050510;
+            --grid-color: rgba(189, 0, 255, 0.15);
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-purple: #bc13fe;
+            --text-color: #e0e0e0;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* --- Visualizer Canvas --- */
+        #visualizer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #000000 100%);
+        }
+
+        /* --- UI Overlay --- */
+        #ui-layer {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none; /* Let clicks pass through to canvas if needed, but we use pointer-events: auto on controls */
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .controls {
+            pointer-events: auto;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border: 1px solid var(--neon-purple);
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.3);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        button {
+            background: transparent;
+            border: 2px solid var(--neon-pink);
+            color: var(--neon-pink);
+            padding: 10px 20px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            box-shadow: 0 0 5px var(--neon-pink);
+        }
+
+        button:hover {
+            background: var(--neon-pink);
+            color: #fff;
+            box-shadow: 0 0 15px var(--neon-pink);
+        }
+
+        button.playing {
+            background: var(--neon-cyan);
+            border-color: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-cyan);
+        }
+
+        .bpm-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bpm-control label {
+            font-size: 0.8rem;
+            color: var(--neon-purple);
+            margin-bottom: 5px;
+        }
+
+        input[type="range"] {
+            width: 150px;
+            accent-color: var(--neon-purple);
+        }
+
+        /* --- Sequencer Grid --- */
+        .sequencer-grid {
+            margin-top: 20px;
+            pointer-events: auto;
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .step {
+            width: 25px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+
+        .step:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .step.active {
+            background: var(--neon-cyan);
+            box-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        .step.playing {
+            background: var(--neon-pink);
+            box-shadow: 0 0 8px var(--neon-pink);
+            transform: scale(1.1);
+        }
+
+        .row-label {
+            grid-column: 1 / -1;
+            font-size: 0.7rem;
+            color: var(--neon-purple);
+            text-align: center;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        .row-bass { border-bottom: 1px solid rgba(0, 243, 255, 0.3); }
+        .row-arp { border-bottom: 1px solid rgba(255, 0, 255, 0.3); }
+        .row-kick { border-bottom: 1px solid rgba(0, 243, 255, 0.3); }
+        .row-snare { border-bottom: 1px solid rgba(255, 0, 255, 0.3); }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="visualizer"></canvas>
+
+    <div id="ui-layer">
+        <h1>Neon Synthwave Engine</h1>
+
+        <div class="controls">
+            <button id="playBtn">Play / Stop</button>
+            <div class="bpm-control">
+                <label for="bpmSlider">BPM: <span id="bpmValue">120</span></label>
+                <input type="range" id="bpmSlider" min="90" max="140" value="120">
+            </div>
+        </div>
+
+        <div class="sequencer-grid">
+            <!-- Row Labels -->
+            <div class="row-label row-bass">Bassline (Sawtooth)</div>
+            <div class="row-label row-arp">Arpeggio (Triangle)</div>
+            <div class="row-label row-kick">Kick Drum</div>
+            <div class="row-label row-snare">Snare (Noise + Snap)</div>
+
+            <!-- Steps generated by JS -->
+            <div id="grid-container"></div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * CONFIGURATION & STATE
+         */
+        const STEPS = 16;
+        const BPM = 120;
+        const BEAT_DURATION = 60 / BPM; // Seconds per beat
+        const LOOKAHEAD = 25.0; // ms
+        const SCHEDULE_AHEAD_TIME = 0.1; // s
+
+        // Scale: C Minor (C, D, Eb, F, G, Ab, Bb, C)
+        // Frequencies in Hz
+        const SCALE = [261.63, 293.66, 329.63, 349.23, 392.00, 415.30, 466.16, 523.25];
+
+        // Sequencer State
+        let isPlaying = false;
+        let nextNoteTime = 0.0;
+        let currentStep = 0;
+        let timerID = null;
+        let bpm = 120;
+
+        // Pattern Data (1 = active, 0 = inactive)
+        // Bass: C - Eb - G - C
+        const bassPattern = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+        // Arp: C - Eb - G - C (High)
+        const arpPattern = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+        // Kick: 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0
+        const kickPattern = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+        // Snare: 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0
+        const snarePattern = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0];
+
+        // UI State
+        const gridContainer = document.getElementById('grid-container');
+        const playBtn = document.getElementById('playBtn');
+        const bpmSlider = document.getElementById('bpmSlider');
+        const bpmValue = document.getElementById('bpmValue');
+
+        /**
+         * AUDIO ENGINE (Web Audio API)
+         */
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioContext();
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 2048;
+        const masterGain = ctx.createGain();
+        masterGain.gain.value = 0.5;
+        masterGain.connect(analyser);
+        analyser.connect(ctx.destination);
+
+        // --- Sound Synthesis Functions ---
+
+        // 1. Kick Drum
+        function playKick(time) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(masterGain);
+
+            osc.frequency.setValueAtTime(150, time);
+            osc.frequency.exponentialRampToValueAtTime(0.01, time + 0.5);
+
+            gain.gain.setValueAtTime(1, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.5);
+
+            osc.start(time);
+            osc.stop(time + 0.5);
+        }
+
+        // 2. Snare (Noise + Snap)
+        function playSnare(time) {
+            // Noise
+            const bufferSize = ctx.sampleRate * 0.5; // 0.5 sec buffer
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+            const noiseFilter = ctx.createBiquadFilter();
+            noiseFilter.type = 'highpass';
+            noiseFilter.frequency.value = 1000;
+            const noiseGain = ctx.createGain();
+            noise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(masterGain);
+
+            noiseGain.gain.setValueAtTime(0.8, time);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, time + 0.2);
+            noise.start(time);
+
+            // Snap (Triangle wave)
+            const snapOsc = ctx.createOscillator();
+            const snapGain = ctx.createGain();
+            snapOsc.connect(snapGain);
+            snapGain.connect(masterGain);
+            snapOsc.type = 'triangle';
+            snapOsc.frequency.setValueAtTime(100, time);
+            snapGain.gain.setValueAtTime(0.5, time);
+            snapGain.gain.exponentialRampToValueAtTime(0.01, time + 0.1);
+            snapOsc.start(time);
+            snapOsc.stop(time + 0.1);
+        }
+
+        // 3. Bass (Sawtooth with slide)
+        function playBass(time, freq) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.connect(gain);
+            gain.connect(masterGain);
+
+            osc.frequency.setValueAtTime(freq, time);
+            // Slide down slightly for "slap" effect
+            osc.frequency.linearRampToValueAtTime(freq * 0.5, time + 0.2);
+
+            gain.gain.setValueAtTime(0.8, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.3);
+
+            osc.start(time);
+            osc.stop(time + 0.3);
+        }
+
+        // 4. Arpeggio (Triangle)
+        function playArp(time, freq) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.connect(gain);
+            gain.connect(masterGain);
+
+            osc.frequency.setValueAtTime(freq, time);
+            // Slide up slightly
+            osc.frequency.linearRampToValueAtTime(freq * 1.5, time + 0.15);
+
+            gain.gain.setValueAtTime(0.4, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.2);
+
+            osc.start(time);
+            osc.stop(time + 0.2);
+        }
+
+        /**
+         * SEQUENCER LOGIC
+         */
+        function nextNote() {
+            const secondsPerBeat = 60.0 / bpm;
+            nextNoteTime += secondsPerBeat;
+            currentStep++;
+            if (currentStep === STEPS) {
+                currentStep = 0;
+            }
+        }
+
+        function scheduleNote(stepNumber, time) {
+            // Update UI for the current step
+            // We use a small timeout to ensure the UI updates visually
+            // before the next audio event happens, but strictly speaking
+            // audio scheduling is independent of UI.
+            // Here we just update the "playing" class on the DOM.
+            const steps = document.querySelectorAll('.step');
+            steps.forEach(s => s.classList.remove('playing'));
+            steps[stepNumber].classList.add('playing');
+
+            // Trigger Sounds
+            if (bassPattern[stepNumber] === 1) {
+                playBass(time, SCALE[0]); // C
+            }
+            if (arpPattern[stepNumber] === 1) {
+                playArp(time, SCALE[2]); // G
+            }
+            if (kickPattern[stepNumber] === 1) {
+                playKick(time);
+            }
+            if (snarePattern[stepNumber] === 1) {
+                playSnare(time);
+            }
+        }
+
+        function scheduler() {
+            // While there are notes that will need to play before the next interval,
+            // schedule them and advance the pointer.
+            while (nextNoteTime < ctx.currentTime + SCHEDULE_AHEAD_TIME) {
+                scheduleNote(currentStep, nextNoteTime);
+                nextNote();
+            }
+            timerID = requestAnimationFrame(scheduler);
+        }
+
+        function startSequencer() {
+            if (isPlaying) return;
+            isPlaying = true;
+            playBtn.textContent = "Stop";
+            playBtn.classList.add('playing');
+            
+            // Initialize AudioContext if suspended
+            if (ctx.state === 'suspended') {
+                ctx.resume();
+            }
+
+            nextNoteTime = ctx.currentTime + SCHEDULE_AHEAD_TIME;
+            currentStep = 0;
+            scheduler();
+        }
+
+        function stopSequencer() {
+            isPlaying = false;
+            playBtn.textContent = "Play";
+            playBtn.classList.remove('playing');
+            cancelAnimationFrame(timerID);
+        }
+
+        /**
+         * UI GENERATION
+         */
+        function createGrid() {
+            const rows = [
+                { name: 'Bass', pattern: bassPattern, color: 'var(--neon-cyan)' },
+                { name: 'Arp', pattern: arpPattern, color: 'var(--neon-pink)' },
+                { name: 'Kick', pattern: kickPattern, color: 'var(--neon-purple)' },
+                { name: 'Snare', pattern: snarePattern, color: 'var(--neon-cyan)' }
+            ];
+
+            rows.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.style.display = 'grid';
+                rowDiv.style.gridTemplateColumns = `repeat(${STEPS}, 1fr)`;
+                rowDiv.style.gap = '4px';
+                rowDiv.style.marginTop = '5px';
+
+                row.pattern.forEach((isActive, index) => {
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = 'step';
+                    if (isActive) stepDiv.classList.add('active');
+                    stepDiv.onclick = () => {
+                        stepDiv.classList.toggle('active');
+                        // Update pattern in memory
+                        row.pattern[index] = stepDiv.classList.contains('active');
+                    };
+                    rowDiv.appendChild(stepDiv);
+                });
+                gridContainer.appendChild(rowDiv);
+            });
+        }
+
+        /**
+         * VISUALIZER (Canvas)
+         */
+        const canvas = document.getElementById('visualizer');
+        const canvasCtx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawVisualizer() {
+            requestAnimationFrame(drawVisualizer);
+
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteTimeDomainData(dataArray);
+
+            canvasCtx.fillStyle = 'rgba(5, 5, 16, 0.2)'; // Fade effect
+            canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+            canvasCtx.lineWidth = 2;
+            canvasCtx.strokeStyle = '#00f3ff';
+            canvasCtx.shadowBlur = 10;
+            canvasCtx.shadowColor = '#00f3ff';
+
+            canvasCtx.beginPath();
+
+            const sliceWidth = canvas.width * 1.0 / bufferLength;
+            let x = 0;
+
+            for (let i = 0; i < bufferLength; i++) {
+                const v = dataArray[i] / 128.0;
+                const y = v * canvas.height / 2;
+
+                if (i === 0) {
+                    canvasCtx.moveTo(x, y);
+                } else {
+                    canvasCtx.lineTo(x, y);
+                }
+
+                x += sliceWidth;
+            }
+
+            canvasCtx.lineTo(canvas.width, canvas.height / 2);
+            canvasCtx.stroke();
+        }
+
+        /**
+         * EVENT LISTENERS
+         */
+        playBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                stopSequencer();
+            } else {
+                startSequencer();
+            }
+        });
+
+        bpmSlider.addEventListener('input', (e) => {
+            bpm = parseInt(e.target.value);
+            bpmValue.textContent = bpm;
+        });
+
+        // Initialize
+        createGrid();
+        drawVisualizer();
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smaragd-Gold Plasma</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#03130c; font-family:Georgia, serif; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #ui {
+    position:fixed; top:18px; left:18px; z-index:10;
+    background:rgba(3,20,13,0.72); border:1px solid rgba(212,175,55,0.45);
+    border-radius:12px; padding:16px 18px; color:#e9e2c8; backdrop-filter:blur(8px);
+    box-shadow:0 8px 32px rgba(0,0,0,0.5); min-width:250px;
+  }
+  #ui h1 { font-size:15px; letter-spacing:2px; color:#d4af37; text-transform:uppercase; margin-bottom:12px; font-weight:normal; }
+  .row { margin:10px 0; }
+  .row label { display:flex; justify-content:space-between; font-size:12px; letter-spacing:1px; margin-bottom:5px; color:#bfe6cf; }
+  .row label span { color:#d4af37; }
+  input[type=range] { width:100%; accent-color:#d4af37; cursor:pointer; }
+  #fps { margin-top:10px; font-size:12px; letter-spacing:1px; color:#7fe0a8; border-top:1px solid rgba(212,175,55,0.3); padding-top:10px; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="ui">
+  <h1>Smaragd · Gold</h1>
+  <div class="row">
+    <label>Geschwindigkeit <span id="speedVal">1.0</span></label>
+    <input type="range" id="speed" min="0" max="3" step="0.05" value="1">
+  </div>
+  <div class="row">
+    <label>Komplexität <span id="compVal">5</span></label>
+    <input type="range" id="complexity" min="1" max="8" step="1" value="5">
+  </div>
+  <div id="fps">FPS: --</div>
+</div>
+<script>
+const canvas = document.getElementById('gl');
+const gl = canvas.getContext('webgl2', { antialias:false, alpha:false });
+if (!gl) { document.body.innerHTML = '<p style="color:#fff;padding:2em">WebGL2 nicht verfügbar.</p>'; throw new Error('no webgl2'); }
+
+const vs = `#version 300 es
+layout(location=0) in vec2 aPos;
+void main(){ gl_Position = vec4(aPos,0.0,1.0); }`;
+
+const fs = `#version 300 es
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uComplexity;
+out vec4 outColor;
+
+float hash(vec2 p){
+  p = fract(p*vec2(123.34, 456.21));
+  p += dot(p, p+45.32);
+  return fract(p.x*p.y);
+}
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f*f*(3.0-2.0*f);
+  float a = hash(i), b = hash(i+vec2(1,0)), c = hash(i+vec2(0,1)), d = hash(i+vec2(1,1));
+  return mix(mix(a,b,u.x), mix(c,d,u.x), u.y);
+}
+float fbm(vec2 p, float oct){
+  float v = 0.0, amp = 0.5, sum = 0.0;
+  for(int i=0;i<8;i++){
+    if(float(i) >= oct) break;
+    v += amp*noise(p);
+    sum += amp;
+    p = p*2.03 + vec2(17.3, 9.1);
+    amp *= 0.5;
+  }
+  return v/sum;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5*uRes)/min(uRes.x,uRes.y);
+  float t = uTime*0.35;
+  float oct = uComplexity;
+
+  vec2 p = uv*2.6;
+  vec2 q = vec2(
+    fbm(p + vec2(0.0, t*0.6), oct),
+    fbm(p + vec2(5.2, 1.3) - vec2(t*0.4, 0.0), oct)
+  );
+  vec2 r = vec2(
+    fbm(p + 2.2*q + vec2(1.7, 9.2) + t*0.25, oct),
+    fbm(p + 2.2*q + vec2(8.3, 2.8) - t*0.2, oct)
+  );
+  float f = fbm(p + 2.6*r, oct);
+
+  float rays = 0.5 + 0.5*sin(atan(uv.y, uv.x)*6.0 + t*0.8 + f*4.0);
+  f = f*0.75 + rays*0.25;
+
+  vec3 emerald = vec3(0.02, 0.32, 0.18);
+  vec3 emeraldHi = vec3(0.10, 0.75, 0.42);
+  vec3 gold = vec3(0.83, 0.62, 0.18);
+  vec3 goldHi = vec3(1.0, 0.88, 0.45);
+
+  vec3 col = mix(emerald, emeraldHi, smoothstep(0.15, 0.75, f));
+  float goldMask = smoothstep(0.55, 0.95, f + 0.35*r.x - 0.2*q.y);
+  col = mix(col, mix(gold, goldHi, smoothstep(0.6,1.0,f)), goldMask);
+
+  float vignette = smoothstep(1.35, 0.25, length(uv));
+  col *= 0.35 + 0.65*vignette;
+  col += goldHi * pow(max(0.0, f-0.72), 2.0) * 1.6;
+
+  outColor = vec4(col, 1.0);
+}`;
+
+function compile(type, src){
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'aPos');
+gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+const uRes = gl.getUniformLocation(prog, 'uRes');
+const uTime = gl.getUniformLocation(prog, 'uTime');
+const uComplexity = gl.getUniformLocation(prog, 'uComplexity');
+
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(innerWidth * dpr);
+  canvas.height = Math.floor(innerHeight * dpr);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const speedEl = document.getElementById('speed');
+const compEl = document.getElementById('complexity');
+const speedVal = document.getElementById('speedVal');
+const compVal = document.getElementById('compVal');
+const fpsEl = document.getElementById('fps');
+speedEl.addEventListener('input', () => speedVal.textContent = parseFloat(speedEl.value).toFixed(2));
+compEl.addEventListener('input', () => compVal.textContent = compEl.value);
+
+let simTime = 0, last = performance.now();
+let frames = 0, fpsTime = performance.now();
+
+function loop(now){
+  const dt = Math.min((now - last)/1000, 0.1);
+  last = now;
+  simTime += dt * parseFloat(speedEl.value);
+
+  gl.uniform2f(uRes, canvas.width, canvas.height);
+  gl.uniform1f(uTime, simTime);
+  gl.uniform1f(uComplexity, parseFloat(compEl.value));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  frames++;
+  if(now - fpsTime >= 500){
+    fpsEl.textContent = 'FPS: ' + Math.round(frames * 1000 / (now - fpsTime));
+    frames = 0; fpsTime = now;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

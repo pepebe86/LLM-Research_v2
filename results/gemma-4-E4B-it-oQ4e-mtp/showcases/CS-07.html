@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGL Plasma Landscape</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000;
+            font-family: monospace;
+            color: #fff;
+        }
+        canvas {
+            display: block;
+        }
+        #controls {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 300px;
+            z-index: 10;
+        }
+        .control-group {
+            margin-bottom: 10px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #FFD700; /* Gold */
+            cursor: pointer;
+        }
+        #fps {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 1.2em;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="glCanvas"></canvas>
+
+    <div id="controls">
+        <h3>Plasma Controls</h3>
+        <div class="control-group">
+            <label for="speedRange">Speed: <span id="speedValue">0.5</span></label>
+            <input type="range" id="speedRange" min="0" max="2" step="0.01" value="0.5">
+        </div>
+        <div class="control-group">
+            <label for="complexityRange">Complexity (Scale): <span id="complexityValue">1.0</span></label>
+            <input type="range" id="complexityRange" min="0.1" max="5.0" step="0.1" value="1.0">
+        </div>
+    </div>
+
+    <div id="fps">FPS: 0</div>
+
+    <script>
+        // --- GLSL Shaders ---
+
+        // Vertex Shader: Simple pass-through for a fullscreen quad
+        const vsSource = `
+            #version 300 es
+            in vec4 aPosition;
+            void main() {
+                gl_Position = aPosition;
+            }
+        `;
+
+        // Fragment Shader: Raymarching/Noise simulation for plasma
+        const fsSource = `
+            #version 300 es
+            precision highp float;
+
+            uniform float u_time;
+            uniform float u_speed;
+            uniform float u_complexity;
+            uniform vec2 u_resolution;
+
+            out vec4 fragColor;
+
+            // Hash function for pseudo-randomness
+            vec2 hash22(vec2 p) {
+                vec2 k = fract(vec2(p.xy) * 0.99);
+                k += dot(k, vec2(12.9, 7.8));
+                return fract(sin(k) * 43758.5453);
+            }
+
+            // Simplex/Perlin-like noise function (simplified)
+            float noise(vec2 p) {
+                vec2 i = floor(p);
+                vec2 f = fract(p);
+                vec2 u = f * f * (3.0 - 2.0 * f);
+
+                vec2 p0 = hash22(i + vec2(0.0, 0.0));
+                vec2 p1 = hash22(i + vec2(1.0, 0.0));
+                vec2 p2 = hash22(i + vec2(0.0, 1.0));
+                vec2 p3 = hash22(i + vec2(1.0, 1.0));
+
+                float n0 = dot(p0, f - vec2(0.0, 0.0));
+                float n1 = dot(p1, f - vec2(1.0, 0.0));
+                float n2 = dot(p2, f - vec2(0.0, 1.0));
+                float n3 = dot(p3, f - vec2(1.0, 1.0));
+
+                return mix(mix(n0, n1, u.x), mix(n2, n3, u.x), u.y);
+            }
+
+            // Fluid simulation function (using noise and time)
+            float fluid_field(vec2 p) {
+                // Scale the coordinates by complexity
+                vec2 scaled_p = p * u_complexity;
+
+                // Add time offset for movement
+                scaled_p += vec2(u_time * u_speed * 0.1, u_time * u_speed * 0.05);
+
+                // Combine multiple noise layers for organic structure
+                float n1 = noise(scaled_p);
+                float n2 = noise(scaled_p * 2.0);
+                float n3 = noise(scaled_p * 4.0);
+
+                // Use a combination and smooth step to create the plasma effect
+                float value = (n1 * 0.5 + n2 * 0.3 + n3 * 0.2);
+                
+                // Apply a smooth transition (like a sigmoid or smoothstep)
+                return smoothstep(0.3, 0.7, value);
+            }
+
+            void main() {
+                // Normalized coordinates (0 to 1)
+                vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+                
+                // Center the coordinates
+                vec2 p = uv * 2.0 - 1.0;
+
+                // Calculate the fluid field value
+                float field = fluid_field(p);
+
+                // Color mapping: Emerald Green and Gold
+                vec3 color;
+                
+                // Use the field value to interpolate between colors
+                // Field value near 0.5 is the "plasma core"
+                float intensity = abs(field - 0.5) * 2.0; // 0.0 to 1.0
+                
+                // Emerald Green (0, 1.0, 0)
+                vec3 emerald = vec3(0.1, 0.8, 0.1); 
+                // Gold (1.0, 0.7, 0.0)
+                vec3 gold = vec3(0.9, 0.7, 0.0); 
+
+                // Interpolate based on intensity
+                color = mix(emerald, gold, intensity);
+
+                // Add subtle glow/darkness based on the field value
+                color *= (0.5 + field * 0.5);
+
+                fragColor = vec4(color, 1.0);
+            }
+        `;
+
+        // --- WebGL Setup and Logic ---
+
+        let gl;
+        let program;
+        let uniforms = {};
+        let startTime = performance.now();
+        let lastTime = startTime;
+        let frameCount = 0;
+        let fps = 0;
+
+        const canvas = document.getElementById('glCanvas');
+        const speedRange = document.getElementById('speedRange');
+        const complexityRange = document.getElementById('complexityRange');
+        const speedValueSpan = document.getElementById('speedValue');
+        const complexityValueSpan = document.getElementById('complexityValue');
+        const fpsDisplay = document.getElementById('fps');
+
+        function initWebGL() {
+            gl = canvas.getContext('webgl2');
+            if (!gl) {
+                alert("WebGL 2 not supported. Please use a modern browser.");
+                return;
+            }
+
+            // 1. Compile Shaders
+            const vertexShader = createShader(gl, gl.VERTEX_SHADER, vsSource);
+            const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
+
+            program = gl.createProgram();
+            gl.attachShader(program, vertexShader);
+            gl.attachShader(program, fragmentShader);
+            gl.linkProgram(program);
+
+            if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+                console.error("Could not initialize shader program:", gl.getProgramInfoLog(program));
+                return;
+            }
+
+            gl.useProgram(program);
+
+            // 2. Setup Fullscreen Quad (Vertices)
+            const positions = new Float32Array([
+                -1.0, -1.0,
+                 1.0, -1.0,
+                -1.0,  1.0,
+                -1.0,  1.0,
+                 1.0, -1.0,
+                 1.0,  1.0,
+            ]);
+            const positionBuffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+
+            // 3. Get Attribute and Uniform Locations
+            const positionLoc = gl.getAttribLocation(program, 'aPosition');
+            gl.enableVertexAttribArray(positionLoc);
+            gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
+
+            uniforms.u_time = gl.getUniformLocation(program, 'u_time');
+            uniforms.u_speed = gl.getUniformLocation(program, 'u_speed');
+            uniforms.u_complexity = gl.getUniformLocation(program, 'u_complexity');
+            uniforms.u_resolution = gl.getUniformLocation(program, 'u_resolution');
+
+            // 4. Handle Resizing
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // 5. Initialize Controls
+            speedRange.addEventListener('input', updateUniforms);
+            complexityRange.addEventListener('input', updateUniforms);
+
+            // Start the loop
+            requestAnimationFrame(renderLoop);
+        }
+
+        function createShader(gl, type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                console.error("Shader compilation failed:", gl.getShaderInfoLog(shader));
+                gl.deleteShader(shader);
+                return null;
+            }
+            return shader;
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            // Update resolution uniform
+            gl.uniform2f(uniforms.u_resolution, canvas.width, canvas.height);
+        }
+
+        function updateUniforms() {
+            const speed = parseFloat(speedRange.value);
+            const complexity = parseFloat(complexityRange.value);
+
+            // Update JS state
+            uniforms.u_speed = speed;
+            uniforms.u_complexity = complexity;
+
+            // Update UI display
+            speedValueSpan.textContent = speed.toFixed(2);
+            complexityValueSpan.textContent = complexity.toFixed(1);
+        }
+
+        function renderLoop(currentTime) {
+            const deltaTime = (currentTime - lastTime) / 1000; // seconds
+            lastTime = currentTime;
+
+            // --- FPS Calculation ---
+            frameCount++;
+            if (currentTime - startTime > 1000) {
+                fps = Math.round(frameCount / ((currentTime - startTime) / 1000));
+                fpsDisplay.textContent = `FPS: ${fps}`;
+                frameCount = 0;
+                startTime = currentTime;
+            }
+
+            // --- Rendering ---
+            gl.clear(gl.COLOR_BUFFER_BIT);
+
+            // Update time uniform
+            const time = (currentTime - startTime) / 1000;
+            gl.uniform1f(uniforms.u_time, time);
+
+            // Draw the quad
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        // Initialize everything when the page loads
+        window.onload = initWebGL;
+    </script>
+</body>
+</html>

@@ -1,0 +1,432 @@
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalBench Studio</title>
+    <style>
+        :root {
+            --bg-dark: #1e1e2e;
+            --bg-card: #252536;
+            --accent-amber: #FFA500;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            padding: 20px;
+        }
+        .hero {
+            background: linear-gradient(135deg, #0f0f1a 0%, #1e1e2e 100%);
+            padding: 40px 20px;
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            color: var(--accent-amber);
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: #ccc;
+        }
+        .kpi-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .kpi-card {
+            background: var(--bg-card);
+            padding: 20px;
+            rounded: 10px;
+            flex: 1;
+            margin-right: 15px;
+            text-align: center;
+        }
+        .kpi-card:last-child {
+            margin-right: 0;
+        }
+        .kpi-card h3 {
+            color: #ccc;
+            font-size: 1rem;
+        }
+        .kpi-card h2 {
+            color: var(--accent-amber);
+            font-size: 2rem;
+        }
+        .kpi-card p {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        .filter-section {
+            margin-top: 20px;
+        }
+        .filter-section h2 {
+            margin-bottom: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+        th {
+            background: #3a3a4a;
+            cursor: pointer;
+        }
+        th:hover {
+            background: #4a4a5a;
+        }
+        tr:nth-child(even) {
+            background: #2d2d3d;
+        }
+        tr:hover {
+            background: #3a3a4a;
+        }
+        .sort-indicator {
+            margin-left: 5px;
+        }
+        @media (max-width: 768px) {
+            .kpi-container {
+                flex-direction: column;
+            }
+            .kpi-card {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>LocalBench Studio</h1>
+        <p>KI-Benchmark-Übersicht für lokale Benchmarks</p>
+    </div>
+
+    <div class="kpi-container">
+        <div class="kpi-card">
+            <h3>Modelle</h3>
+            <h2>12</h2>
+            <p>aktive Modelle</p>
+        </div>
+        <div class="kpi-card">
+            <h3>Tests</h3>
+            <h2>48</h2>
+            <p>gegenüberstellte Tests</p>
+        </div>
+        <div class="kpi-card">
+            <h3>Beste Performance</h3>
+            <h2>98%</h2>
+            <p>Performance-Maximum</p>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <h2>Testergebnisse</h2>
+        <table id="benchmarkTable">
+            <thead>
+                <tr>
+                    <th data-sort="model">Model</th>
+                    <th data-sort="accuracy">Accuracy</th>
+                    <th data-sort="speed">Speed (ms)</th>
+                    <th data-sort="accuracy">Accuracy</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td>GPT-3</td><td>95%</td><td>120</td><td>88%</td></tr>
+                <tr><td>GPT-4</td><td>98%</td><td>150</td><td>92%</td></tr>
+                <tr><td>GPT-3.5</td><td>92%</td><td>100</td><td>85%</td></tr>
+                <tr><td>GPT-4 Turbo</td><td>97%</td><td>130</td><td>95%</td></tr>
+                <tr><td>GPT-3.5 Turbo</td><td>90%</td><td>110</td><td>87%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3.5 G</td><td>89%</td><td>125</td><td>86%</td></tr>
+                <tr><td>GPT-3

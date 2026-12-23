@@ -1,0 +1,172 @@
+<svg viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Farbverläufe für Atmosphäre und Tiefe -->
+    <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#050510;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#1a1a40;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2d2d60;stop-opacity:1" />
+    </linearGradient>
+
+    <linearGradient id="deskGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a1a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0d0d0d;stop-opacity:1" />
+    </linearGradient>
+
+    <radialGradient id="holoGlow" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+      <stop offset="0%" style="stop-color:#00ffff;stop-opacity:0.8" />
+      <stop offset="40%" style="stop-color:#0088ff;stop-opacity:0.4" />
+      <stop offset="100%" style="stop-color:#00ffff;stop-opacity:0" />
+    </radialGradient>
+
+    <linearGradient id="screenGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#001133;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#000000;stop-opacity:1" />
+    </linearGradient>
+
+    <!-- Filter für Leuchteffekte -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- HINTERGRUND: Fenster und Skyline -->
+  <g id="background">
+    <!-- Fenster Rahmen -->
+    <rect x="100" y="50" width="1000" height="500" fill="#111" stroke="#333" stroke-width="10"/>
+    <rect x="600" y="50" width="10" height="500" fill="#111"/>
+    <rect x="100" y="300" width="1000" height="10" fill="#111"/>
+    
+    <!-- Nachthimmel -->
+    <rect x="110" y="60" width="980" height="480" fill="url(#skyGradient)" />
+    
+    <!-- Sterne -->
+    <circle cx="200" cy="150" r="1.5" fill="white" opacity="0.8"/>
+    <circle cx="350" cy="100" r="1" fill="white" opacity="0.6"/>
+    <circle cx="800" cy="200" r="2" fill="white" opacity="0.9"/>
+    <circle cx="900" cy="120" r="1" fill="white" opacity="0.7"/>
+    <circle cx="500" cy="300" r="1.5" fill="white" opacity="0.5"/>
+    <circle cx="150" cy="400" r="1" fill="white" opacity="0.6"/>
+    <circle cx="950" cy="350" r="1.5" fill="white" opacity="0.8"/>
+    
+    <!-- Skyline Silhouette -->
+    <path d="M110 540 L110 450 L150 450 L150 380 L200 380 L200 480 L250 480 L250 400 L300 400 L300 540 L350 540 L350 420 L400 420 L400 540 L500 540 L500 350 L550 350 L550 540 L650 540 L650 300 L700 300 L700 540 L800 540 L800 400 L850 400 L850 540 L900 540 L900 450 L950 450 L950 540 L1090 540 Z" fill="#050510" opacity="0.8"/>
+    
+    <!-- Fenster Reflexion -->
+    <path d="M110 60 L1090 60 L1090 540 L110 540 Z" fill="url(#skyGradient)" opacity="0.1"/>
+  </g>
+
+  <!-- MITTELGUND: Schreibtisch und Hardware -->
+  <g id="midground">
+    <!-- Tischplatte (Perspektivisch) -->
+    <path d="M50 550 L1150 550 L1100 750 L100 750 Z" fill="url(#deskGradient)" stroke="#222" stroke-width="2"/>
+    
+    <!-- Monitor -->
+    <rect x="400" y="350" width="400" height="250" rx="5" fill="#111" stroke="#333" stroke-width="2"/>
+    <rect x="410" y="360" width="380" height="230" fill="url(#screenGradient)"/>
+    <!-- Monitor Standfuß -->
+    <path d="M580 600 L620 600 L600 650 Z" fill="#222"/>
+    <rect x="550" y="650" width="100" height="10" fill="#222"/>
+    
+    <!-- Monitor Inhalt (Code/Data) -->
+    <g opacity="0.7">
+      <rect x="430" y="380" width="20" height="5" fill="#00ff00"/>
+      <rect x="460" y="380" width="50" height="5" fill="#00ff00"/>
+      <rect x="430" y="395" width="80" height="5" fill="#00ff00"/>
+      <rect x="430" y="410" width="150" height="5" fill="#00ff00"/>
+      <rect x="430" y="425" width="100" height="5" fill="#00ff00"/>
+      <rect x="430" y="440" width="60" height="5" fill="#00ff00"/>
+      <rect x="430" y="455" width="120" height="5" fill="#00ff00"/>
+      <rect x="430" y="470" width="40" height="5" fill="#00ff00"/>
+      <!-- Holografische Datenpunkte -->
+      <circle cx="700" cy="450" r="3" fill="#00ffff" filter="url(#glow)"/>
+      <circle cx="720" cy="480" r="2" fill="#00ffff" filter="url(#glow)"/>
+      <circle cx="680" cy="500" r="4" fill="#00ffff" filter="url(#glow)"/>
+    </g>
+
+    <!-- Tastatur -->
+    <rect x="450" y="620" width="300" height="60" rx="2" fill="#1a1a1a" stroke="#333"/>
+    <!-- Tasten -->
+    <g fill="#333">
+      <rect x="460" y="630" width="15" height="10" rx="1"/>
+      <rect x="480" y="630" width="15" height="10" rx="1"/>
+      <rect x="500" y="630" width="15" height="10" rx="1"/>
+      <rect x="520" y="630" width="15" height="10" rx="1"/>
+      <rect x="540" y="630" width="15" height="10" rx="1"/>
+      <rect x="560" y="630" width="15" height="10" rx="1"/>
+      <rect x="580" y="630" width="15" height="10" rx="1"/>
+      <rect x="600" y="630" width="15" height="10" rx="1"/>
+      <rect x="620" y="630" width="15" height="10" rx="1"/>
+      <rect x="640" y="630" width="15" height="10" rx="1"/>
+      <rect x="660" y="630" width="15" height="10" rx="1"/>
+      <rect x="680" y="630" width="15" height="10" rx="1"/>
+      <rect x="700" y="630" width="15" height="10" rx="1"/>
+      <rect x="460" y="650" width="15" height="10" rx="1"/>
+      <rect x="480" y="650" width="15" height="10" rx="1"/>
+      <rect x="500" y="650" width="15" height="10" rx="1"/>
+      <rect x="520" y="650" width="15" height="10" rx="1"/>
+      <rect x="540" y="650" width="15" height="10" rx="1"/>
+      <rect x="560" y="650" width="15" height="10" rx="1"/>
+      <rect x="580" y="650" width="15" height="10" rx="1"/>
+      <rect x="600" y="650" width="15" height="10" rx="1"/>
+      <rect x="620" y="650" width="15" height="10" rx="1"/>
+      <rect x="640" y="650" width="15" height="10" rx="1"/>
+      <rect x="660" y="650" width="15" height="10" rx="1"/>
+      <rect x="680" y="650" width="15" height="10" rx="1"/>
+      <rect x="700" y="650" width="15" height="10" rx="1"/>
+    </g>
+  </g>
+
+  <!-- VORDERGRUND: Der KI-Kern und Kabel -->
+  <g id="foreground">
+    <!-- Kabelverbindungen -->
+    <path d="M400 450 Q 350 500 300 550" stroke="#222" stroke-width="4" fill="none"/>
+    <path d="M400 450 Q 350 500 300 550" stroke="#00ffff" stroke-width="1" fill="none" opacity="0.5" stroke-dasharray="5,5"/>
+    
+    <path d="M800 450 Q 850 500 900 550" stroke="#222" stroke-width="4" fill="none"/>
+    <path d="M800 450 Q 850 500 900 550" stroke="#ff00ff" stroke-width="1" fill="none" opacity="0.5" stroke-dasharray="5,5"/>
+
+    <!-- Der autonome KI-Kern (Hologramm) -->
+    <g transform="translate(600, 450)">
+      <!-- Äußerer Ring -->
+      <ellipse cx="0" cy="0" rx="120" ry="40" fill="none" stroke="#00ffff" stroke-width="2" opacity="0.6" transform="rotate(15)"/>
+      <ellipse cx="0" cy="0" rx="120" ry="40" fill="none" stroke="#00ffff" stroke-width="2" opacity="0.6" transform="rotate(-15)"/>
+      
+      <!-- Innerer Ring -->
+      <ellipse cx="0" cy="0" rx="80" ry="30" fill="none" stroke="#ff00ff" stroke-width="2" opacity="0.8" transform="rotate(45)"/>
+      <ellipse cx="0" cy="0" rx="80" ry="30" fill="none" stroke="#ff00ff" stroke-width="2" opacity="0.8" transform="rotate(-45)"/>
+      
+      <!-- Der Kern selbst -->
+      <circle cx="0" cy="0" r="20" fill="url(#holoGlow)" filter="url(#softGlow)"/>
+      <circle cx="0" cy="0" r="10" fill="#fff" opacity="0.9"/>
+      
+      <!-- Datenströme -->
+      <path d="M-20 0 L-60 0" stroke="#00ffff" stroke-width="1" opacity="0.5">
+        <animate attributeName="stroke-dashoffset" from="0" to="20" dur="1s" repeatCount="indefinite"/>
+      </path>
+      <path d="M20 0 L60 0" stroke="#ff00ff" stroke-width="1" opacity="0.5">
+        <animate attributeName="stroke-dashoffset" from="0" to="20" dur="1s" repeatCount="indefinite"/>
+      </path>
+    </g>
+
+    <!-- Werkzeug auf dem Tisch -->
+    <g transform="translate(150, 650)">
+      <rect x="0" y="0" width="80" height="10" rx="2" fill="#444" transform="rotate(-10)"/>
+      <rect x="70" y="-5" width="10" height="20" rx="2" fill="#666" transform="rotate(-10)"/>
+    </g>
+    
+    <!-- Lichtreflexion auf dem Tisch -->
+    <ellipse cx="600" cy="580" rx="150" ry="40" fill="url(#holoGlow)" opacity="0.15" filter="url(#softGlow)"/>
+  </g>
+</svg>

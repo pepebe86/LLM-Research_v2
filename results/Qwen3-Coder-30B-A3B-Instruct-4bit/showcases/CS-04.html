@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" contentcontent="width=devicewidth, initial-scale=1.0">
+    <title>Neon Asteroid Defender</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+        canvas {
+            display: block;
+            cursor: none;
+        }
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #0ff;
+            text-align: center;
+        }
+        #startScreen h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+        }
+        #startScreen p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        #startScreen button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background: #ff00ff;
+            color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 5px;
+    transition: all 0.3s;
+}
+#startScreen button:hover {
+    background: #ff00ff;
+    transform: scale(1.05);
+}
+#gameOverScreen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #0ff;
+}
+#gameOverScreen h1 {
+    font-size: 3em;
+    color: #ff00ff;
+    text-shadow: 0 0 10px #ff00ff;
+}
+#gameOverScreen p {
+    font-size: 1.2em;
+    margin-bottom: 30px;
+}
+#gameOverScreen button {
+    padding: 15px 30px;
+    font-size: 1.2em;
+    background: #ff00ff;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 5px;
+    transition: all 0.3s;
+}
+#gameOverScreen button:hover {
+    background: #ff00ff;
+    transform: scale(1.05);
+}
+#scoreDisplay {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: #0ff;
+    font-size: 1.2em;
+}
+#healthDisplay {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: #0ff;
+    font-size: 1.2em;
+}
+#instructions {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    color: #0ff;
+    font-size: 1em;
+}
+#gameContainer {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        <div id="startScreen">
+            <h1>NEON ASTEROID DEFENDER</h1>
+            <p>Protect your ship from incoming asteroids</p>
+            <button id="startButton">START GAME</button>
+        </div>
+        <div id="gameOverScreen">
+            <h1>GAME OVER</h1>
+            <p id="finalScore">Score: 0</p>
+            <button id="restartButton">PLAY AGAIN</button>
+        </div>
+        <div id="scoreDisplay">Score: 0</div>
+        <div id="healthDisplay">Health: 100</div>
+        <div id="instructions">
+            Move: Arrow Keys or WASD<br>
+            Shoot: Spacebar
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Set canvas size to window size
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Game state
+        let gameRunning = false;
+        let score = 0;
+        let health = 100;
+        let keys = {};
+        let particles = [];
+        let asteroids = [];
+        let bullets = [];
+        let player = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            width: 40,
+            height: 40,
+            speed: 5,
+            color: '#0ff',
+            angle: 0
+        };
+
+        // Start screen event listener
+        document.getElementById('startButton').addEventListener('click', startGame);
+        document.getElementById('restartButton').addEventListener('click', restartGame);
+
+        // Keyboard input handling
+        window.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Start game function
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            gameRunning = true;
+            score = 0;
+            health = 100;
+            updateScoreDisplay();
+            updateHealthDisplay();
+            asteroids = [];
+            bullets = [];
+            player.x = canvas.width / 2;
+            player.y = canvas.height / 2;
+            generateAasteroids();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Restart game function
+        function restartGame() {
+            document.getElementById('gameOverScreen').style.display = 'none';
+            gameRunning = true;
+            score = 0;
+            health = 100;
+            updateScoreDisplay();
+            updateHealthDisplay();
+            asteroids = [];
+            bullets = [];
+            player.x = canvas.width / 2;
+            player.y = canvas.height / 2;
+            generateAasteroids();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Generate asteroids
+        function generateAasteroids() {
+            for (let i = 0; i < 5; i++) {
+                let x, y;
+                do {
+                    x = Math.random() * canvas.width;
+                    y = Math.random() * canvas.height;
+                } while (Math.sqrt((x - canvas.width/2) ** 2 + (y - canvas.height/2) ** 2) < 100);
+                asteroids.push({
+                    x: x,
+                    y: y,
+                    size: Math.random() * 30 + 20,
+                    speed: Math.random() * 2 + 1,
+                    angle: Math.atan2(canvas.height/2 - y, canvas.width/2 - x),
+                    color: '#ff00ff'
+                });
+            }
+        }
+
+        // Update score display
+        function updateScoreDisplay() {
+            document.getElementById('scoreDisplay').textContent = `Score: ${score}`;
+        }
+
+        // Update health display
+        function updateHealthDisplay() {
+            document.getElementById('healthDisplay').textContent = `Health: ${health}`;
+        }
+
+        // Create particle effect
+        function createParticle(x, y, color) {
+            for (let i = 0; i < 10; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    size: Math.random() * 3 + 1,
+                    speedX: (Math.random() - 0.5) * 4,
+                    speedY: (Math.random() - 0.5) * 4,
+                    color: color,
+                    life: 20
+                });
+            }
+        }
+
+        // Create bullet
+        function createBullet() {
+            bullets.push({
+                x: player.x,
+                y: player.y,
+                width: 4,
+                height: 10,
+                speed: 10,
+                color: '#0ff'
+            });
+        }
+
+        // Update game state
+        function update() {
+            // Player movement
+            if (keys['ArrowUp'] || keys['w'] || keys['w']) {
+                player.y -= player.speed;
+            }
+            if (keys['ArrowLeft'] || keys['a']) {
+                player.x -= player.speed;
+            }
+            if (keys['ArrowRight'] || keys['d']) {
+                player.x += player.speed;
+            }
+            if (keys['ArrowDown'] || keys['s']) {
+                player.y += player.speed;
+            }
+
+            // Keep player on screen
+            if (player.x < 0) player.x = 0;
+            if (player.x > canvas.width) player.x = canvas.width;
+            if (player.y < 0) player.y = 0;
+            if (player.y > canvas.height) player.y = canvas.height;
+
+            // Player shooting
+            if (keys[' '] && bullets.length < 5) {
+                createBullet();
+            }
+
+            // Update bullets
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                bullets[i].y -= bullets[i].speed;
+                if (bullets[i].y < 0) {
+                    bullets.splice(i, 1);
+                }
+            }
+
+            // Update asteroids
+            for (let i = asteroids.length - 1; i >= 0; i--) {
+                asteroids[i].x += Math.cos(asteroids[i].angle) * asteroids[i].speed;
+                asteroids[i].y += Math.sin(asteroids[i].angle) * asteroids[i].speed;
+
+                // Wrap around screen
+                if (asteroids[i].x < -50) asteroids[i].x = canvas.width + 50;
+                if (asteroids[i].y < -50) asteroids[i].y = canvas.height + 50;
+
+                // Check collision with player
+                const dx = player.x - asteroids[i].x;
+                const dy = player.y - asteroids[i].y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < player.width/2 + asteroids[i].size) {
+                    health -= 10;
+                    createParticle(player.x, player.y, '#ff00ff');
+                    if (health <= 0) {
+                        gameOver();
+    }
+}
+
+// Check bullet collisions
+for (let j = bullets.length - 1; j >= 0; j--) {
+    const dx = bullets[j].x - asteroids[i].x;
+    const dy = bullets[j].y - asteroids[i].y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    if (distance < asteroids[i].size) {
+        createParticle(asteroids[i].x, asteroids[i].y, '#ff00ff');
+        asteroids.splice(i, 1);
+        bullets.splice(j, 1);
+        score += 10;
+        updateScoreDisplay();
+        break;
+    }
+}
+}
+
+// Update particles
+for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].x += particles[i].speedX;
+    particles[i].y += particles[i].speedY;
+    particles[i].life--;
+    if (particles[i].life <= 0) {
+        particles.splice(i, 1);
+    }
+}
+
+// Generate new asteroids if needed
+if (asteroids.length < 5) {
+    generateAasteroids();
+}
+}
+
+// Draw game elements
+function render() {
+    // Clear canvas
+    ctx.fillStyle = 'black';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw stars
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 100; i++) {
+        const x = (i * 137) % canvas.width;
+        const y = (i * 97) % canvas.height;
+        ctx.fillRect(x, y, 1, 1);
+    }
+
+    // Draw player
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(player.angle);
+    ctx.fillStyle = player.color;
+    ctx.beginPath();
+    ctx.moveTo(0, -player.width/2);
+    ctx.lineTo(-player.width/2, player.height/2);
+    ctx.lineTo(0, player.height/4);
+    ctx.lineTo(player.width/2, player.height/2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Draw bullets
+    for (let i = 0; i < bullets.length; i++) {
+        ctx.fillStyle = '#0ff';
+        ctx.fillRect(bullets[i].x - bullets[i].width/2, bullets[i].y, bullets[i].width, bullets[i].height);
+    }
+
+    // Draw asteroids
+    for (let i = 0; i < asteroids.length; i++) {
+        ctx.fillStyle = asteroids[i].color;
+        ctx.beginPath();
+        ctx.arc(asteroids[i].x, asteroids[i].y, asteroids[i].size, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // Draw particles
+    for (let i = 0; i < particles.length; i++) {
+        ctx.fillStyle = particles[i].color;
+        ctx.fillRect(particles[i].x, particles[i].y, particles[i].size, particles[i].size);
+    }
+}
+
+// Game over function
+function gameOver() {
+    gameRunning = false;
+    document.getElementById('finalScore').textContent = `Score: ${score}`;
+    document.getElementById('gameOverScreen').style.display = 'flex';
+}
+
+// Game loop
+function gameLoop() {
+    if (gameRunning) {
+        update();
+        render();
+        requestAnimationFrame(gameLoop);
+    }
+}
+    </script>
+</body>
+</html>

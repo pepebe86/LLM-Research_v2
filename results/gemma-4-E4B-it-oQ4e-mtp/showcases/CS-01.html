@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalBench Studio - KI Benchmark Cockpit</title>
+    <style>
+        /* --- Global Reset & Variables --- */
+        :root {
+            --color-charcoal: #1a1a2e; /* Deep Charcoal */
+            --color-dark-bg: #0f0f1e;
+            --color-accent-amber: #ffb347; /* Warm Amber */
+            --color-accent-emerald: #47e89c; /* Smaragd */
+            --color-text-light: #e0e0e0;
+            --color-text-secondary: #999999;
+            --color-card-bg: #25253e;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--color-dark-bg);
+            color: var(--color-text-light);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        /* --- Layout Structure --- */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* --- Header & Hero Section --- */
+        .hero-section {
+            padding: 40px 0;
+            text-align: center;
+            border-bottom: 1px solid var(--color-card-bg);
+            margin-bottom: 30px;
+        }
+
+        .hero-section h1 {
+            font-size: 2.5em;
+            color: var(--color-accent-emerald);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .hero-section p {
+            color: var(--color-text-secondary);
+            font-size: 1.1em;
+        }
+
+        /* --- KPI Cards --- */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .kpi-card {
+            background-color: var(--color-card-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, background-color 0.3s ease;
+            border-left: 3px solid var(--color-accent-amber);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            background-color: #30304a;
+        }
+
+        .kpi-card h3 {
+            font-size: 1em;
+            color: var(--color-text-secondary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .kpi-card .value {
+            font-size: 2.8em;
+            font-weight: bold;
+            color: var(--color-accent-emerald);
+        }
+
+        .kpi-card .description {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: var(--color-text-secondary);
+        }
+
+        /* --- Data Table Section --- */
+        .data-section {
+            background-color: var(--color-card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .table-controls label {
+            margin-right: 10px;
+            color: var(--color-text-secondary);
+        }
+
+        .table-controls select {
+            padding: 8px 12px;
+            border: 1px solid var(--color-charcoal);
+            background-color: var(--color-charcoal);
+            color: var(--color-text-light);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Table Styling */
+        .benchmark-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .benchmark-table th {
+            background-color: var(--color-charcoal);
+            color: var(--color-accent-amber);
+            padding: 12px 15px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+
+        .benchmark-table td {
+            padding: 15px;
+            border-bottom: 1px solid #333355;
+        }
+
+        .benchmark-table tr:hover {
+            background-color: #2e2e4a;
+        }
+
+        /* Sort Indicator */
+        .benchmark-table th::after {
+            content: '';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8em;
+            opacity: 0.4;
+        }
+        .benchmark-table th.sorted::after {
+            opacity: 1;
+        }
+        .benchmark-table th.sorted.asc::after { content: ' ▲'; }
+        .benchmark-table th.sorted.desc::after { content: ' ▼'; }
+
+        /* --- Responsiveness --- */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .hero-section h1 {
+                font-size: 2em;
+            }
+            .kpi-card .value {
+                font-size: 2em;
+            }
+            .kpi-grid {
+                grid-template-columns: 1fr; /* Stack cards on mobile */
+            }
+            .table-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .table-controls > * {
+                margin-bottom: 10px;
+            }
+            .benchmark-table th, .benchmark-table td {
+                padding: 10px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- HERO SECTION -->
+        <header class="hero-section">
+            <h1>LocalBench Studio</h1>
+            <p>Präzises Cockpit für lokale KI-Modell-Benchmarks. Überwachen Sie Leistung, Effizienz und Ressourcenverbrauch.</p>
+        </header>
+
+        <!-- KPI CARDS -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <h3>Durchschnittliche Genauigkeit (Accuracy)</h3>
+                <div class="value">89.4%</div>
+                <div class="description">Gesamtgenauigkeit über alle getesteten Modelle hinweg.</div>
+            </div>
+            <div class="kpi-card">
+                <h3>Durchsatz (Tokens/Sek)</h3>
+                <div class="value">125</div>
+                <div class="description">Mittelwert des Token-Durchsatzes pro Sekunde.</div>
+            </div>
+            <div class="kpi-card">
+                <h3>Latenz (ms)</h3>
+                <div class="value">45ms</div>
+                <div class="description">Mittlere Antwortzeit des Modells. Ziel: <span style="color: var(--color-accent-emerald);">&lt; 50ms</span></div>
+            </div>
+        </section>
+
+        <!-- DATA TABLE SECTION -->
+        <section class="data-section">
+            <h2>Benchmark-Ergebnisse</h2>
+
+            <div class="table-controls">
+                <div>
+                    <label for="filter-model">Filtern nach Modell:</label>
+                    <select id="filter-model">
+                        <option value="">Alle Modelle</option>
+                        <option value="LLaMA">LLaMA 7B</option>
+                        <option value="Mistral">Mistral 8x226M</option>
+                        <option value="Gemma">Gemma 2B</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="sort-column">Sortieren nach:</label>
+                    <select id="sort-column">
+                        <option value="accuracy">Genauigkeit</option>
+                        <option value="throughput">Durchsatz</option>
+                        <option value="latency">Latenz</option>
+                    </select>
+                </div>
+            </div>
+
+            <table class="benchmark-table">
+                <thead>
+                    <tr>
+                        <th data-column="model" class="sorted asc">Modell</th>
+                        <th data-column="accuracy" class="sorted desc">Genauigkeit (%)</th>
+                        <th data-column="throughput">Durchsatz (T/s)</th>
+                        <th data-column="latency">Latenz (ms)</th>
+                    </tr>
+                </thead>
+                <tbody id="benchmark-tbody">
+                    <!-- Data rows will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </section>
+
+    </div>
+
+    <script>
+        // --- DATA SOURCE ---
+        const benchmarkData = [
+            { model: 'LLaMA', accuracy: 89.4, throughput: 125, latency: 45 },
+            { model: 'Mistral', accuracy: 91.2, throughput: 150, latency: 38 },
+            { model: 'Gemma', accuracy: 85.1, throughput: 110, latency: 52 },
+            { model: 'LLaMA', accuracy: 90.1, throughput: 130, latency: 40 },
+            { model: 'Mistral', accuracy: 92.5, throughput: 165, latency: 35 },
+            { model: 'Gemma', accuracy: 86.0, throughput: 115, latency: 48 }
+        ];
+
+        const tbody = document.getElementById('benchmark-tbody');
+        const filterSelect = document.getElementById('filter-model');
+        const sortSelect = document.getElementById('sort-column');
+        const tableHeaders = document.querySelectorAll('.benchmark-table th');
+
+        let currentSort = { column: 'accuracy', direction: 'desc' };
+
+        // --- RENDERING FUNCTION ---
+        function renderTable(data) {
+            tbody.innerHTML = '';
+            data.forEach(item => {
+                const row = tbody.insertRow();
+                row.insertCell().textContent = item.model;
+                row.insertCell().textContent = item.accuracy.toFixed(1);
+                row.insertCell().textContent = item.throughput;
+                row.insertCell().textContent = item.latency;
+            });
+        }
+
+        // --- SORTING LOGIC ---
+        function sortData(data, column, direction) {
+            return data.slice().sort((a, b) => {
+                let valA = a[column];
+                let valB = b[column];
+
+                // Handle string comparison (Model name)
+                if (typeof valA === 'string') {
+                    return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                }
+
+                // Handle numeric comparison
+                if (valA < valB) return direction === 'asc' ? -1 : 1;
+                if (valA > valB) return direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+
+        function applySorting(data, column, direction) {
+            const sortedData = sortData(data, column, direction);
+            renderTable(sortedData);
+            updateHeaderIndicators(column, direction);
+        }
+
+        function updateHeaderIndicators(sortedColumn, direction) {
+            tableHeaders.forEach(header => {
+                header.classList.remove('sorted', 'asc', 'desc');
+                if (header.getAttribute('data-column') === sortedColumn) {
+                    header.classList.add('sorted', direction);
+                }
+            });
+        }
+
+        // --- FILTERING LOGIC ---
+        function applyFiltering(data, modelFilter) {
+            if (modelFilter === '') {
+                return data;
+            }
+            return data.filter(item => item.model === modelFilter);
+        }
+
+        // --- MAIN CONTROL FUNCTION ---
+        function refreshDashboard() {
+            let filteredData = applyFiltering(benchmarkData, filterSelect.value);
+            
+            // Apply current sorting
+            let sortedData = sortData(filteredData, currentSort.column, currentSort.direction);
+            
+            renderTable(sortedData);
+            updateHeaderIndicators(currentSort.column, currentSort.direction);
+        }
+
+        // --- EVENT LISTENERS ---
+
+        // 1. Filtering Listener
+        filterSelect.addEventListener('change', refreshDashboard);
+
+        // 2. Sorting Listener (Clicking headers)
+        tableHeaders.forEach(header => {
+            header.addEventListener('click', () => {
+                const column = header.getAttribute('data-column');
+                let direction = 'asc';
+
+                // Determine new direction
+                if (currentSort.column === column) {
+                    direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+                }
+                
+                currentSort = { column: column, direction: direction };
+                refreshDashboard();
+            });
+        });
+
+        // 3. Initial Load
+        refreshDashboard();
+
+    </script>
+</body>
+</html>

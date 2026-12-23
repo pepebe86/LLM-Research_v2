@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emerald & Gold Plasma Landscape</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        .ui-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #d4af37;
+            color: #fff;
+            backdrop-filter: blur(5px);
+            user-select: none;
+        }
+        .control-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 5px;
+            color: #50C878;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        input[type="range"] {
+            width: 150px;
+            cursor: pointer;
+        }
+        .fps-counter {
+            font-family: monospace;
+            color: #FFD700;
+            font-size: 18px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ui-overlay">
+        <div class="control-group">
+            <label>Geschwindigkeit</label>
+            <input type="range" id="speedRange" min="0.1" max="5.0" step="0.1" value="1.0">
+        </div>
+        <div class="control-group">
+            <label>Komplexität</label>
+            <input type="range" id="complexityRange" min="1.0" max="20.0" step="0.5" value="5.0">
+        </div>
+        <div class="fps-counter" id="fps">FPS: 60</div>
+    </div>
+
+    <canvas id="glCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('glCanvas');
+        const gl = canvas.getContext('webgl2');
+
+        if (!gl) {
+            alert("WebGL2 nicht unterstützt.");
+        }
+
+        const speedInput = document.getElementById('speedRange');
+        const complexityInput = document.getElementById('complexityRange');
+        const fpsDisplay = document.getElementById('fps');
+
+        // Shader Source
+        const vsSource = `#version 300 es
+            in vec4 a_position;
+            void main() {
+                gl_Position = a_position;
+            }
+        `;
+
+        const fsSource = `#version 300 es
+            precision highp float;
+            uniform float u_time;
+            uniform float u_speed;
+            uniform float u_complexity;
+            uniform vec2 u_resolution;
+            out vec4 fragColor;
+
+            // Pseudo-noise function
+            float noise(vec3 p) {
+                return sin(p.x * 0.5 + u_time) * cos(p.y * 0.5 + u_time) * sin(p.z * 0.5 + u_time);
+            }
+
+            // Fractal Brownian Motion for organic feel
+            float fbm(vec3 p) {
+                float value = 0.0;
+                float amplitude = 1.0;
+                for (int i = 0; i < 4; i++) {
+                    value += amplitude * noise(p);
+                    p *= 2.0;
+                    amplitude *= 0.5;
+                }
+                return value;
+            }
+
+            float map(vec3 p) {
+                // Create a rolling landscape
+                float height = fbm(p * u_complexity);
+                return p.y - (height * 2.0);
+            }
+
+            void main() {
+                vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / u_resolution.y;
+                
+                vec3 ro = vec3(0.0, 2.0, -5.0); // Ray origin
+                vec3 rd = normalize(vec3(uv, 1.0)); // Ray direction
+                
+                float d = 0.0;
+                vec3 p = ro;
+                
+                // Raymarching
+                int i;
+                for(i = 0; i < 80; i++) {
+                    float dist = map(p);
+                    if(dist < 0.01 || d > 20.0) break;
+                    p += rd * dist;
+                    d += dist;
+                }
+
+                // Coloring
+                vec3 emerald = vec3(0.1, 0.8, 0.3);
+                vec3 gold = vec3(0.85, 0.7, 0.0);
+                
+                vec3 color = vec3(0.05, 0.05, 0.1); // Background
+                
+                if(i < 80) {
+                    float h = fbm(p * u_complexity);
+                    // Blend colors based on height and distance
+                    color = mix(emerald, gold, h * 0.5 + 0.5);
+                    
+                    // Add some "plasma" glow
+                    color += 0.2 * sin(u_time + p.x * 0.5) * vec3(0.5, 0.8, 0.2);
+                    
+                    // Fog/Depth
+                    color *= exp(-0.1 * d);
+                }
+
+                fragColor = vec4(color, 1.0);
+            }
+        `;
+
+        function createShader(gl, type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                console.error(gl.getShaderInfoLog(shader));
+                gl.deleteShader(shader);
+                return null;
+            }
+            return shader;
+        }
+
+        const vertexShader = createShader(gl, gl.VERTEX_SHADER, vsSource);
+        const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
+
+        const program = gl.createProgram();
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+        gl.useProgram(program);
+
+        const vertices = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+
+        const positionLoc = gl.getAttribLocation(program, "a_position");
+        gl.enableVertexAttribArray(positionLoc);
+        gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
+
+        const timeLoc = gl.getUniformLocation(program, "u_time");
+        const speedLoc = gl.getUniformLocation(program, "u_speed");
+        const complexityLoc = gl.getUniformLocation(program, "u_complexity");
+        const resLoc = gl.getUniformLocation(program, "u_resolution");
+
+        let lastTime = 0;
+        let frameCount = 0;
+        let lastFpsUpdate = 0;
+
+        function render(now) {
+            now *= 0.001; // convert to seconds
+            const deltaTime = now - lastTime;
+            lastTime = now;
+
+            // FPS Calculation
+            frameCount++;
+            if (now - lastFpsUpdate > 1.0) {
+                fpsDisplay.innerText = `FPS: ${frameCount}`;
+                frameCount = 0;
+                lastFpsUpdate = now;
+            }
+
+            // Resize
+            if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                gl.viewport(0, 0, canvas.width, canvas.height);
+            }
+
+            gl.clearColor(0, 0, 0, 1);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+
+            gl.uniform1f(timeLoc, now);
+            gl.uniform1f(speedLoc, parseFloat(speedInput.value));
+            gl.uniform1f(complexityLoc, parseFloat(complexityInput.value));
+            gl.uniform2f(resLoc, canvas.width, canvas.height);
+
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            requestAnimationFrame(render);
+        }
+
+        requestAnimationFrame(render);
+    </script>
+</body>
+</html>

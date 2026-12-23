@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktives Bubble-Diagramm (Pareto-Optimum)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 800px;
+            height: 500px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .axis-line {
+            stroke: #333;
+            stroke-width: 2;
+        }
+
+        .axis-label {
+            font-size: 14px;
+            font-weight: bold;
+            fill: #333;
+        }
+
+        .axis-tick {
+            stroke: #333;
+            stroke-width: 1;
+        }
+
+        .bubble {
+            fill: #4a90e2;
+            stroke: #2c3e50;
+            stroke-width: 2;
+            cursor: pointer;
+            transition: r 0.2s ease;
+        }
+
+        .bubble.pareto {
+            fill: #e74c3c;
+            stroke: #c0392b;
+            stroke-width: 3;
+            filter: drop-shadow(0 0 4px rgba(231, 76, 60, 0.5));
+        }
+
+        .tooltip {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 4px;
+            font-size: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate(15px, -15px);
+            transition: opacity 0.2s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .tooltip h4 {
+            margin: 0 0 5px 0;
+            color: #f1c40f;
+        }
+
+        .tooltip p {
+            margin: 2px 0;
+            color: #ddd;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chart-container">
+        <div id="tooltip" class="tooltip"></div>
+        <svg id="chart" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">
+            <!-- Axes will be drawn here -->
+            <!-- Bubbles will be drawn here -->
+        </svg>
+    </div>
+
+    <script>
+        // --- 1. DATENSETZ ---
+        const data = [
+            { model: "A", tok_s: 111, ram: 22, score: 90.7 },
+            { model: "B", tok_s: 118, ram: 34, score: 90.8 },
+            { model: "C", tok_s: 68,  ram: 74, score: 93.3 },
+            { model: "D", tok_s: 15,  ram: 21, score: 94.3 }
+        ];
+
+        // --- 2. KONFIGURATION ---
+        const margin = { top: 40, right: 40, bottom: 60, left: 80 };
+        const width = 800 - margin.left - margin.right;
+        const height = 500 - margin.top - margin.bottom;
+
+        // Skalierungsbereiche
+        const xMin = 0, xMax = 160; // etwas Puffer über dem Max (118)
+        const yMin = 0, yMax = 100; // etwas Puffer über dem Max (94.3)
+        const maxRam = 74; // Max RAM für Skalierung der Bubble-Größe
+
+        // --- 3. HELFERFUNKTIONEN ---
+
+        // Pareto-Optimum berechnen
+        // Ein Punkt P ist Pareto-optimal, wenn es keinen Punkt Q gibt,
+        // der sowohl in X (Speed) als auch in Y (Score) besser oder gleich ist.
+        function getParetoOptima(points) {
+            const pareto = [];
+            for (let i = 0; i < points.length; i++) {
+                let isDominated = false;
+                for (let j = 0; j < points.length; j++) {
+                    if (i !== j) {
+                        // Q dominiert P, wenn Q.x >= P.x UND Q.y >= P.y
+                        if (points[j].tok_s >= points[i].tok_s && points[j].score >= points[i].score) {
+                            isDominated = true;
+                            break;
+                        }
+                    }
+                }
+                if (!isDominated) {
+                    pareto.push(points[i]);
+                }
+            }
+            return pareto;
+        }
+
+        // Koordinaten umrechnen (Data -> SVG)
+        function toSvgX(val) {
+            return (val - xMin) / (xMax - xMin) * width + margin.left;
+        }
+
+        function toSvgY(val) {
+            return height - ((val - yMin) / (yMax - yMin) * height) - margin.top;
+        }
+
+        // --- 4. RENDERING ---
+
+        const svg = document.getElementById('chart');
+        const tooltip = document.getElementById('tooltip');
+
+        // Achsen zeichnen
+        function drawAxes() {
+            // Y-Achse
+            const yLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            yLine.setAttribute("x1", margin.left);
+            yLine.setAttribute("y1", margin.top);
+            yLine.setAttribute("x2", margin.left);
+            yLine.setAttribute("y2", height + margin.top);
+            yLine.setAttribute("class", "axis-line");
+            svg.appendChild(yLine);
+
+            // X-Achse
+            const xLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            xLine.setAttribute("x1", margin.left);
+            xLine.setAttribute("y1", height + margin.top);
+            xLine.setAttribute("x2", width + margin.left);
+            xLine.setAttribute("y2", height + margin.top);
+            xLine.setAttribute("class", "axis-line");
+            svg.appendChild(xLine);
+
+            // Achsenbeschriftungen
+            const xLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            xLabel.setAttribute("x", width / 2 + margin.left);
+            xLabel.setAttribute("y", height + margin.top + 30);
+            xLabel.setAttribute("text-anchor", "middle");
+            xLabel.setAttribute("class", "axis-label");
+            xLabel.textContent = "Speed (Tokens/sec)";
+            svg.appendChild(xLabel);
+
+            const yLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            yLabel.setAttribute("x", 20 + margin.left);
+            yLabel.setAttribute("y", height / 2 + margin.top);
+            yLabel.setAttribute("transform", "rotate(-90, 20, 250)");
+            yLabel.setAttribute("text-anchor", "middle");
+            yLabel.setAttribute("class", "axis-label");
+            yLabel.textContent = "Score";
+            svg.appendChild(yLabel);
+        }
+
+        // Bubbles zeichnen
+        function drawBubbles() {
+            const paretoPoints = getParetoOptima(data);
+            const paretoSet = new Set(paretoPoints.map(p => p.model));
+
+            data.forEach(d => {
+                const cx = toSvgX(d.tok_s);
+                const cy = toSvgY(d.score);
+                // Radius skalieren: maxRam = 74 -> r = 40
+                const r = (d.ram / maxRam) * 40;
+
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", cx);
+                circle.setAttribute("cy", cy);
+                circle.setAttribute("r", r);
+                circle.setAttribute("class", `bubble ${paretoSet.has(d.model) ? 'pareto' : ''}`);
+                circle.setAttribute("data-model", d.model);
+                circle.setAttribute("data-tok", d.tok_s);
+                circle.setAttribute("data-ram", d.ram);
+                circle.setAttribute("data-score", d.score);
+
+                // Hover Events
+                circle.addEventListener('mouseenter', (e) => showTooltip(e, d));
+                circle.addEventListener('mousemove', (e) => moveTooltip(e, d));
+                circle.addEventListener('mouseleave', hideTooltip);
+
+                svg.appendChild(circle);
+            });
+        }
+
+        // --- 5. INTERAKTIVITÄT (Tooltip) ---
+
+        function showTooltip(e, d) {
+            tooltip.style.opacity = 1;
+            tooltip.innerHTML = `
+                <h4>${d.model}</h4>
+                <p>Speed: ${d.tok_s} tok/s</p>
+                <p>Score: ${d.score}</p>
+                <p>RAM: ${d.ram} GB</p>
+            `;
+        }
+
+        function moveTooltip(e, d) {
+            tooltip.style.left = e.pageX + 'px';
+            tooltip.style.top = e.pageY + 'px';
+        }
+
+        function hideTooltip() {
+            tooltip.style.opacity = 0;
+        }
+
+        // --- 6. INITIALISIERUNG ---
+        drawAxes();
+        drawBubbles();
+
+    </script>
+</body>
+</html>

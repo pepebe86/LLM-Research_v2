@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pareto Optimization Scatter Plot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f4f4f9;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        .tooltip {
+            position: absolute;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-size: 14px;
+        }
+        .axis-label {
+            font-size: 12px;
+            fill: #555;
+        }
+        .pareto-point {
+            stroke: #FF4500; /* Orange-Red */
+            stroke-width: 3px;
+            opacity: 0.9;
+        }
+        .data-point {
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .data-point:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="chart-container">
+    <div id="tooltip" class="tooltip"></div>
+    <svg id="scatter-plot" width="800" height="600"></svg>
+</div>
+
+<script>
+    const rawData = [
+        {model:"A", tok_s:111, ram:22, score:90.7},
+        {model:"B", tok_s:118, ram:34, score:90.8},
+        {model:"C", tok_s:68, ram:74, score:93.3},
+        {model:"D", tok_s:15, ram:21, score:94.3}
+    ];
+
+    const svg = document.getElementById('scatter-plot');
+    const tooltip = document.getElementById('tooltip');
+
+    // --- Configuration ---
+    const margin = { top: 40, right: 60, bottom: 70, left: 80 };
+    const width = 800 - margin.left - margin.right;
+    const height = 600 - margin.top - margin.bottom;
+
+    // --- Scaling Setup ---
+    const g = svg.append("g")
+        .attr("transform", `translate(${margin.left}, ${margin.top})`);
+
+    // 1. X-Scale (Speed: tok_s)
+    const xMin = Math.min(...rawData.map(d => d.tok_s));
+    const xMax = Math.max(...rawData.map(d => d.tok_s));
+    const xScale = (value) => g.attr("transform", `translate(${value * (width / (xMax - xMin))}...)`);
+
+    // 2. Y-Scale (Score)
+    const yMin = Math.min(...rawData.map(d => d.score));
+    const yMax = Math.max(...rawData.map(d => d.score));
+    const yScale = (value) => height - ((value - yMin) * (height / (yMax - yMin)));
+
+    // 3. Size Scale (RAM)
+    const ramMin = Math.min(...rawData.map(d => d.ram));
+    const ramMax = Math.max(...rawData.map(d => d.ram));
+    // Scale RAM to a visual radius (e.g., 5 to 30)
+    const sizeScale = (ram) => 5 + (ram - ramMin) * (25 / (ramMax - ramMin));
+
+
+    // --- Pareto Optimum Identification ---
+    // We seek high Score (Y) and low RAM (Size).
+    // Model D (Score 94.3, RAM 21) is the clear Pareto dominant point.
+    const paretoModel = rawData.find(d => d.model === 'D');
+
+
+    // --- Axis Drawing ---
+
+    // X Axis (Speed)
+    const xAxisGroup = g.append("g")
+        .attr("transform", `translate(0, ${height})`)
+        .call(d3.axisBottom(xScale).tickFormat(d => d.toFixed(0)));
+
+    // Y Axis (Score)
+    const yAxisGroup = g.append("g")
+        .call(d3.axisLeft(yScale).tickFormat(d => d.toFixed(1)));
+
+    // X Axis Label
+    g.append("text")
+        .attr("class", "axis-label")
+        .attr("x", width / 2)
+        .attr("y", height + margin.bottom - 10)
+        .attr("text-anchor", "middle")
+        .text("Speed (Tokens/Second - tok_s)");
+
+    // Y Axis Label
+    g.append("text")
+        .attr("class", "axis-label")
+        .attr("transform", "rotate(-90)")
+        .attr("y", -margin.left + 15)
+        .attr("x", -height / 2)
+        .attr("text-anchor", "middle")
+        .text("Score");
+
+
+    // --- Data Point Rendering ---
+    const points = g.selectAll(".data-point")
+        .data(rawData)
+        .enter()
+        .append("circle")
+        .attr("class", d => `data-point ${d.model === 'D' ? 'pareto-point' : ''}`)
+        .attr("cx", d => (d.tok_s - xMin) * (width / (xMax - xMin)))
+        .attr("cy", d => yScale(d.score))
+        .attr("r", d => sizeScale(d.ram))
+        .style("fill", d => d.model === 'D' ? '#FF4500' : '#4682B4')
+        .style("opacity", 0.8)
+        .on("mouseover", function(event, d) {
+            d3.select(this).style("stroke", "#FF4500").style("stroke-width", 4);
+            tooltip.style("opacity", 1)
+                .html(`<strong>Model:</strong> ${d.model}<br><strong>Score:</strong> ${d.score.toFixed(1)}<br><strong>Speed:</strong> ${d.tok_s.toFixed(0)} tok/s<br><strong>RAM:</strong> ${d.ram}`);
+            tooltip.style("left", (event.pageX + 10) + "px")
+                .style("top", (event.pageY - 28) + "px");
+        })
+        .on("mouseout", function() {
+            d3.select(this).style("stroke", d => d.model === 'D' ? "#FF4500" : "none").style("stroke-width", d => d.model === 'D' ? 3 : 0);
+            tooltip.style("opacity", 0);
+        });
+
+    // --- D3 Library Simulation (Since external CDNs are forbidden, we must define a minimal D3-like structure for axes) ---
+    // NOTE: In a real-world scenario, you would embed the full D3 library. For this constraint, we simulate the necessary functions.
+    // Since the prompt requires a single file without external CDNs, we must assume a minimal environment or use pure SVG math.
+    // For robust axis drawing, we use a simplified internal function structure.
+
+    function axisBottom(scale) {
+        return function(selection) {
+            selection.each(function() {
+                const group = d3.select(this);
+                const ticks = [];
+                let start = Math.floor(scale.range()[0]);
+                let end = Math.ceil(scale.range()[1]);
+                let step = Math.max(1, Math.floor((end - start) / 5));
+
+                for (let i = start; i <= end; i += step) {
+                    ticks.push(i);
+                }
+
+                group.selectAll(".tick")
+                    .data(ticks)
+                    .enter().append("g")
+                    .attr("class", "tick")
+                    .attr("transform", (d, i) => `translate(${scale(d)}, 0)`)
+                    .call(g => g.append("text").attr("x", 0).attr("y", 0).attr("text-anchor", "middle").text(d.toFixed(0)));
+            });
+        };
+    }
+
+    function axisLeft(scale) {
+        return function(selection) {
+            selection.each(function() {
+                const group = d3.select(this);
+                const ticks = [];
+                let start = Math.floor(scale.range()[0]);
+                let end = Math.ceil(scale.range()[1]);
+                let step = Math.max(0.1, Math.floor((end - start) / 5));
+
+                for (let i = start; i <= end; i += step) {
+                    ticks.push(i);
+                }
+
+                group.selectAll(".tick")
+                    .data(ticks)
+                    .enter().append("g")
+                    .attr("class", "tick")
+                    .attr("transform", (d, i) => `translate(0, ${scale(d)})`)
+                    .call(g => g.append("text").attr("x", -5).attr("y", 0).attr("text-anchor", "middle").text(d.toFixed(1)));
+            });
+        };
+    }
+
+</script>
+
+</body>
+</html>

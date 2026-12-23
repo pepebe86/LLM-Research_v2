@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synthwave Sequencer</title>
+    <style>
+        :root {
+            --neon-pink: #ff00ff;
+            --neon-blue: #00ffff;
+            --bg-dark: #0d0221;
+            --grid-bg: #1a1a3a;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            text-shadow: 0 0 10px var(--neon-pink);
+            color: var(--neon-pink);
+            margin-bottom: 10px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        canvas {
+            width: 100%;
+            height: 150px;
+            background: #000;
+            border-radius: 10px;
+            border: 1px solid var(--neon-pink);
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        button {
+            padding: 10px 30px;
+            font-size: 1.2rem;
+            background: transparent;
+            color: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: var(--neon-blue);
+            color: black;
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .bpm-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .step {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .step.active-bass { background-color: var(--neon-pink); }
+        .step.active-arp { background-color: var(--neon-blue); }
+        .step.active-kick { background-color: #fff; }
+        .step.active-snare { background-color: #ffcc00; }
+        
+        .current-step {
+            outline: 2px solid white;
+            transform: scale(1.1);
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>SYNTHWAVE_SEQ</h1>
+
+    <div class="container">
+        <canvas id="oscilloscope"></canvas>
+
+        <div class="controls">
+            <button id="playBtn">Play</button>
+            <div class="bpm-control">
+                <label>BPM: <span id="bpmVal">120</span></label>
+                <input type="range" id="bpmSlider" min="90" max="140" value="120">
+            </div>
+        </div>
+
+        <div class="label-row">
+            <span>Kick</span>
+            <span>Snare</span>
+            <span>Bass</span>
+            <span>Arp</span>
+        </div>
+        <div id="sequencerGrid" class="grid"></div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.connect(audioCtx.destination);
+
+        const canvas = document.getElementById('oscilloscope');
+        const ctx = canvas.getContext('2d');
+        const playBtn = document.getElementById('playBtn');
+        const bpmSlider = document.getElementById('bpmSlider');
+        const bpmVal = document.getElementById('bpmVal');
+        const gridContainer = document.getElementById('sequencerGrid');
+
+        let isPlaying = false;
+        let currentStep = 0;
+        let nextNoteTime = 0.0;
+        let bpm = 120;
+        let timerID = null;
+
+        // Sequencer State: 16 steps, each with 4 tracks
+        const steps = Array.from({ length: 16 }, () => ({
+            kick: false,
+            snare: false,
+            bass: false,
+            arp: false
+        }));
+
+        // Create UI Grid
+        steps.forEach((step, i) => {
+            const stepDiv = document.createElement('div');
+            stepDiv.className = 'step';
+            stepDiv.id = `step-${i}`;
+            stepDiv.onclick = () => {
+                // Toggle logic: simple cycle or multi-select? 
+                // Let's make it multi-select by clicking and holding or just toggle all
+                // For simplicity: click toggles all tracks in that step
+                const tracks = ['kick', 'snare', 'bass', 'arp'];
+                tracks.forEach(t => {
+                    step[t] = !step[t];
+                    stepDiv.classList.toggle(`active-${t}`, step[t]);
+                });
+            };
+            gridContainer.appendChild(stepDiv);
+        });
+
+        // Audio Synthesis Functions
+        function playKick(time) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150, time);
+            osc.frequency.exponentialRampToValueAtTime(0.01, time + 0.5);
+            gain.gain.setValueAtTime(1, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.5);
+            osc.connect(gain);
+            gain.connect(analyser);
+            osc.start(time);
+            osc.stop(time + 0.5);
+        }
+
+        function playSnare(time) {
+            const bufferSize = audioCtx.sampleRate * 0.2;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.5, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.2);
+            noise.connect(gain);
+            gain.connect(analyser);
+            noise.start(time);
+            noise.stop(time + 0.2);
+        }
+
+        function playBass(time) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(55, time); // A1
+            gain.gain.setValueAtTime(0.3, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.4);
+            osc.connect(gain);
+            gain.connect(analyser);
+            osc.start(time);
+            osc.stop(time + 0.4);
+        }
+
+        function playArp(time) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            // Simple arpeggio logic based on step
+            const freqs = [220, 261, 329, 392]; // A3, C4, E4, G4
+            osc.frequency.setValueAtTime(freqs[currentStep % 4], time);
+            gain.gain.setValueAtTime(0.2, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.2);
+            osc.connect(gain);
+            gain.connect(analyser);
+            osc.start(time);
+            osc.stop(time + 0.2);
+        }
+
+        // Scheduler
+        function scheduler() {
+            while (nextNoteTime < audioCtx.currentTime + 0.1) {
+                const stepData = steps[currentStep];
+                
+                if (stepData.kick) playKick(nextNoteTime);
+                if (stepData.snare) playSnare(nextNoteTime);
+                if (stepData.bass) playBass(nextNoteTime);
+                if (stepData.arp) playArp(nextNoteTime);
+
+                // Visual update
+                const el = document.getElementById(`step-${currentStep}`);
+                el.classList.add('current-step');
+                setTimeout(() => el.classList.remove('current-step'), 100);
+
+                const secondsPerBeat = 60.0 / bpm;
+                nextNoteTime += 0.25 * secondsPerBeat; // 16th notes
+                currentStep = (currentStep + 1) % 16;
+            }
+            timerID = requestAnimationFrame(scheduler);
+        }
+
+        // Visualizer
+        function draw() {
+            requestAnimationFrame(draw);
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteTimeDomainData(dataArray);
+
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#00ffff';
+            ctx.beginPath();
+
+            let sliceWidth = canvas.width / bufferLength;
+            let x = 0;
+
+            for (let i = 0; i < bufferLength; i++) {
+                let v = dataArray[i] / 128.0;
+                let y = v * canvas.height / 2;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+                x += sliceWidth;
+            }
+            ctx.stroke();
+        }
+
+        // UI Listeners
+        playBtn.onclick = () => {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            if (!isPlaying) {
+                isPlaying = true;
+                playBtn.innerText = 'Stop';
+                nextNoteTime = audioCtx.currentTime;
+                scheduler();
+            } else {
+                isPlaying = false;
+                playBtn.innerText = 'Play';
+                cancelAnimationFrame(timerID);
+            }
+        };
+
+        bpmSlider.oninput = (e) => {
+            bpm = e.target.value;
+            bpmVal.innerText = bpm;
+        };
+
+        // Start visualizer loop
+        draw();
+
+        // Resize canvas
+        function resize() {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+        }
+        window.onresize = resize;
+        resize();
+    </script>
+</body>
+</html>

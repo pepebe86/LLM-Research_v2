@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" contentcontent="width=devicewidth, initial-scale=1.0">
+    <title>Organic Plasma Landscape</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: white;
+            font-family: monospace;
+        }
+        .controls label {
+            display: block;
+            margin-bottom: 10px;
+        }
+        .controls input[type="range"] {
+            width: 200px;
+        }
+        .fps-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="webgl-canvas"></canvas>
+    <div class="fps-display" id="fpsDisplay">FPS: 0</div>
+    <div class="controls">
+        <label for="speedSlider">Speed: <span id="speedValue">1.0</span></label>
+        <input type="range" id="speedSlider" min="0.1" max="2" step="0.1" value="1">
+        <label for="complexitySlider">Complexity: <span id="complexityValue">1</span></label>
+        <input type="range" id="complexitySlider" min="1" max="5" step="0.1" value="1">
+    </div>
+
+    <script>
+        const canvas = document.getElementById('webgl-canvas');
+        const gl = canvas.getContext('webgl2');
+
+        if (!gl) {
+            alert('WebGL2 not supported');
+        }
+
+        const vertexShaderSource = `
+            attribute vec2 position;
+            void main() {
+                gl_Position = vec4(position, 0.0, 1.0);
+            }
+       `;
+
+        const fragmentShaderSource = `
+            precision highp float;
+
+            uniform float uTime;
+            uniform vec2 uResolution;
+            uniform float uSpeed;
+            uniform float uComplexity;
+
+            vec3 plasma(vec2 uv) {
+                vec3 color = vec3(0.0);
+                float time = uTime * 0.5 * uSpeed;
+                float t = time * 0.2 * uSpeed;
+
+                // Layer 1: Base plasma
+                float p1 = sin(uv.x * 0.5 + t) + sin(uv.y * 0.3 + t * 1.2);
+                float p2 = sin(uv.x * 0.3 + t * 1.5) + sin(uv.y * 0.7 + t * 1.8);
+                float p3 = sin(uv.x * 0.1 + t * 2.0) + sin(uv.y * 0.9 + t * 2.5);
+
+                // Layer 2: Complex patterns
+                float p4 = sin(uv.x * 0.8 + t * 1.3) + sin(uv.y * 0.6 + t * 1.7);
+                float p5 = sin(uv.x * 0.4 + t * 2.1) + sin(uv.y * 0.5 + t * 2.3);
+
+                // Combine layers
+                float intensity = (p1 + p2 + p3 + p4 + p5) * 0.2;
+                color.r = sin(intensity * 3.14159 + 0.0) * 0.5 + 0.5;
+                color.g = sin(intensity * 2.1 + 0.0) * 0.5 + 0.5;
+                color.b = sin(intensity * 1.3 + 0.0) * 0.5 + 0.5;
+
+                // Add gold highlights
+                float goldIntensity = sin(uTime * 0.1 + uv.x * 2.0 + uv.y * 3.0) * 0.5 + 0.5;
+                color.r += goldIntensity * 0.3;
+                color.g += goldIntensity * 0.2;
+                color.b += goldIntensity * 0.1;
+
+                return color;
+            }
+
+            void main() {
+                vec2 uv = gl_F FragCoord.xy / uResolution.xy;
+                uv.x *= uResolution.x / uResolution.y;
+
+                vec3 color = plasma(uv);
+
+                // Add some organic flow
+                float flow = sin(uTime * 0.2 + uv.x * 3.0) * 0.1;
+                color.r += flow * 0.2;
+                color.g += flow * 0.1;
+                color.b += flow * 0.3;
+
+                gl_F FragColor = vec4(color, 1.0);
+            }
+       `;
+
+        const vertexShader = gl.createShader(gl.VERTEX_SHADER);
+        gl.shaderSource(vertexShader, vertexShaderSource);
+        gl.compileShader(vertexShader);
+
+        const fragmentShader = gl.createShader(gl.F_FRAGMENT_SHADER);
+        gl.shaderSource(fragmentShader, fragmentShaderSource);
+        gl.compileShader(fragmentShader);
+
+        const shaderProgram = gl.createProgram();
+        gl.attachShader(shaderProgram, vertexShader);
+        gl.attachShader(shaderProgram, fragmentShader);
+        gl.linkProgram(shaderProgram);
+        gl.useProgram(shaderProgram);
+
+        const positionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        const positions = new Float32Array([
+            -1, -1,
+            1, -1,
+            -1, 1,
+            1, 1
+        ]);
+        gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+
+        const positionAttributeLocation = gl.getAttribLocation(shaderProgram, 'position');
+        const resolutionUniformLocation = gl.getUniformLocation(shaderProgram, 'uResolution');
+        const timeUniformLocation = gl.getUniformLocation(shaderProgram, 'uTime');
+        const speedUniformLocation = gl.getUniformLocation(shaderProgram, 'uSpeed');
+        const complexityUniformLocation = gl.getUniformLocation(shaderProgram, 'uComplexity');
+
+        gl.enableVertexAttribArray(positionAttributeLocation);
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        gl.vertexAttribPointer(positionAttributeLocation, 2, gl.FLOAT, false, 0, 0);
+
+        const speedSlider = document.getElementById('speedSlider');
+        const complexitySlider = document.getElementById('complexitySlider');
+        const speedValue = document.getElementById('speedValue');
+        const complexityValue = document.getElementById('complexityValue');
+        const fpsDisplay = document.getElementById('fpsDisplay');
+
+        let startTime = performance.now();
+        let frameCount = 0;
+        let fps = 0;
+
+        function render() {
+            const currentTime = performance.now();
+            const deltaTime = (currentTime - startTime) / 1000;
+            startTime = currentTime;
+
+            const time = deltaTime * 0.5 * (1 + parseFloat(speedSlider.value));
+            gl.uniform1f(timeUniformLocation, time);
+            gl.uniform2f(resolutionUniformLocation, canvas.width, canvas.height);
+            gl.uniform1f(speedUniformLocation, parseFloat(speedSlider.value));
+            gl.uniform1f(complexityUniformLocation, parseFloat(complexitySlider.value));
+
+            gl.drawArrays(gl.T_TRIANGLE_STRIP, 0, 4);
+
+            frameCount++;
+            if (frameCount >= 60) {
+                fps = Math.round(1000 / deltaTime);
+                fpsDisplay.textContent = `FPS: ${fps}`;
+                frameCount = 0;
+            }
+
+            requestAnimationFrame(render);
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        render();
+
+        speedSlider.addEventListener('input', () => {
+            speedValue.textContent = speedSlider.value;
+        });
+
+        complexitySlider.addEventListener('input', () => {
+            complexityValue.textContent = complexitySlider.value;
+        });
+    </script>
+</body>
+</html>

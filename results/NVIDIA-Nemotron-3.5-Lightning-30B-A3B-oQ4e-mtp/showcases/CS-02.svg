@@ -1,0 +1,129 @@
+<svg viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Night sky gradient background -->
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0d0d2a"/>
+      <stop offset="100%" stop-color="#1a0e3a"/>
+    </linearGradient>
+    <!-- Holographic / core radial glow -->
+    <radialGradient id="hologramGrad" cx="50%" cy="50%">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="rgba(0,229,255,0)"/>
+    </radialGradient>
+    <!-- Soft outer glow filter for light elements -->
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- ==== BACKGROUND LAYER ==== -->
+  <g id="bg">
+    <rect x="0" y="0" width="1200" height="750" fill="url(#skyGrad)"/>
+    <!-- Distant stars (vector circles) -->
+    <circle cx="150" cy="80" r="1.5" fill="#fff"/>
+    <circle cx="420" cy="120" r="1" fill="#fff"/>
+    <circle cx="780" cy="90" r="2" fill="#fff"/>
+    <circle cx="1020" cy="150" r="1.5" fill="#fff"/>
+    <circle cx="250" cy="540" r="1" fill="#fff"/>
+    <circle cx="560" cy="480" r="2" fill="#fff"/>
+    <circle cx="910" cy="520" r="1" fill="#fff"/>
+    <circle cx="330" cy="610" r="1.5" fill="#fff"/>
+    <!-- Horizon skyline (vector polygons) -->
+    <polygon points="90,630 170,690 250,640 330,700 410,650 490,710 570,660 650,720 730,670 810,730 890,680 970,740 1050,690 1130,750" fill="#0f0f25"/>
+    <polygon points="200,640 280,700 360,650 440,710 520,660 600,720 680,670 760,730 840,680 920,740 1000,690 1080,750 1160,700" fill="#111120"/>
+    <polygon points="340,620 420,680 500,630 580,690 660,640 740,700 820,650 900,710 980,660 1060,720 1140,670 1200,730" fill="#0e0e1f"/>
+  </g>
+
+  <!-- ==== MIDDLEGROUND LAYER ==== -->
+  <g id="mid">
+    <!-- Large atelier window frame on back wall -->
+    <rect x="850" y="120" width="320" height="580" fill="none" stroke="#3a3a5a" stroke-width="2"/>
+    <!-- Window inner view with holographic gradient -->
+    <rect x="855" y="125" width="310" height="570" fill="url(#hologramGrad)"/>
+    <!-- Simplified night skyline inside the window -->
+    <polygon points="860,680 920,720 980,680 1040,730 1100,690 1160,750" fill="#0a0a15"/>
+    <polygon points="870,660 930,700 990,670 1050,720 1110,680 1170,740" fill="#0c0c18"/>
+    <polygon points="880,650 940,690 1000,660 1060,710 1120,670 1180,730" fill="#0b0b17"/>
+    <!-- City lights as tiny vector circles inside the window -->
+    <circle cx="895" cy="685" r="1.2" fill="#ffd700"/>
+    <circle cx="925" cy="700" r="1" fill="#ffd700"/>
+    <circle cx="960" cy="675" r="1.3" fill="#ffd700"/>
+    <circle cx="1000" cy="690" r="1" fill="#ffd700"/>
+    <circle cx="1040" cy="710" r="1.1" fill="#ffd700"/>
+    <!-- Window sill -->
+    <rect x="850" y="700" width="320" height="30" fill="#25253a"/>
+  </g>
+
+  <!-- ==== FOREGROUND LAYER ==== -->
+  <g id="fg">
+    <!-- Desk surface -->
+    <rect x="100" y="500" width="950" height="200" fill="#1e1e30" rx="4"/>
+    <!-- Desk top subtle line -->
+    <line x1="100" y1="500" x2="1050" y2="500" stroke="#2a2a4a" stroke-width="0.5"/>
+    <!-- Autonomous lab robot body -->
+    <rect x="350" y="420" width="180" height="120" fill="#2a2a40" rx="6"/>
+    <!-- Robot head -->
+    <circle cx="440" cy="380" r="35" fill="#1e1e35"/>
+    <!-- Holographic compute core on top of head -->
+    <circle cx="440" cy="340" r="20" fill="url(#hologramGrad)"/>
+    <!-- Robot left arm / cable conduit -->
+    <path d="M350 420 Q280 350 250 400" stroke="#00ffcc" stroke-width="3" fill="none" stroke-opacity="0.8"/>
+    <!-- Robot right arm / cable conduit -->
+    <path d="M530 420 Q620 350 650 400" stroke="#00ffcc" stroke-width="3" fill="none" stroke-opacity="0.8"/>
+    <!-- Robot optical sensors -->
+    <circle cx="420" cy="385" r="8" fill="#ff0055"/>
+    <circle cx="460" cy="385" r="8" fill="#ff0055"/>
+    <!-- Cables snaking toward the desk -->
+    <path d="M350 520 C400 560 500 540 550 520 C600 500 700 530 750 510" stroke="#ff6b6b" stroke-width="2" fill="none" stroke-opacity="0.9"/>
+    <path d="M360 560 C420 600 480 580 530 560" stroke="#ff6b6b" stroke-width="2" fill="none" stroke-opacity="0.9"/>
+    <!-- Keyboard section (vector rects for keys) -->
+    <rect x="120" y="520" width="80" height="30" fill="#1a1a25"/>
+    <rect x="120" y="550" width="80" height="30" fill="#1a1a25"/>
+    <rect x="120" y="580" width="80" height="30" fill="#1a1a25"/>
+    <!-- Individual keys (multiple vector rects) -->
+    <rect x="120" y="520" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="130" y="520" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="140" y="520" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="150" y="520" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="160" y="520" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="170" y="520" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="180" y="520" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="190" y="520" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="200" y="520" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="120" y="550" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="130" y="550" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="140" y="550" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="150" y="550" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="160" y="550" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="170" y="550" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="180" y="550" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="190" y="550" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="200" y="550" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="120" y="580" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="130" y="580" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="140" y="580" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="150" y="580" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="160" y="580" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="170" y="580" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="180" y="580" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="190" y="580" width="8" height="8" fill="#fff" rx="0.5"/>
+    <rect x="200" y="580" width="8" height="8" fill="#fff" rx="0.5"/>
+    <!-- Mouse / input device -->
+    <circle cx="250" cy="530" r="15" fill="#1a1a25" stroke="#333" stroke-width="1"/>
+  </g>
+
+  <!-- ==== LIGHT MOOD LAYER ==== -->
+  <g id="light">
+    <!-- Hologram core glowing aura -->
+    <circle cx="440" cy="340" r="25" fill="url(#hologramGrad)" filter="url(#softGlow)"/>
+    <!-- Ambient data pulse lines -->
+    <path d="M750 510 Q800 480 850 510 Q900 540 950 510" stroke="#00ffcc" stroke-width="1.5" fill="none" stroke-opacity="0.6"/>
+    <path d="M760 520 Q810 490 860 520 Q910 550 960 520" stroke="#00ffcc" stroke-width="1.5" fill="none" stroke-opacity="0.6"/>
+    <!-- Subtle floor glow reflection -->
+    <rect x="100" y="700" width="950" height "40" fill="rgba(0,239,255,0.05)"/>
+  </g>
+</svg>

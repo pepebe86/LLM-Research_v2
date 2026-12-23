@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Asteroid Defender</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+background: #000;
+display: flex;
+justify-content: center;
+align-items: center;
+height: 100vh;
+overflow: hidden;
+font-family: 'Courier New', monospace;
+}
+canvas {
+display: block;
+border: 2px solid #0ff;
+box-shadow: 0 0 30px #0ff4, 0 0 60px #0ff2;
+}
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+canvas.width = 800;
+canvas.height = 600;
+
+// --- WebAudio ---
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function initAudio() {
+if (!audioCtx) audioCtx = new AudioCtx();
+}
+
+function playSound(type) {
+if (!audioCtx) return;
+const now = audioCtx.currentTime;
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+
+switch(type) {
+case 'shoot':
+osc.type = 'square';
+osc.frequency.setValueAtTime(880, now);
+osc.frequency.exponentialRampToValueAtTime(220, now + 0.1);
+gain.gain.setValueAtTime(0.15, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+osc.start(now);
+osc.stop(now + 0.1);
+break;
+case 'explosion':
+osc.type = 'sawtooth';
+osc.frequency.setValueAtTime(200, now);
+osc.frequency.exponentialRampToValueAtTime(30, now + 0.4);
+gain.gain.setValueAtTime(0.2, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+osc.start(now);
+osc.stop(now + 0.4);
+break;
+case 'hit':
+osc.type = 'triangle';
+osc.frequency.setValueAtTime(150, now);
+osc.frequency.exponentialRampToValueAtTime(40, now + 0.3);
+gain.gain.setValueAtTime(0.25, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+osc.start(now);
+osc.stop(now + 0.3);
+break;
+case 'powerup':
+osc.type = 'sine';
+osc.frequency.setValueAtTime(440, now);
+osc.frequency.exponentialRampToValueAtTime(1760, now + 0.2);
+gain.gain.setValueAtTime(0.15, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+osc.start(now);
+osc.stop(now + 0.25);
+break;
+case 'gameover':
+osc.type = 'sawtooth';
+osc.frequency.setValueAtTime(440, now);
+osc.frequency.exponentialRampToValueAtTime(55, now + 1.0);
+gain.gain.setValueAtTime(0.2, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+osc.start(now);
+osc.stop(now + 1.0);
+break;
+}
+}
+
+// --- Game State ---
+const STATE = { MENU: 0, PLAYING: 1, GAMEOVER: 2 };
+let gameState = STATE.MENU;
+let score = 0;
+let highScore = parseInt(localStorage.getItem('neonAsteroidHighScore')) || 0;
+let lives = 3;
+let level = 1;
+let shakeTimer = 0;
+let shakeIntensity = 0;
+let frameCount = 0;
+let spawnTimer = 0;
+let spawnInterval = 90;
+let difficultyTimer = 0;
+
+// --- Player ---
+const player = {
+x: 400, y: 500,
+vx: 0, vy: 0,
+width: 30, height: 30,
+speed: 5,
+fireRate: 12,
+fireTimer: 0,
+invincible: 0,
+thrustParticles: [],
+powerLevel: 1,
+powerTimer: 0
+};
+
+// --- Arrays ---
+let bullets = [];
+let asteroids = [];
+let particles = [];
+let stars = [];
+let powerups = [];
+
+// --- Input ---
+const keys = {};
+window.addEventListener('keydown', e => {
+keys[e.code] = true;
+if (e.code === 'Enter' || e.code === 'Space') {
+if (gameState === STATE.MENU) {
+initAudio();
+startGame();
+} else if (gameState === STATE.GAMEOVER) {
+startGame();
+}
+}
+if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) {
+e.preventDefault();
+}
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+// --- Stars Background ---
+function initStars() {
+stars = [];
+for (let i = 0; i < 150; i++) {
+stars.push({
+x: Math.random() * canvas.width,
+y: Math.random() * canvas.height,
+size: Math.random() * 2 + 0.5,
+speed: Math.random() * 1.5 + 0.3,
+brightness: Math.random()
+});
+}
+}
+
+function updateStars() {
+for (const s of stars) {
+s.y += s.speed;
+s.brightness += (Math.random() - 0.5) * 0.05;
+s.brightness = Math.max(0.2, Math.min(1, s.brightness));
+if (s.y > canvas.height) {
+s.y = 0;
+s.x = Math.random() * canvas.width;
+}
+}
+}
+
+function drawStars() {
+for (const s of stars) {
+const alpha = s.brightness * 0.7;
+ctx.fillStyle = `rgba(200,220,255,${alpha})`;
+ctx.fillRect(s.x, s.y, s.size, s.size);
+}
+}
+
+// --- Asteroids ---
+function spawnAsteroid() {
+const size = Math.random() * 30 + 20;
+let x, y;
+const side = Math.floor(Math.random() * 4);
+switch(side) {
+case 0: x = Math.random() * canvas.width; y = -size; break;
+case 1: x = canvas.width + size; y = Math.random() * canvas.height; break;
+case 2: x = Math.random() * canvas.width; y = canvas.height + size; break;
+case 3: x = -size; y = Math.random() * canvas.height; break;
+}
+const angle = Math.atan2(player.y - y, player.x - x) + (Math.random() - 0.5) * 1.5;
+const speed = (Math.random() * 1.5 + 0.8) * (1 + level * 0.15);
+const vertices = [];
+const numVerts = Math.floor(Math.random() * 5) + 7;
+for (let i = 0; i < numVerts; i++) {
+const a = (Math.PI * 2 / numVerts) * i;
+const r = size * (0.7 + Math.random() * 0.3);
+vertices.push({ x: Math.cos(a) * r, y: Math.sin(a) * r });
+}
+const hue = Math.random() * 60 + 10;
+asteroids.push({
+x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+size, vertices, rotation: 0, rotSpeed: (Math.random() - 0.5) * 0.03,
+hue, hp: size > 40 ? 2 : 1
+});
+}
+
+function drawAsteroid(a) {
+ctx.save();
+ctx.translate(a.x, a.y);
+ctx.rotate(a.rotation);
+ctx.strokeStyle = `hsl(${a.hue}, 100%, 60%)`;
+ctx.lineWidth = 2;
+ctx.shadowColor = `hsl(${a.hue}, 100%, 60%)`;
+ctx.shadowBlur = 15;
+ctx.beginPath();
+ctx.moveTo(a.vertices[0].x, a.vertices[0].y);
+for (let i = 1; i < a.vertices.length; i++) {
+ctx.lineTo(a.vertices[i].x, a.vertices[i].y);
+}
+ctx.closePath();
+ctx.stroke();
+ctx.shadowBlur = 0;
+ctx.restore();
+}
+
+// --- Bullets ---
+function shoot() {
+if (player.fireTimer > 0) return;
+player.fireTimer = player.fireRate;
+playSound('shoot');
+
+const bSpeed = 10;
+bullets.push({
+x: player.x, y: player.y - player.height / 2,
+vx: 0, vy: -bSpeed,
+size: 3, life: 120
+});
+
+if (player.powerLevel >= 2) {
+bullets.push({
+x: player.x - 12, y: player.y - player.height / 2 + 5,
+vx: -1.5, vy: -bSpeed * 0.95,
+size: 2, life: 100
+});
+bullets.push({
+x: player.x + 12, y: player.y - player.height / 2 + 5,
+vx: 1.5, vy: -bSpeed * 0.95,
+size: 2, life: 100
+});
+}
+if (player.powerLevel >= 3) {
+bullets.push({
+x: player.x - 20, y: player.y - player.height / 2 + 10,
+vx: -3, vy: -bSpeed * 0.85,
+size: 2, life: 80
+});
+bullets.push({
+x: player.x + 20, y: player.y - player.height / 2 + 10,
+vx: 3, vy: -bSpeed * 0.85,
+size: 2, life: 80
+});
+}
+}
+
+function drawBullet(b) {
+ctx.save();
+ctx.shadowColor = '#0ff';
+ctx.shadowBlur = 12;
+ctx.fillStyle = '#0ff';
+ctx.beginPath();
+ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+ctx.fill();
+ctx.shadowBlur = 0;
+ctx.restore();
+}
+
+// --- Particles ---
+function spawnParticles(x, y, count, color, speed, life) {
+for (let i = 0; i < count; i++) {
+const angle = Math.random() * Math.PI * 2;
+const spd = Math.random() * speed + 1;
+particles.push({
+x, y,
+vx: Math.cos(angle) * spd,
+vy: Math.sin(angle) * spd,
+life: Math.random() * life + life * 0.5,
+maxLife: life * 1.5,
+color,
+size: Math.random() * 3 + 1
+});
+}
+}
+
+function updateParticles() {
+for (let i = particles.length - 1; i >= 0; i--) {
+const p = particles[i];
+p.x += p.vx;
+p.y += p.vy;
+p.vx *= 0.98;
+p.vy *= 0.98;
+p.life--;
+if (p.life <= 0) particles.splice(i, 1);
+}
+}
+
+function drawParticles() {
+for (const p of particles) {
+const alpha = p.life / p.maxLife;
+ctx.globalAlpha = alpha;
+ctx.fillStyle = p.color;
+ctx.shadowColor = p.color;
+ctx.shadowBlur = 8;
+ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
+}
+ctx.globalAlpha = 1;
+ctx.shadowBlur = 0;
+}
+
+// --- Thrust Particles ---
+function spawnThrust() {
+if (keys['ArrowUp'] || keys['KeyW']) {
+for (let i = 0; i < 2; i++) {
+particles.push({
+x: player.x + (Math.random() - 0.5) * 8,
+y: player.y + player.height / 2 + Math.random() * 5,
+vx: (Math.random() - 0.5) * 1.5,
+vy: Math.random() * 3 + 2,
+life: Math.random() * 15 + 10,
+maxLife: 25,
+color: Math.random() > 0.5 ? '#f80' : '#ff0',
+size: Math.random() * 3 + 1
+});
+}
+}
+}
+
+// --- Powerups ---
+function spawnPowerup(x, y) {
+if (Math.random() < 0.15) {
+const types = ['power', 'life', 'speed'];
+const type = types[Math.floor(Math.random() * types.length)];
+powerups.push({
+x, y, type,
+vy: 1.5,
+size: 12,
+life: 400,
+pulse: 0
+});
+}
+}
+
+function drawPowerup(p) {
+p.pulse += 0.1;
+const glow = 10 + Math.sin(p.pulse) * 5;
+let color;
+switch(p.type) {
+case 'power': color = '#f0f'; break;
+case 'life': color = '#0f0'; break;
+case 'speed': color = '#ff0'; break;
+}
+ctx.save();
+ctx.shadowColor = color;
+ctx.shadowBlur = glow;
+ctx.strokeStyle = color;
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+ctx.stroke();
+ctx.fillStyle = color;
+ctx.font = 'bold 12px Courier New';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+const label = p.type === 'power' ? 'P' : p.type === 'life' ? '+' : 'S';
+ctx.fillText(label, p.x, p.y);
+ctx.shadowBlur = 0;
+ctx.restore();
+}
+
+// --- Collision ---
+function circleCollision(x1, y1, r1, x2, y2, r2) {
+const dx = x1 - x2;
+const dy = y1 - y2;
+return dx * dx + dy * dy < (r1 + r2) * (r1 + r2);
+}
+
+// --- Game Logic ---
+function startGame() {
+gameState = STATE.PLAYING;
+score = 0;
+lives = 3;
+level = 1;
+player.x = canvas.width / 2;
+player.y = canvas.height - 80;
+player.vx = 0;
+player.vy = 0;
+player.powerLevel = 1;
+player.powerTimer = 0;
+player.invincible = 60;
+bullets = [];
+asteroids = [];
+particles = [];
+powerups = [];
+spawnTimer = 0;
+spawnInterval = 90;
+difficultyTimer = 0;
+frameCount = 0;
+}
+
+function gameOver() {
+gameState = STATE.GAMEOVER;
+playSound('gameover');
+if (score > highScore) {
+highScore = score;
+localStorage.setItem('neonAsteroidHighScore', highScore);
+}
+spawnParticles(player.x, player.y, 80, '#f00', 6, 60);
+spawnParticles(player.x, player.y, 60, '#ff0', 4, 50);
+spawnParticles(player.x, player.y, 40, '#f80', 5, 70);
+shakeTimer = 30;
+shakeIntensity = 10;
+}
+
+function update() {
+frameCount++;
+
+if (gameState !== STATE.PLAYING) return;
+
+// Difficulty
+difficultyTimer++;
+if (difficultyTimer % 600 === 0) {
+level++;
+spawnInterval = Math.max(20, 90 - level * 5);
+}
+
+// Player movement
+let ax = 0, ay = 0;
+if (keys['ArrowLeft'] || keys['KeyA']) ax -= 1;
+if (keys['ArrowRight'] || keys['KeyD']) ax += 1;
+if (keys['ArrowUp'] || keys['KeyW']) ay -= 1;
+if (keys['ArrowDown'] || keys['KeyS']) ay += 1;
+
+const mag = Math.sqrt(ax * ax + ay * ay);
+if (mag > 0) { ax /= mag; ay /= mag; }
+
+player.vx += ax * 0.6;
+player.vy += ay * 0.6;
+player.vx *= 0.92;
+player.vy *= 0.92;
+player.x += player.vx;
+player.y += player.vy;
+
+// Bounds
+player.x = Math.max(player.width/2, Math.min(canvas.width - player.width/2, player.x));
+player.y = Math.max(player.height/2, Math.min(canvas.height - player.height/2, player.y));
+
+// Shooting
+if (keys['Space']) shoot();
+if (player.fireTimer > 0) player.fireTimer--;
+
+// Invincibility
+if (player.invincible > 0) player.invincible--;
+
+// Power timer
+if (player.powerTimer > 0) {
+player.powerTimer--;
+if (player.powerTimer <= 0) player.powerLevel = 1;
+}
+
+// Thrust particles
+spawnThrust();
+
+// Spawn asteroids
+spawnTimer++;
+if (spawnTimer >= spawnInterval) {
+spawnTimer = 0;
+spawnAsteroid();
+}
+
+// Update bullets
+for (let i = bullets.length - 1; i >= 0; i--) {
+const b = bullets[i];
+b.x += b.vx;
+b.y += b.vy;
+b.life--;
+if (b.life <= 0 || b.y < -10 || b.y > canvas.height + 10 || b.x < -10 || b.x > canvas.width + 10) {
+bullets.splice(i, 1);
+}
+}
+
+// Update asteroids
+for (let i = asteroids.length - 1; i >= 0; i--) {
+const a = asteroids[i];
+a.x += a.vx;
+a.y += a.vy;
+a.rotation += a.rotSpeed;
+
+// Remove if off screen far
+if (a.x < -100 || a.x > canvas.width + 100 || a.y < -100 || a.y > canvas.height + 100) {
+asteroids.splice(i, 1);
+continue;
+}
+
+// Bullet-asteroid collision
+for (let j = bullets.length - 1; j >= 0; j--) {
+const b = bullets[j];
+if (circleCollision(b.x, b.y, b.size, a.x, a.y, a.size * 0.8)) {
+bullets.splice(j, 1);
+a.hp--;
+spawnParticles(b.x, b.y, 5, '#0ff', 3, 20);
+
+if (a.hp <= 0) {
+const points = Math.round(a.size);
+score += points;
+playSound('explosion');
+spawnParticles(a.x, a.y, 25, `hsl(${a.hue},100%,60%)`, 5, 40);
+spawnParticles(a.x, a.y, 15, '#fff', 3, 30);
+spawnPowerup(a.x, a.y);
+
+// Split big asteroids
+if (a.size > 30) {
+for (let k = 0; k < 2; k++) {
+const newSize = a.size * 0.5;
+const angle = Math.random() * Math.PI * 2;
+const speed = Math.random() * 2 + 1;
+const verts = [];
+const nv = Math.floor(Math.random() * 4) + 6;
+for (let v = 0; v < nv; v++) {
+const va = (Math.PI * 2 / nv) * v;
+const vr = newSize * (0.7 + Math.random() * 0.3);
+verts.push({ x: Math.cos(va) * vr, y: Math.sin(va) * vr });
+}
+asteroids.push({
+x: a.x + (Math.random() - 0.5) * 10,
+y: a.y + (Math.random() - 0.5) * 10,
+vx: Math.cos(angle) * speed + a.vx * 0.5,
+vy: Math.sin(angle) * speed + a.vy * 0.5,
+size: newSize, vertices: verts,
+rotation: 0, rotSpeed: (Math.random() - 0.5) * 0.04,
+hue: a.hue + Math.random() * 30, hp: 1
+});
+}
+}
+asteroids.splice(i, 1);
+shakeTimer = 5;
+shakeIntensity = 3;
+} else {
+playSound('hit');
+}
+break;
+}
+}
+
+// Asteroid-player collision
+if (player.invincible <= 0 && circleCollision(a.x, a.y, a.size * 0.7, player.x, player.y, player.width * 0.4)) {
+lives--;
+player.invincible = 120;
+shakeTimer = 15;
+shakeIntensity = 8;
+playSound('hit');
+spawnParticles(player.x, player.y, 30, '#f00', 5, 40);
+spawnParticles(a.x, a.y, 20, `hsl(${a.hue},100%,60%)`, 4, 30);
+
+if (lives <= 0) {
+gameOver();
+return;
+}
+}
+}
+
+// Update powerups
+for (let i = powerups.length - 1; i >= 0; i--) {
+const p = powerups[i];
+p.y += p.vy;
+p.life--;
+if (p.life <= 0 || p.y > canvas.height + 20) {
+powerups.splice(i, 1);
+continue;
+}
+if (circleCollision(p.x, p.y, p.size, player.x, player.y, player.width * 0.5)) {
+playSound('powerup');
+switch(p.type) {
+case 'power':
+player.powerLevel = Math.min(3, player.powerLevel + 1);
+player.powerTimer = 600;
+break;
+case 'life':
+lives = Math.min(5, lives + 1);
+break;
+case 'speed':
+player.fireRate = Math.max(4, player.fireRate - 2);
+player.powerTimer = 600;
+break;
+}
+spawnParticles(p.x, p.y, 15, '#fff', 3, 25);
+powerups.splice(i, 1);
+}
+}
+
+// Update particles
+updateParticles();
+updateStars();
+
+// Screen shake
+if (shakeTimer > 0) shakeTimer--;
+}
+
+// --- Drawing ---
+function drawPlayer() {
+if (player.invincible > 0 && Math.floor(player.invincible / 4) % 2 === 0) return;
+
+ctx.save();
+ctx.translate(player.x, player.y);
+
+// Ship body
+ctx.shadowColor = '#0ff';
+ctx.shadowBlur = 20;
+ctx.strokeStyle = '#0ff';
+ctx.lineWidth = 2;
+ctx.fillStyle = '#0ff2';
+
+ctx.beginPath();
+ctx.moveTo(0, -player.height / 2);
+ctx.lineTo(-player.width / 2, player.height / 2);
+ctx.lineTo(-player.width / 4, player.height / 3);
+ctx.lineTo(0, player.height / 2.5);
+ctx.lineTo(player.width / 4, player.height / 3);
+ctx.lineTo(player.width / 2, player.height / 2);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+
+// Cockpit
+ctx.shadowColor = '#fff';
+ctx.shadowBlur = 10;
+ctx.fillStyle = '#fff';
+ctx.beginPath();
+ctx.arc(0, -2, 4, 0, Math.PI * 2);
+ctx.fill();
+
+ctx.shadowBlur = 0;
+ctx.restore();
+}
+
+function drawHUD() {
+// Score
+ctx.save();
+ctx.shadowColor = '#0ff';
+ctx.shadowBlur = 10;
+ctx.fillStyle = '#0ff';
+ctx.font = 'bold 20px Courier New';
+ctx.textAlign = 'left';
+ctx.fillText(`SCORE: ${score}`, 20, 35);
+
+// High Score
+ctx.shadowColor = '#f0f';
+ctx.fillStyle = '#f0f';
+ctx.font = '14px Courier New';
+ctx.fillText(`HI: ${highScore}`, 20, 55);
+
+// Level
+ctx.shadowColor = '#ff0';
+ctx.fillStyle = '#ff0';
+ctx.font = 'bold 16px Courier New';
+ctx.textAlign = 'center';
+ctx.fillText(`LEVEL ${level}`, canvas.width / 2, 35);
+
+// Lives
+ctx.shadowColor = '#0f0';
+ctx.fillStyle = '#0f0';
+ctx.textAlign = 'right';
+ctx.font = 'bold 18px Courier New';
+let livesText = '';
+for (let i = 0; i < lives; i++) livesText += '♥ ';
+ctx.fillText(livesText, canvas.width - 20, 35);
+
+// Power level indicator
+if (player.powerLevel > 1) {
+ctx.shadowColor = '#f0f';
+ctx.fillStyle = '#f0f';
+ctx.font = '12px Courier New';
+ctx.textAlign = 'right';
+ctx.fillText(`POWER x${player.powerLevel} [${Math.ceil(player.powerTimer/60)}s]`, canvas.width - 20, 55);
+}
+
+ctx.shadowBlur = 0;
+ctx.restore();
+}
+
+function drawMenu() {
+ctx.save();
+
+// Title
+ctx.shadowColor = '#0ff';
+ctx.shadowBlur = 30;
+ctx.fillStyle = '#0ff';
+ctx.font = 'bold 42px Courier New';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('NEON ASTEROID', canvas.width / 2, canvas.height / 2 - 80);
+ctx.fillText('DEFENDER', canvas.width / 2, canvas.height / 2 - 30);
+
+// Subtitle
+ctx.shadowColor = '#f0f';
+ctx.shadowBlur = 15;
+ctx.fillStyle = '#f0f';
+ctx.font = '16px Courier New';
+ctx.fillText('A Space Shooter', canvas.width / 2, canvas.height / 2 + 20);
+
+// Instructions
+ctx.shadowColor = '#ff0';
+ctx.shadowBlur = 8;
+ctx.fillStyle = '#ff0';
+ctx.font = '14px Courier New';
+const blink = Math.sin(frameCount * 0.05) > 0;
+if (blink) {
+ctx.fillText('DRÜCKE ENTER ODER LEERTASTE', canvas.width / 2, canvas.height / 2 + 80);
+}
+
+ctx.fillStyle = '#aaa';
+ctx.shadowBlur = 0;
+ctx.font = '12px Courier New';
+ctx.fillText('WASD / Pfeiltasten = Bewegen | Leertaste = Schießen', canvas.width / 2, canvas.height / 2 + 130);
+
+// High score
+if (highScore > 0) {
+ctx.fillStyle = '#f0f';
+ctx.shadowColor = '#f0f';
+ctx.shadowBlur = 10;
+ctx.fillText(`HIGHSCORE: ${highScore}`, canvas.width / 2, canvas.height / 2 + 170);
+}
+
+ctx.restore();
+}
+
+function drawGameOver() {
+ctx.save();
+
+// Darken
+ctx.fillStyle = 'rgba(0,0,0,0.6)';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+ctx.shadowColor = '#f00';
+ctx.shadowBlur = 30;
+ctx.fillStyle = '#f00';
+ctx.font = 'bold 48px Courier New';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2 - 60);
+
+ctx.shadowColor = '#0ff';
+ctx.shadowBlur = 15;
+ctx.fillStyle = '#0ff';
+ctx.font = 'bold 24px Courier New';
+ctx.fillText(`SCORE: ${score}`, canvas.width / 2, canvas.height / 2);
+
+if (score >= highScore && score > 0) {
+ctx.shadowColor = '#ff0';
+ctx.shadowBlur = 15;
+ctx.fillStyle = '#ff0';
+ctx.font = 'bold 18px Courier New';
+ctx.fillText('★ NEUER HIGHSCORE! ★', canvas.width / 2, canvas.height / 2 + 40);
+}
+
+ctx.shadowColor = '#f0f';
+ctx.shadowBlur = 10;
+ctx.fillStyle = '#f0f';
+ctx.font = '14px Courier New';
+const blink = Math.sin(frameCount * 0.05) > 0;
+if (blink) {
+ctx.fillText('DRÜCKE ENTER ODER LEERTASTE', canvas.width / 2, canvas.height / 2 + 90);
+}
+
+ctx.restore();
+}
+
+function draw() {
+ctx.save();
+
+// Screen shake
+if (shakeTimer > 0) {
+const sx = (Math.random() - 0.5) * shakeIntensity;
+const sy = (Math.random() - 0.5) * shakeIntensity;
+ctx.translate(sx, sy);
+}
+
+// Clear
+ctx.fillStyle = '#050510';
+ctx.fillRect(-10, -10, canvas.width + 20, canvas.height + 20);
+
+// Stars
+drawStars();
+
+if (gameState === STATE.MENU) {
+drawMenu();
+} else {
+// Game objects
+for (const a of asteroids) drawAsteroid(a);
+for (const p of powerups) drawPowerup(p);
+for (const b of bullets) drawBullet(b);
+drawParticles();
+drawPlayer();
+drawHUD();
+
+if (gameState === STATE.GAMEOVER) {
+drawGameOver();
+}
+}
+
+ctx.restore();
+}
+
+// --- Main Loop ---
+function gameLoop() {
+update();
+draw();
+requestAnimationFrame(gameLoop);
+}
+
+initStars();
+gameLoop();
+</script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalBench Studio | AI Benchmark Cockpit</title>
+    <style>
+        :root {
+            --bg-deep: #0a0a0a;
+            --bg-card: #141414;
+            --border-color: #2a2a2a;
+            --text-main: #e0e0e0;
+            --text-dim: #888888;
+            --amber: #ffbf00;
+            --emerald: #10b981;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        /* Layout Structure */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 40px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--amber);
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            max-width: 600px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--emerald);
+            border: 1px solid var(--emerald);
+            font-size: 0.8rem;
+            margin-top: 15px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: transform 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--amber);
+        }
+
+        .kpi-label {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-family: var(--font-mono);
+            font-weight: bold;
+            color: var(--amber);
+        }
+
+        /* Table Section */
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-input {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            border-radius: 6px;
+            color: white;
+            width: 300px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #1a1a1a;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        th:hover {
+            color: var(--amber);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 191, 0, 0.05);
+        }
+
+        .tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            background: #333;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .search-input {
+                width: 100%;
+            }
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Hero -->
+        <header class="hero">
+            <h1>LocalBench Studio</h1>
+            <p>Precision performance analytics for local Large Language Models. Monitor inference speeds, VRAM overhead, and token throughput in real-time.</p>
+            <div class="status-badge">● SYSTEM ACTIVE</div>
+        </header>
+
+        <!-- KPI Section -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Avg. Inference Speed</div>
+                <div class="kpi-value">42.8 <span style="font-size: 1rem;">t/s</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Peak VRAM Usage</div>
+                <div class="kpi-value">12.4 <span style="font-size: 1rem;">GB</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Context Window</div>
+                <div class="kpi-value">32,768 <span style="font-size: 1rem;">tok</span></div>
+            </div>
+        </section>
+
+        <!-- Table Section -->
+        <section>
+            <div class="table-controls">
+                <h2>Model Benchmarks</h2>
+                <input type="text" id="searchInput" class="search-input" placeholder="Filter models by name or params...">
+            </div>
+
+            <div class="table-wrapper">
+                <table id="benchmarkTable">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)">Model Name ↕</th>
+                            <th onclick="sortTable(1)">Parameters ↕</th>
+                            <th onclick="sortTable(2)">Tokens/sec ↕</th>
+                            <th onclick="sortTable(3)">Latency (ms) ↕</th>
+                            <th onclick="sortTable(4)">VRAM ↕</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Mock Data
+        const benchmarkData = [
+            { name: "Llama-3-8B-Instruct", params: "8B", tps: 85.4, latency: 120, vram: "6.2GB", status: "Stable" },
+            { name: "Mistral-7B-v0.3", params: "7B", tps: 72.1, latency: 145, vram: "5.8GB", status: "Stable" },
+            { name: "Phi-3-Mini-128K", params: "3.8B", tps: 112.8, latency: 88, vram: "3.1GB", status: "Optimized" },
+            { name: "Falcon-7B", params: "7B", tps: 55.2, latency: 190, vram: "6.5GB", status: "Legacy" },
+            { name: "DeepSeek-Coder-6.7B", params: "6.7B", tps: 68.9, latency: 132, vram: "5.4GB", status: "Stable" },
+            { name: "Qwen-2-7B-Chat", params: "7B", tps: 78.3, latency: 128, vram: "5.9GB", status: "Stable" },
+            { name: "Gemma-7B-IT", params: "7B", tps: 64.5, latency: 155, vram: "6.1GB", status: "Stable" }
+        ];
+
+        let currentData = [...benchmarkData];
+
+        const tableBody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
+
+        // Render Table
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            data.forEach(item => {
+                const row = `
+                    <tr>
+                        <td><strong>${item.name}</strong></td>
+                        <td>${item.params}</td>
+                        <td style="color: var(--emerald)">${item.tps}</td>
+                        <td>${item.latency}</td>
+                        <td>${item.vram}</td>
+                        <td><span class="tag">${item.status}</span></td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        // Filter Logic
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = benchmarkData.filter(item => 
+                item.name.toLowerCase().includes(term) || 
+                item.params.toLowerCase().includes(term)
+            );
+            renderTable(filtered);
+        });
+
+        // Sorting Logic
+        let sortDirection = true;
+        function sortTable(columnIndex) {
+            sortDirection = !sortDirection;
+            const keys = ['name', 'params', 'tps', 'latency', 'vram'];
+            const key = keys[columnIndex];
+
+            currentData.sort((a, b) => {
+                let valA = a[key];
+                let valB = b[key];
+                
+                // Numeric conversion for specific columns
+                if (key === 'tps' || key === 'latency') {
+                    valA = parseFloat(valA);
+                    valB = parseFloat(valB);
+                }
+
+                if (valA < valB) return sortDirection ? -1 : 1;
+                if (valA > valB) return sortDirection ? 1 : -1;
+                return 0;
+            });
+
+            renderTable(currentData);
+        }
+
+        // Initial Load
+        renderTable(currentData);
+    </script>
+</body>
+</html>

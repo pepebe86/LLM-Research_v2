@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synthwave Sequencer</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #1c0033;
+            color: #e0b0ff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+        }
+        .controls {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #330066;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #ff00ff;
+            color: #1c0033;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #ff66ff;
+        }
+        canvas {
+            border: 2px solid #ff00ff;
+            background-color: #000000;
+            margin-top: 20px;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.8);
+        }
+        .sequencer-grid {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 5px;
+            width: 600px;
+        }
+        .step {
+            height: 30px;
+            background-color: #5500aa;
+            border-radius: 3px;
+            transition: background-color 0.1s;
+            cursor: pointer;
+        }
+        .step.active {
+            background-color: #ff00ff;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Synthwave Sequencer</h1>
+
+    <div class="controls">
+        <button id="playStopButton">▶ Play</button>
+        <label for="bpmSlider">BPM:</label>
+        <input type="range" id="bpmSlider" min="90" max="140" value="120">
+        <span id="bpmValue">120</span>
+    </div>
+
+    <div class="sequencer-grid" id="sequencerGrid">
+        <!-- Steps will be generated here -->
+    </div>
+
+    <h2>Oscilloscope</h2>
+    <canvas id="oscilloscopeCanvas" width="800" height="200"></canvas>
+
+    <script>
+        // --- Global State ---
+        let audioContext;
+        let isPlaying = false;
+        let currentStep = 0;
+        let bpm = 120;
+        let intervalTime = 0; // Time in seconds per step
+        let schedulerTimeout;
+
+        // --- Sequencer Patterns (16 steps) ---
+        // 0 = Off, 1 = On
+        const patterns = {
+            bass: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+            arp: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+            kick: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+            snare: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+        };
+
+        // --- WebAudio Setup ---
+        let analyser;
+        let destination;
+
+        // --- DOM Elements ---
+        const playStopButton = document.getElementById('playStopButton');
+        const bpmSlider = document.getElementById('bpmSlider');
+        const bpmValueSpan = document.getElementById('bpmValue');
+        const sequencerGrid = document.getElementById('sequencerGrid');
+        const canvas = document.getElementById('oscilloscopeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // --- Initialization ---
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                destination = audioContext.createGain();
+                destination.connect(audioContext.destination);
+
+                // Setup AnalyserNode for visualization
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 2048;
+                analyser.smoothingTimeDomain = 0.8;
+                analyser.connect(destination);
+            }
+        }
+
+        // --- Sound Synthesis Functions ---
+
+        /** Generates a bass sound (Sawtooth wave) */
+        function playBass(step) {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            // Simple frequency mapping (e.g., C2 to G2)
+            const baseFreq = 65.41; // C2
+            const freq = baseFreq * Math.pow(2, (step % 4) / 12);
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+
+            gain.gain.setValueAtTime(0.5, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.2);
+
+            osc.connect(gain);
+            gain.connect(analyser); // Connect to analyser for visualization
+            osc.start(audioContext.currentTime);
+            osc.stop(audioContext.currentTime + 0.2);
+        }
+
+        /** Generates an arpeggio sound (Square wave) */
+        function playArp(step) {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            // Higher frequency for arpeggio
+            const baseFreq = 261.63; // C4
+            const freq = baseFreq * Math.pow(2, (step % 8) / 12);
+
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+
+            gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.15);
+
+            osc.connect(gain);
+            gain.connect(analyser);
+            osc.start(audioContext.currentTime);
+            osc.stop(audioContext.currentTime + 0.15);
+        }
+
+        /** Generates a Kick Drum (Short Sine burst) */
+        function playKick(step) {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(80, audioContext.currentTime);
+
+            gain.gain.setValueAtTime(0.8, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.1);
+
+            osc.connect(gain);
+            gain.connect(analyser);
+            osc.start(audioContext.currentTime);
+            osc.stop(audioContext.currentTime + 0.1);
+        }
+
+        /** Generates a Snare Drum (Noise burst) */
+        function playSnare(step) {
+            const bufferSize = audioContext.sampleRate * 0.1; // 100ms
+            const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            // Fill buffer with white noise
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const source = audioContext.createBufferSource();
+            source.buffer = buffer;
+            source.connect(analyser);
+
+            // Apply a quick envelope
+            const gain = audioContext.createGain();
+            gain.gain.setValueAtTime(0.5, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.1);
+
+            source.connect(gain);
+            source.start(audioContext.currentTime);
+            source.stop(audioContext.currentTime + 0.1);
+        }
+
+
+        // --- Sequencer Logic ---
+
+        function stepScheduler() {
+            if (!isPlaying) return;
+
+            // 1. Trigger Sounds
+            if (patterns.bass[currentStep]) {
+                playBass(currentStep);
+            }
+            if (patterns.arp[currentStep]) {
+                playArp(currentStep);
+            }
+            if (patterns.kick[currentStep]) {
+                playKick(currentStep);
+            }
+            if (patterns.snare[currentStep]) {
+                playSnare(currentStep);
+            }
+
+            // 2. Update UI
+            updateStepUI(currentStep);
+
+            // 3. Advance Step
+            currentStep = (currentStep + 1) % 16;
+            updateStepUI(currentStep);
+
+            // 4. Schedule Next Step
+            schedulerTimeout = setTimeout(stepScheduler, intervalTime * 1000);
+        }
+
+        function toggleSequencer() {
+            initAudio(); // Ensure context is ready
+            isPlaying = !isPlaying;
+            playStopButton.textContent = isPlaying ? '■ Stop' : '▶ Play';
+
+            if (isPlaying) {
+                currentStep = 0;
+                // Reset UI before starting
+                updateAllStepUI(false);
+                // Start the loop
+                stepScheduler();
+            } else {
+                clearTimeout(schedulerTimeout);
+                updateAllStepUI(false);
+            }
+        }
+
+        // --- UI Management ---
+
+        function updateStepUI(step) {
+            // Deactivate all steps first
+            updateAllStepUI(false);
+            // Activate the current step
+            const element = document.getElementById(`step-${step}`);
+            if (element) {
+                element.classList.add('active');
+            }
+        }
+
+        function updateAllStepUI(active) {
+            for (let i = 0; i < 16; i++) {
+                const element = document.getElementById(`step-${i}`);
+                if (element) {
+                    element.classList.toggle('active', active);
+                }
+            }
+        }
+
+        function setupSequencerGrid() {
+            for (let i = 0; i < 16; i++) {
+                const stepDiv = document.createElement('div');
+                stepDiv.classList.add('step');
+                stepDiv.id = `step-${i}`;
+                stepDiv.addEventListener('click', () => {
+                    // Simple toggle logic for demonstration
+                    patterns.bass[i] = !patterns.bass[i];
+                    patterns.arp[i] = !patterns.arp[i];
+                    patterns.kick[i] = !patterns.kick[i];
+                    patterns.snare[i] = !patterns.snare[i];
+                    updateAllStepUI(patterns.bass[i] || patterns.arp[i] || patterns.kick[i] || patterns.snare[i]);
+                });
+                sequencerGrid.appendChild(stepDiv);
+            }
+        }
+
+        // --- BPM and Timing ---
+
+        function updateBPM() {
+            bpm = parseInt(bpmSlider.value);
+            bpmValueSpan.textContent = bpm;
+            // Calculate time interval in seconds (60 / BPM)
+            intervalTime = 60 / bpm;
+        }
+
+        // --- Oscilloscope Visualization ---
+
+        function drawOscilloscope() {
+            if (!analyser) return;
+
+            // Get frequency data
+            const bufferLength = analyser.fftSize;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteFrequencyData(dataArray);
+
+            // Clear canvas
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw the waveform
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ff00ff';
+            ctx.beginPath();
+
+            const sliceWidth = canvas.width / bufferLength;
+            let x = 0;
+
+            for (let i = 0; i < bufferLength; i++) {
+                // Scale the data (0-255) to the canvas height
+                const dataValue = dataArray[i] / 255.0;
+                const y = dataValue * canvas.height / 2; // Center the waveform
+
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+                x += sliceWidth;
+            }
+
+            ctx.lineTo(canvas.width, canvas.height / 2); // Ensure line ends cleanly
+            ctx.stroke();
+
+            // Loop the drawing
+            requestAnimationFrame(drawOscilloscope);
+        }
+
+        // --- Event Listeners and Startup ---
+
+        playStopButton.addEventListener('click', toggleSequencer);
+        bpmSlider.addEventListener('input', updateBPM);
+
+        // Initial setup
+        setupSequencerGrid();
+        updateBPM(); // Set initial timing
+        drawOscilloscope(); // Start visualization loop
+
+    </script>
+</body>
+</html>

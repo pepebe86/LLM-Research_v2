@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalBench Studio</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #141414;
+            --surface: #1e1e1e;
+            --text: #f0f0f0;
+            --muted: #888888;
+            --accent-amber: #ffbf47;
+            --accent-emerald: #00e676;
+            --border: #2a2a2a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* --- Hero --- */
+        .hero {
+            padding: 4rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-amber), var(--accent-emerald));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+
+        /* --- KPI Cards --- */
+        .kpi-grid {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .kpi-card {
+            background: var(--card);
+            padding: 1.5rem 1.2rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            border-color: var(--accent-amber);
+        }
+
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--accent-amber);
+            margin-bottom: 0.3rem;
+        }
+
+        .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+
+        .kpi-card:nth-child(2) .kpi-value { color: var(--accent-emerald); }
+
+        /* --- Filterable Table --- */
+        .table-wrapper {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .filter-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--accent-amber);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 0.9rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        thead th {
+            background: var(--surface);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        tbody tr:hover td {
+            background: var(--surface);
+        }
+
+        .status {
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+
+        .status-ok { background: rgba(0, 230, 118, 0.15); color: var(--accent-emerald); }
+        .status-warn { background: rgba(255, 191, 71, 0.15); color: var(--accent-amber); }
+
+        /* --- Responsive --- */
+        @media (max-width: 640px) {
+            .hero h1 { font-size: 1.9rem; }
+            .kpi-grid { gap: 1rem; }
+            .kpi-card { padding: 1.2rem 1rem; }
+            th, td { padding: 0.6rem 0.8rem; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>LocalBench Studio</h1>
+        <p>Lokales KI-Benchmark-Cockpit für Modell-Leistung &amp; Stabilität</p>
+    </section>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-value" id="kpi-tokens">0</div>
+            <div class="kpi-label">Verarbeitete Tokens</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-value" id="kpi-latency">0</div>
+            <div class="kpi-label">Avg. Latenz (ms)</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-value" id="kpi-status">100%</div>
+            <div class="kpi-label">Modell-Verfügbarkeit</div>
+        </div>
+    </div>
+
+    <!-- Filterable Table -->
+    <div class="table-wrapper">
+        <input type="text" class="filter-input" id="searchInput" placeholder="Nach Modell, Metrik oder Wert filtern...">
+        <table>
+            <thead>
+                <tr>
+                    <th ksort="model">Modell</th>
+                    <th ksort="tokens">Tokens/s</th>
+                    <th ksort="latency">Latenz (ms)</th>
+                    <th ksort="vram">VRAM (GB)</th>
+                    <th ksort="status">Status</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Daten werden per JS befüllt -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // --- Stammdaten ---
+        const models = [
+            { model: "Llama 3.1 8B", tokens: 1245, latency: 42, vram: 4.7, status: "ok" },
+            { model: "Mistral 7B", tokens: 980, latency: 51, vram: 5.2, status: "ok" },
+            { model: "Gemma 2 9B", tokens: 1420, latency: 37, vram: 8.1, status: "warn" },
+            { model: "Qwen 2.5 7B", tokens: 1105, latency: 40, vram: 4.9, status: "ok" },
+            { model: "Phi-3 Mini", tokens: 860, latency: 63, vram: 3.2, status: "ok" },
+            { model: "DeepSeek Coder V2", tokens: 1340, latency: 33, vram: 5.5, status: "ok" },
+            { model: "Nemotron Mini", tokens: 720, latency: 71, vram: 2.8, status: "ok" },
+            { model: "StarlingLM 7B", tokens: 950, latency: 55, vram: 5.0, status: "warn" },
+        ];
+
+        // --- DOM Referenzen ---
+        const tbody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
+        const kpiTokens = document.getElementById('kpi-tokens');
+        const kpiLatency = document.getElementById('kpi-latency');
+        const kpiStatus = document.getElementById('kpi-status');
+
+        // --- KPI Updates (gesamtübergreifend) ---
+        function updateKPIs(filtered) {
+            const total = filtered.length;
+            const avgLatency = total ? (filtered.reduce((s, m) => s + m.latency, 0) / total).toFixed(0) : 0;
+            const availability = total ? ((filtered.filter(m => m.status === 'ok').length / total) * 100).toFixed(0) : 0;
+
+            kpiTokens.textContent = total ? total.toLocaleString() : "0";
+            kpiLatency.textContent = avgLatency;
+            kpiStatus.textContent = `${availability}%`;
+        }
+
+        // --- Tabelle rendern ---
+        function renderTable(filter = '') {
+            const normalizedFilter = filter.toLowerCase().trim();
+            const filtered = models.filter(m =>
+                m.model.toLowerCase().includes(normalizedFilter) ||
+                m.status.toString().includes(normalizedFilter)
+            );
+
+            // KPIs aktualisieren
+            updateKPIs(filtered);
+
+            // Zeilen bauen
+            const rows = filtered.map(m => {
+                const statusClass = m.status === 'ok' ? 'status-ok' : 'status-warn';
+                return `
+                    <tr>
+                        <td>${m.model}</td>
+                        <td>${m.tokens}</td>
+                        <td>${m.latency}</td>
+                        <td>${m.vram}</td>
+                        <td><span class="status ${statusClass}">${m.status === 'ok' ? 'OK' : 'Warnung'}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.innerHTML = rows || '<tr><td colspan="5" style="padding:1rem; color:var(--muted); text-align:center;">Keine Treffer</td></tr>';
+        }
+
+        // --- Filter-Event ---
+        searchInput.addEventListener('input', (e) => renderTable(e.target.value));
+
+        // --- Sortierung ---
+        let sortDirection = 1;
+        const headers = document.querySelectorAll('[ksort]');
+
+        headers.forEach(h => {
+            h.addEventListener('click', () => {
+                const key = h.getAttribute('ksort');
+
+                // Richtung umkehren, wenn gleiche Spalte geklickt
+                if (key === 'model') {
+                    // Textsortierung ist standardmäßig asc/desc, wir drehen die Richtung nicht global, sondern pro Klick
+                    sortDirection *= -1;
+                }
+
+                const sorted = [...models].sort((a, b) => {
+                    if (key === 'model') return (a.model > b.model ? 1 : -1) * sortDirection;
+                    if (key === 'tokens') return (a.tokens - b.tokens) * sortDirection;
+                    if (key === 'latency') return (a.latency - b.latency) * sortDirection;
+                    if (key === 'vram') return (a.vram - b.vram) * sortDirection;
+                    if (key === 'status') return (a.status > b.status ? 1 : -1) * sortDirection;
+                    return 0;
+                });
+
+                // In DOM rendern (ohne Filter, dann Filter erhalten bleiben)
+                renderTable(searchInput.value);
+            });
+        });
+
+        // Initial laden
+        renderTable();
+    </script>
+
+</body>
+</html>

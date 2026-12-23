@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalBench Studio – Lokales KI-Benchmark-Cockpit</title>
+<style>
+  :root{
+    --bg:#121417;
+    --bg-2:#181b1f;
+    --panel:#1c2025;
+    --panel-2:#22262c;
+    --line:#2c3138;
+    --text:#e8e6e1;
+    --muted:#9aa0a8;
+    --amber:#f0a840;
+    --amber-dim:#8a5f22;
+    --emerald:#34d399;
+    --emerald-dim:#145c40;
+    --red:#f87171;
+    --radius:14px;
+    --font-mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    line-height:1.55;
+    min-height:100vh;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(240,168,64,.08), transparent 60%),
+      radial-gradient(800px 500px at 90% 0%, rgba(52,211,153,.07), transparent 60%);
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+
+  /* Header */
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 0;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:rgba(18,20,23,.85);backdrop-filter:blur(10px);z-index:10;
+  }
+  .logo{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.4px}
+  .logo-mark{
+    width:38px;height:38px;border-radius:10px;
+    background:linear-gradient(135deg,var(--amber),#c97a1e);
+    display:grid;place-items:center;color:#1a1206;font-family:var(--font-mono);font-weight:800;font-size:15px;
+    box-shadow:0 0 18px rgba(240,168,64,.35);
+  }
+  .logo small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+  .status-pill{
+    display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12px;
+    color:var(--emerald);border:1px solid var(--emerald-dim);background:rgba(52,211,153,.08);
+    padding:7px 14px;border-radius:999px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(52,211,153,.5)}50%{opacity:.6;box-shadow:0 0 0 6px rgba(52,211,153,0)}}
+
+  /* Hero */
+  .hero{padding:64px 0 40px;text-align:center}
+  .eyebrow{font-family:var(--font-mono);color:var(--amber);letter-spacing:3px;font-size:12px;text-transform:uppercase}
+  h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:16px 0 14px;font-weight:800;letter-spacing:-1px}
+  h1 .grad{background:linear-gradient(90deg,var(--amber),var(--emerald));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);max-width:620px;margin:0 auto;font-size:1.05rem}
+  .hero-actions{margin-top:26px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    padding:12px 26px;border-radius:10px;font-weight:600;font-size:.95rem;cursor:pointer;border:1px solid transparent;
+    text-decoration:none;transition:transform .15s,box-shadow .15s;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:linear-gradient(135deg,var(--amber),#d98a2b);color:#1a1206;box-shadow:0 6px 22px rgba(240,168,64,.3)}
+  .btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:34px 0 46px}
+  .kpi{
+    background:linear-gradient(160deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line);border-radius:var(--radius);padding:24px;position:relative;overflow:hidden;
+  }
+  .kpi::after{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,var(--amber))}
+  .kpi .label{font-size:.78rem;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-family:var(--font-mono)}
+  .kpi .value{font-size:2.3rem;font-weight:800;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+  .kpi .sub{font-size:.85rem;color:var(--muted)}
+  .kpi .trend{font-family:var(--font-mono);font-size:.8rem;color:var(--emerald)}
+  .kpi.amber{--accent:var(--amber)} .kpi.emerald{--accent:var(--emerald)} .kpi.violet{--accent:#c084fc}
+
+  /* Table section */
+  .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  h2{font-size:1.5rem;letter-spacing:-.5px}
+  h2 span{color:var(--amber)}
+  .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .search{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);
+    padding:11px 16px;font-size:.92rem;min-width:240px;outline:none;transition:border-color .2s;
+  }
+  .search:focus{border-color:var(--amber)}
+  .filter-group{display:flex;gap:8px}
+  .chip{
+    background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:9px 16px;font-size:.82rem;cursor:pointer;transition:all .2s;font-family:var(--font-mono);
+  }
+  .chip:hover{color:var(--text);border-color:var(--amber)}
+  .chip.active{background:var(--amber);border-color:var(--amber);color:#1a1206;font-weight:700}
+
+  .table-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:760px}
+  thead th{
+    text-align:left;font-family:var(--font-mono);font-size:.72rem;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--muted);padding:15px 18px;border-bottom:1px solid var(--line);background:var(--bg-2);
+    cursor:pointer;user-select:none;white-space:nowrap;transition:color .2s;
+  }
+  thead th:hover{color:var(--amber)}
+  thead th .arrow{color:var(--amber);margin-left:6px;font-size:.8rem}
+  tbody td{padding:15px 18px;border-bottom:1px solid var(--line);font-size:.92rem;vertical-align:middle}
+  tbody tr{transition:background .15s}
+  tbody tr:hover{background:var(--panel-2)}
+  tbody tr:last-child td{border-bottom:none}
+  .model-name{font-weight:700}
+  .model-meta{font-family:var(--font-mono);font-size:.75rem;color:var(--muted)}
+  .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:700;font-family:var(--font-mono);letter-spacing:.5px}
+  .badge.ok{background:rgba(52,211,153,.12);color:var(--emerald);border:1px solid var(--emerald-dim)}
+  .badge.warn{background:rgba(240,168,64,.12);color:var(--amber);border:1px solid var(--amber-dim)}
+  .badge.fail{background:rgba(248,113,113,.12);color:var(--red);border:1px solid #5c2626}
+  .bar-cell{min-width:150px}
+  .bar{height:8px;background:var(--bg-2);border-radius:99px;overflow:hidden;margin-top:6px}
+  .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--emerald))}
+  .empty{padding:44px;text-align:center;color:var(--muted);font-family:var(--font-mono)}
+
+  footer{margin-top:56px;border-top:1px solid var(--line);padding:26px 0 40px;text-align:center;color:var(--muted);font-size:.82rem;font-family:var(--font-mono)}
+  footer b{color:var(--amber)}
+
+  @media (max-width:820px){
+    .kpis{grid-template-columns:1fr}
+    .hero{padding:44px 0 30px}
+    .controls{width:100%}
+    .search{flex:1;min-width:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark">LB</div>
+      <div>LocalBench Studio<small>Benchmark Cockpit</small></div>
+    </div>
+    <div class="status-pill"><span class="dot"></span>Engine online</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">// Lokale Inferenz · Kein Cloud-Upload</div>
+    <h1>KI-Modelle messen,<br><span class="grad">bevor sie produktiv gehen.</span></h1>
+    <p>LocalBench Studio vergleicht lokale Sprachmodelle in Latenz, Durchsatz und Qualität – vollständig offline, mit reproduzierbaren Messreihen.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#benchmarks">Benchmarks starten</a>
+      <a class="btn btn-ghost" href="#benchmarks">Tabelle ansehen</a>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi amber">
+      <div class="label">Ø Tokens / s</div>
+      <div class="value" id="kpi-tps">0</div>
+      <div class="sub"><span class="trend">▲ +12,4 %</span> vs. Vorwoche</div>
+    </div>
+    <div class="kpi emerald">
+      <div class="label">Ø Latenz (TTFT)</div>
+      <div class="value" id="kpi-lat">0 ms</div>
+      <div class="sub"><span class="trend">▼ −8,1 %</span> schneller als Referenz</div>
+    </div>
+    <div class="kpi violet">
+      <div class="label">Bestehende Modelle</div>
+      <div class="value" id="kpi-ok">0 / 0</div>
+      <div class="sub">Pass-Rate über alle Suites</div>
+    </div>
+  </section>
+
+  <section id="benchmarks">
+    <div class="section-head">
+      <h2>Benchmark-<span>Ergebnisse</span></h2>
+      <div class="controls">
+        <input class="search" id="search" type="text" placeholder="Modell suchen …" aria-label="Modell suchen">
+        <div class="filter-group" id="filters">
+          <button class="chip active" data-filter="all">Alle</button>
+          <button class="chip" data-filter="ok">Bestanden</button>
+          <button class="chip" data-filter="warn">Warnung</button>
+          <button class="chip" data-filter="fail">Fehlgeschlagen</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table id="bench-table">
+          <thead>
+            <tr>
+              <th data-key="name">Modell<span class="arrow"></span></th>
+              <th data-key="params">Parameter<span class="arrow"></span></th>
+              <th data-key="tps">Tokens/s<span class="arrow"></span></th>
+              <th data-key="latency">Latenz<span class="arrow"></span></th>
+              <th data-key="score">Score<span class="arrow"></span></th>
+              <th data-key="status">Status<span class="arrow"></span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty" id="empty" style="display:none">Keine Modelle gefunden.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <b>LocalBench Studio</b> · 100 % lokal · Keine Telemetrie · v0.9.2
+  </footer>
+</div>
+
+<script>
+const data = [
+  {name:"Mistral-7B-Instruct", meta:"Q4_K_M · GGUF", params:7.2, tps:84.6, latency:182, score:91, status:"ok"},
+  {name:"Llama-3.1-8B", meta:"Q5_K_M · GGUF", params:8.0, tps:61.3, latency:241, score:88, status:"ok"},
+  {name:"Qwen2.5-Coder-7B", meta:"Q4_K_M · GGUF", params:7.6, tps:72.9, latency:205, score:86, status:"ok"},
+  {name:"Phi-3.5-Mini", meta:"Q8_0 · GGUF", params:3.8, tps:112.4, latency:118, score:74, status:"warn"},
+  {name:"Gemma-2-9B", meta:"Q4_K_S · GGUF", params:9.2, tps:48.7, latency:312, score:79, status:"warn"},
+  {name:"DeepSeek-R1-Distill-8B", meta:"Q4_K_M · GGUF", params:8.1, tps:55.2, latency:268, score:83, status:"ok"},
+  {name:"Mistral-Nemo-12B", meta:"Q4_K_M · GGUF", params:12.3, tps:39.8, latency:402, score:71, status:"fail"},
+  {name:"Llama-3.2-3B", meta:"Q6_K · GGUF", params:3.2, tps:138.1, latency:96, score:66, status:"warn"},
+  {name:"Yi-1.5-9B-Chat", meta:"Q4_K_M · GGUF", params:9.0, tps:44.5, latency:355, score:72, status:"fail"},
+  {name:"Qwen2.5-14B-Instruct", meta:"Q4_K_M · GGUF", params:14.7, tps:33.6, latency:448, score:84, status:"warn"}
+];
+
+const statusLabel = {ok:"Bestanden", warn:"Warnung", fail:"Fehlgeschlagen"};
+const tbody = document.getElementById("tbody");
+const empty = document.getElementById("empty");
+const search = document.getElementById("search");
+const filters = document.getElementById("filters");
+let sortKey = "tps", sortDir = -1, activeFilter = "all";
+
+function render(){
+  const q = search.value.trim().toLowerCase();
+  let rows = data.filter(d =>
+    (activeFilter === "all" || d.status === activeFilter) &&
+    (d.name.toLowerCase().includes(q) || d.meta.toLowerCase().includes(q))
+  );
+  rows.sort((a,b)=>{
+    const av=a[sortKey], bv=b[sortKey];
+    if(typeof av === "string") return av.localeCompare(bv)*sortDir;
+    return (av-bv)*sortDir;
+  });
+
+  tbody.innerHTML = rows.map(d=>`
+    <tr>
+      <td><div class="model-name">${d.name}</div><div class="model-meta">${d.meta}</div></td>
+      <td class="num">${d.params.toFixed(1)} B</td>
+      <td class="num">${d.tps.toFixed(1)}</td>
+      <td class="num">${d.latency} ms</td>
+      <td class="bar-cell"><span class="num">${d.score}</span><div class="bar"><div class="bar-fill" style="width:${d.score}%"></div></div></td>
+      <td><span class="badge ${d.status}">${statusLabel[d.status]}</span></td>
+    </tr>`).join("");
+  empty.style.display = rows.length ? "none" : "block";
+
+  document.querySelectorAll("thead th").forEach(th=>{
+    th.querySelector(".arrow").textContent = th.dataset.key===sortKey ? (sortDir===1?"▲":"▼") : "";
+  });
+}
+
+document.querySelectorAll("thead th").forEach(th=>{
+  th.addEventListener("click",()=>{
+    const k = th.dataset.key;
+    if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; }
+    render();
+  });
+});
+
+search.addEventListener("input", render);
+filters.addEventListener("click", e=>{
+  const btn = e.target.closest(".chip"); if(!btn) return;
+  filters.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));
+  btn.classList.add("active");
+  activeFilter = btn.dataset.filter;
+  render();
+});
+
+/* KPI-Zähler */
+function animateValue(el, target, suffix, decimals){
+  const dur = 1200, start = performance.now();
+  function step(now){
+    const p = Math.min((now-start)/dur, 1);
+    const eased = 1 - Math.pow(1-p, 3);
+    el.textContent = (target*eased).toFixed(decimals).replace(".", ",") + suffix;
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+const avgTps = data.reduce((s,d)=>s+d.tps,0)/data.length;
+const avgLat = data.reduce((s,d)=>s+d.latency,0)/data.length;
+const okCount = data.filter(d=>d.status==="ok").length;
+animateValue(document.getElementById("kpi-tps"), avgTps, " t/s", 1);
+animateValue(document.getElementById("kpi-lat"), avgLat, " ms", 0);
+const okEl = document.getElementById("kpi-ok");
+okEl.textContent = `${okCount} / ${data.length}`;
+
+render();
+</script>
+</body>
+</html>
