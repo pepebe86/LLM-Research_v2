@@ -1,7 +1,7 @@
 # Benchmark Summary: `Qwen 4 35B` (DE)
 - Timestamp: `2026-12-07T21:02:02.257730+00:00`
 - Deterministic Pass Rate: **26/32**
-- Creative Gates Passed: **8/8**
+- Creative Gates Passed: **7/8**
 
 ## Results
 | ID | Title | Passed | Score | TTFT (s) | E2E (s) | TPS |
@@ -41,7 +41,7 @@
 | `CS-01` | UI-Design & Product-Landingpage | PASS | 5/5 | 0.233 | 46.943 | 189.8 |
 | `CS-02` | SVG-Illustration & 32x32 Pixel-Art | PASS | 2/2 | 0.232 | 35.272 | 183.5 |
 | `CS-03` | Schach gegen Stockfish (Elo 1350) | PASS | Result 0-1 | ACPL=546.5 | illegal=0 | - | - | - |
-| `CS-04` | Spielbares 2D-Mini-Game (Canvas + WebAudio) | PASS | 6/6 | 0.205 | 36.836 | 177.1 |
+| `CS-04` | Spielbares 2D-Mini-Game (Canvas + WebAudio) | FAIL | 6/7 (JS-Err) | 0.205 | 36.836 | 177.1 |
 | `CS-05` | Interaktive Datenvisualisierung | PASS | 6/6 | 0.197 | 20.878 | 193.3 |
 | `CS-06` | Prozedurales WebAudio-Sounddesign | PASS | 6/6 | 0.177 | 24.043 | 199.0 |
 | `CS-07` | Echtzeit-WebGL-Shader / Generative Art | PASS | 6/6 | 0.227 | 31.743 | 180.6 |
