@@ -1,0 +1,9 @@
+Das Portal ist ab sofort verfügbar. Es dient der systematischen Erfassung und dem Vergleich von Sprachmodellen, die lokal auf Consumer- und Workstation-Hardware ausgeführt werden.
+
+Die Messungen erfolgen unter definierten Bedingungen. Für jedes Modell werden Hardware, Betriebssystem, Quantisierungsverfahren und Kontextlänge dokumentiert. Gemessen werden Tokens pro Sekunde, Time to First Token, Speicherverbrauch und Fehlerquote bei standardisierten Aufgaben.
+
+Die Testläufe sind reproduzierbar. Konfigurationen und Rohdaten stehen einsehbar bereit, damit Ergebnisse unabhängig nachgeprüft werden können. Es werden keine geschätzten oder extrapolierten Werte veröffentlicht.
+
+Das Portal richtet sich an Entwickler, Systemadministratoren und Anwender, die eine belastbare Entscheidungsgrundlage für den lokalen Einsatz benötigen. Die Datenbank wird fortlaufend erweitert. Neue Modelle und Hardwarekonfigurationen werden nach Abschluss der Messreihen aufgenommen.
+
+Die Auswertung erfolgt ohne Gewichtung nach Herstellerangaben

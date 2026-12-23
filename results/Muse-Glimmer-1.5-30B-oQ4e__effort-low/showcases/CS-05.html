@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modellvergleich – Speed vs. Score (Bubble = RAM)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: #f4f6f8;
+    color: #1a202c;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+  }
+  h1 { font-size: 22px; margin: 0 0 6px; text-align: center; }
+  p.sub { margin: 0 0 18px; color: #5a6b7d; font-size: 14px; text-align: center; max-width: 760px; }
+  .card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.07);
+    padding: 18px;
+    width: min(920px, 96vw);
+  }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+    margin: 0 0 12px; font-size: 13px; color: #334155;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+  .pareto-badge {
+    display: inline-block; background: #fef3c7; color: #92400e;
+    border: 1px solid #f59e0b; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .axis-label { font-size: 14px; font-weight: 700; fill: #1e293b; }
+  .tick-label { font-size: 12px; fill: #64748b; }
+  .grid-line { stroke: #e2e8f0; stroke-width: 1; }
+  .axis-line { stroke: #94a3b8; stroke-width: 1.5; }
+  .bubble { cursor: pointer; transition: opacity .15s ease, stroke-width .15s ease; }
+  .bubble:hover, .bubble.active { stroke-width: 4; }
+  .model-label { font-size: 14px; font-weight: 800; fill: #0f172a; pointer-events: none; text-anchor: middle; }
+  .pareto-line { fill: none; stroke: #f59e0b; stroke-width: 2.5; stroke-dasharray: 7 5; opacity: .9; }
+  #tooltip {
+    position: fixed; pointer-events: none; z-index: 10;
+    background: #0f172a; color: #fff; border-radius: 10px;
+    padding: 10px 12px; font-size: 13px; line-height: 1.45;
+    box-shadow: 0 10px 25px rgba(0,0,0,.25);
+    opacity: 0; transform: translate(-50%, calc(-100% - 14px));
+    transition: opacity .12s ease; white-space: nowrap;
+  }
+  #tooltip.visible { opacity: 1; }
+  #tooltip b { font-size: 14px; }
+  #tooltip .pareto { color: #fbbf24; font-weight: 700; }
+  .info { margin-top: 12px; font-size: 13px; color: #475569; text-align: center; }
+  .info code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<h1>Modellvergleich: Speed vs. Score</h1>
+<p class="sub">X-Achse: <b>Speed (tok/s)</b> &nbsp;•&nbsp; Y-Achse: <b>Score</b> &nbsp;•&nbsp; Bubble-Größe: <b>RAM (GB)</b><br>
+Pareto-Optimum (Speed + Score, ohne RAM): <b>B, C und D</b> — Modell A wird von B dominiert.</p>
+
+<div class="card">
+  <div class="legend">
+    <span><i class="dot" style="background:#3b82f6"></i> A</span>
+    <span><i class="dot" style="background:#10b981"></i> B <span class="pareto-badge">PARETO</span></span>
+    <span><i class="dot" style="background:#f59e0b"></i> C <span class="pareto-badge">PARETO</span></span>
+    <span><i class="dot" style="background:#ef4444"></i> D <span class="pareto-badge">PARETO</span></span>
+    <span>⤢ Bubble = RAM</span>
+    <span>┄ Pareto-Front</span>
+  </div>
+
+  <svg id="chart" viewBox="0 0 860 520" role="img" aria-label="Scatter-Bubble-Diagramm Speed gegen Score">
+    <!-- Hintergrund / Grid wird per JS erzeugt -->
+    <g id="grid"></g>
+    <g id="axes"></g>
+    <path id="paretoPath" class="pareto-line" d=""/>
+    <g id="bubbles"></g>
+  </svg>
+
+  <div class="info">Hover über eine Bubble für Details. <code>tok_s</code> = Tokens/Sekunde, <code>ram</code> = RAM in GB.</div>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+const data = [
+  {model:"A", tok_s:111, ram:22, score:90.7},
+  {model:"B", tok_s:118, ram:34, score:90.8},
+  {model:"C", tok_s:68,  ram:74, score:93.3},
+  {model:"D", tok_s:15,  ram:21, score:94.3}
+];
+
+const colors = { A:"#3b82f6", B:"#10b981", C:"#f59e0b", D:"#ef4444" };
+
+// Pareto-Optimum: maximieren tok_s und score (RAM ignoriert für Front)
+function isPareto(p) {
+  return !data.some(q => q !== p && q.tok_s >= p.tok_s && q.score >= p.score && (q.tok_s > p.tok_s || q.score > p.score));
+}
+data.forEach(d => d.pareto = isPareto(d));
+
+// Layout
+const W = 860, H = 520;
+const margin = { top: 30, right: 30, bottom: 70, left: 70 };
+const plotW = W - margin.left - margin.right;
+const plotH = H - margin.top - margin.bottom;
+
+const xMin = 0, xMax = 130;
+const yMin = 89, yMax = 96;
+
+const xScale = v => margin.left + ((v - xMin) / (xMax - xMin)) * plotW;
+const yScale = v => margin.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+const rScale = ram => 10 + Math.sqrt(ram) * 3.2; // ~24 bis ~37 px
+
+const svgNS = "http://www.w3.org/2000/svg";
+const grid = document.getElementById("grid");
+const axes = document.getElementById("axes");
+const bubblesG = document.getElementById("bubbles");
+const tooltip = document.getElementById("tooltip");
+
+function el(name, attrs, parent) {
+  const n = document.createElementNS(svgNS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+// Grid + Ticks X
+[0, 20, 40, 60, 80, 100, 120].forEach(v => {
+  el("line", {x1: xScale(v), y1: margin.top, x2: xScale(v), y2: margin.top + plotH, class: "grid-line"}, grid);
+  const t = el("text", {x: xScale(v), y: margin.top + plotH + 22, "text-anchor": "middle", class: "tick-label"}, axes);
+  t.textContent = v;
+});
+// Grid + Ticks Y
+[89, 90, 91, 92, 93, 94, 95, 96].forEach(v => {
+  el("line", {x1: margin.left, y1: yScale(v), x2: margin.left + plotW, y2: yScale(v), class: "grid-line"}, grid);
+  const t = el("text", {x: margin.left - 10, y: yScale(v) + 4, "text-anchor": "end", class: "tick-label"}, axes);
+  t.textContent = v.toFixed(1);
+});
+
+// Achsenlinien
+el("line", {x1: margin.left, y1: margin.top + plotH, x2: margin.left + plotW, y2: margin.top + plotH, class: "axis-line"}, axes);
+el("line", {x1: margin.left, y1: margin.top, x2: margin.left, y2: margin.top + plotH, class: "axis-line"}, axes);
+
+// Achsenbeschriftung
+const xl = el("text", {x: margin.left + plotW/2, y: H - 18, "text-anchor": "middle", class: "axis-label"}, axes);
+xl.textContent = "Speed (tok/s) →";
+const yl = el("text", {x: 18, y: margin.top + plotH/2, "text-anchor": "middle", class: "axis-label", transform: `rotate(-90 18 ${margin.top + plotH/2})`}, axes);
+yl.textContent = "Score →";
+
+// Pareto-Front: B, C, D sortiert nach tok_s
+const paretoPoints = data.filter(d => d.pareto).sort((a,b) => a.tok_s - b.tok_s);
+document.getElementById("paretoPath").setAttribute(
+  "d",
+  paretoPoints.map((d,i) => `${i===0 ? "M" : "L"} ${xScale(d.tok_s)} ${yScale(d.score)}`).join(" ")
+);
+
+// Bubbles
+data.forEach(d => {
+  const cx = xScale(d.tok_s), cy = yScale(d.score), r = rScale(d.ram);
+
+  const c = el("circle", {
+    cx, cy, r,
+    fill: colors[d.model],
+    "fill-opacity": d.pareto ? 0.82 : 0.55,
+    stroke: d.pareto ? "#f59e0b" : "#ffffff",
+    "stroke-width": d.pareto ? 3.5 : 2,
+    class: "bubble"
+  }, bubblesG);
+
+  // RAM-Wert in der Bubble (falls groß genug)
+  if (r >= 26) {
+    const rt = el("text", {x: cx, y: cy + 22, "text-anchor": "middle", "font-size": "11px", "font-weight": "700", fill: "#ffffff", "pointer-events": "none"}, bubblesG);
+    rt.textContent = d.ram + " GB";
+  }
+
+  const label = el("text", {x: cx, y: cy - r - 10, class: "model-label"}, bubblesG);
+  label.textContent = d.model + (d.pareto ? " ★" : "");
+
+  const show = e => {
+    tooltip.innerHTML =
+      `<b>Modell ${d.model}</b>${d.pareto ? ' <span class="pareto">★ Pareto-Optimum</span>' : ' <span style="color:#fca5a5">dominiert durch B</span>'}<br>` +
+      `Speed: <b>${d.tok_s} tok/s</b><br>Score: <b>${d.score.toFixed(1)}</b><br>RAM: <b>${d.ram} GB</b>`;
+    tooltip.style.left = e.clientX + "px";
+    tooltip.style.top = e.clientY + "px";
+    tooltip.classList.add("visible");
+    c.classList.add("active");
+  };
+  const move = e => { tooltip.style.left = e.clientX + "px"; tooltip.style.top = e.clientY + "px"; };
+  const hide = () => { tooltip.classList.remove("visible"); c.classList.remove("active"); };
+
+  c.addEventListener("mouseenter", show);
+  c.addEventListener("mousemove", move);
+  c.addEventListener("mouseleave", hide);
+  c.addEventListener("touchstart", show, {passive:true});
+  c.addEventListener("touchend", hide);
+});
+</script>
+</body>
+</html>

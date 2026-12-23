@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalBench Studio — Lokales KI-Benchmark-Cockpit</title>
+<meta name="description" content="LocalBench Studio: Lokales KI-Benchmark-Cockpit für LLMs, Quantisierung und Inferenzleistung.">
+<style>
+  :root{
+    --bg:#0e0f11;
+    --bg2:#141619;
+    --panel:#171a1e;
+    --panel2:#1c2025;
+    --line:#2a2f36;
+    --line2:#363d46;
+    --text:#f2ede4;
+    --muted:#a8a29a;
+    --muted2:#7d7a73;
+    --amber:#f5b942;
+    --amber2:#ffcf6b;
+    --emerald:#2dd4a7;
+    --emerald2:#34d399;
+    --red:#f87171;
+    --blue:#7dd3fc;
+    --radius:18px;
+    --radius-sm:12px;
+    --shadow:0 20px 50px rgba(0,0,0,.45);
+    --font:"Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(245,185,66,.14), transparent 60%),
+      radial-gradient(700px 450px at 10% 20%, rgba(45,212,167,.10), transparent 55%),
+      linear-gradient(180deg,#0b0c0e 0%, var(--bg) 40%, #101214 100%);
+    color:var(--text);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(ellipse at center, black 30%, transparent 85%);
+  }
+  a{color:inherit;text-decoration:none}
+  button,input,select{font-family:inherit}
+  .wrap{width:min(1240px,92%);margin:0 auto;position:relative;z-index:1}
+
+  /* TOPBAR */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);
+    background:rgba(14,15,17,.82);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--amber),#d97706);
+    color:#111;font-weight:900;font-size:20px;box-shadow:0 8px 24px rgba(245,185,66,.35);
+    border:1px solid rgba(255,255,255,.25);
+  }
+  .brand strong{font-size:19px;letter-spacing:-.02em;line-height:1}
+  .brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-top:4px}
+  nav{display:flex;gap:6px;align-items:center}
+  nav a{padding:9px 13px;border-radius:999px;color:var(--muted);font-size:14px;font-weight:600}
+  nav a:hover,nav a.active{color:#111;background:var(--amber)}
+  .status-pill{
+    display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line2);
+    border-radius:999px;background:var(--panel);font-size:13px;font-weight:700;white-space:nowrap;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 4px rgba(45,212,167,.15);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(45,212,167,.18)}50%{box-shadow:0 0 0 6px rgba(45,212,167,.08)}}
+  .btn{
+    border:0;cursor:pointer;font-weight:800;border-radius:999px;padding:11px 18px;font-size:14px;
+    display:inline-flex;align-items:center;gap:8px;transition:.2s;
+  }
+  .btn-amber{background:var(--amber);color:#141414;box-shadow:0 10px 28px rgba(245,185,66,.28)}
+  .btn-amber:hover{background:var(--amber2);transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line2)}
+  .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
+  .btn-emerald{background:var(--emerald);color:#06281d}
+  .btn-emerald:hover{filter:brightness(1.08)}
+
+  /* HERO */
+  .hero{padding:52px 0 28px}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:stretch}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid rgba(245,185,66,.35);
+    border-radius:999px;background:rgba(245,185,66,.08);color:var(--amber2);
+    font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  }
+  h1{font-size:clamp(42px,6vw,72px);line-height:.95;letter-spacing:-.045em;margin:18px 0 16px}
+  h1 span{color:var(--amber)}
+  h1 em{font-style:normal;color:var(--emerald)}
+  .lead{color:var(--muted);font-size:17px;line-height:1.65;max-width:620px}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .hero-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;color:var(--muted);font-size:13px}
+  .hero-meta b{color:var(--text)}
+  .hero-card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line2);border-radius:22px;padding:20px;box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .hero-card::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(245,185,66,.25),transparent 70%)}
+  .hero-card h3{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+  .hero-card h3 span{color:var(--emerald)}
+  .terminal{
+    margin-top:16px;background:#0a0b0c;border:1px solid var(--line);border-radius:14px;padding:16px;
+    font-family:var(--mono);font-size:13px;line-height:1.8;color:#d6d3cd;position:relative;z-index:1;
+  }
+  .terminal .g{color:var(--emerald)} .terminal .a{color:var(--amber)} .terminal .d{color:#8a8f98}
+  .live-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px;position:relative;z-index:1}
+  .live-box{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .live-box small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+  .live-box strong{display:block;font-size:20px;margin-top:4px}
+  .live-box strong i{font-style:normal;color:var(--emerald);font-size:13px}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0 28px}
+  .kpi{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;transition:.2s;
+  }
+  .kpi:hover{transform:translateY(-3px);border-color:rgba(245,185,66,.45)}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--amber)}
+  .kpi.green::before{background:var(--emerald)}
+  .kpi.blue::before{background:var(--blue)}
+  .kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+  .badge{padding:5px 9px;border-radius:999px;font-size:11px;letter-spacing:0}
+  .badge.up{background:rgba(45,212,167,.14);color:var(--emerald);border:1px solid rgba(45,212,167,.3)}
+  .badge.warn{background:rgba(245,185,66,.12);color:var(--amber2);border:1px solid rgba(245,185,66,.3)}
+  .kpi-value{font-size:42px;font-weight:900;letter-spacing:-.04em;margin:12px 0 6px}
+  .kpi-value small{font-size:18px;color:var(--muted);font-weight:700}
+  .kpi p{color:var(--muted);font-size:14px;line-height:1.55}
+  .bar{height:8px;background:#262b31;border-radius:999px;overflow:hidden;margin-top:14px}
+  .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--amber),var(--amber2))}
+  .kpi.green .bar i{background:linear-gradient(90deg,#0ea47a,var(--emerald))}
+  .kpi.blue .bar i{background:linear-gradient(90deg,#38bdf8,var(--blue))}
+
+  /* BENCHMARK */
+  .section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:10px 0 16px;flex-wrap:wrap}
+  .section-head h2{font-size:30px;letter-spacing:-.03em}
+  .section-head p{color:var(--muted);margin-top:6px;max-width:560px;line-height:1.6}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+  .toolbar{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px;border-bottom:1px solid var(--line);
+    background:rgba(255,255,255,.02);
+  }
+  .search{flex:1;min-width:220px;display:flex;align-items:center;gap:9px;background:#0d0f11;border:1px solid var(--line2);border-radius:999px;padding:11px 14px}
+  .search input{flex:1;background:transparent;border:0;outline:0;color:var(--text);font-size:14px}
+  .search input::placeholder{color:var(--muted2)}
+  select{
+    background:#0d0f11;color:var(--text);border:1px solid var(--line2);border-radius:999px;
+    padding:11px 14px;font-size:14px;font-weight:600;outline:0;cursor:pointer;
+  }
+  .chip-group{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line2);background:transparent;color:var(--muted);padding:10px 14px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer}
+  .chip.active{background:var(--amber);color:#111;border-color:var(--amber)}
+  .chip:hover{border-color:var(--amber);color:var(--amber2)}
+  .chip.active:hover{color:#111}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:860px}
+  thead th{
+    text-align:left;padding:14px 16px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    background:#121417;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;
+  }
+  thead th:hover{color:var(--amber2)}
+  thead th .arrow{color:var(--amber);font-size:11px;margin-left:4px}
+  tbody td{padding:16px;border-bottom:1px solid #22262c;vertical-align:middle}
+  tbody tr{transition:.15s}
+  tbody tr:hover{background:rgba(245,185,66,.04)}
+  tbody tr.selected{background:rgba(45,212,167,.06);outline:1px solid rgba(45,212,167,.25);outline-offset:-1px}
+  .model{display:flex;align-items:center;gap:12px}
+  .avatar{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:900;background:#232830;border:1px solid var(--line2);color:var(--amber2);flex-shrink:0}
+  .model strong{display:block;font-size:15px}
+  .model small{color:var(--muted);font-size:12px}
+  .tag{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--line2);background:#1a1e23}
+  .tag.q4{color:var(--amber2);border-color:rgba(245,185,66,.35)}
+  .tag.q8{color:var(--emerald);border-color:rgba(45,212,167,.35)}
+  .tag.f16{color:var(--blue);border-color:rgba(125,211,252,.35)}
+  .num{font-family:var(--mono);font-weight:700}
+  .score{font-weight:900}
+  .score.high{color:var(--emerald)} .score.mid{color:var(--amber2)} .score.low{color:var(--red)}
+  .mini-bar{width:110px;height:7px;background:#262b31;border-radius:999px;overflow:hidden;margin-top:6px}
+  .mini-bar i{display:block;height:100%;background:var(--emerald)}
+  .row-actions{display:flex;gap:8px}
+  .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:#15181c;color:var(--text);cursor:pointer;font-size:16px}
+  .icon-btn:hover{border-color:var(--amber);color:var(--amber)}
+  .empty{display:none;padding:36px;text-align:center;color:var(--muted)}
+  .empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
+  .footer-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;color:var(--muted);font-size:13px}
+  .footer-bar b{color:var(--text)}
+
+  /* DETAIL + FOOTER */
+  .detail-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin:16px 0 28px}
+  .detail-card,.side-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .detail-card h3,.side-card h3{font-size:18px;margin-bottom:8px}
+  .detail-card p,.side-card p{color:var(--muted);line-height:1.65;font-size:14px}
+  .specs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .spec{background:#121417;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .spec small{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+  .spec strong{display:block;margin-top:5px;font-size:16px}
+  .checklist{list-style:none;margin-top:14px;display:grid;gap:10px}
+  .checklist li{display:flex;gap:10px;color:var(--muted);font-size:14px;line-height:1.5}
+  .checklist li::before{content:"✓";color:var(--emerald);font-weight:900}
+  footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+  @media(max-width:900px){
+    nav{display:none}
+    .hero-grid,.detail-grid{grid-template-columns:1fr}
+    .kpis{grid-template-columns:1fr}
+    .hero{padding-top:32px}
+    .status-pill{display:none}
+    .specs{grid-template-columns:1fr 1fr}
+    .live-row{grid-template-columns:1fr 1fr 1fr}
+  }
+  @media(max-width:560px){
+    .hero-actions .btn{flex:1;justify-content:center}
+    .live-row{grid-template-columns:1fr}
+    .specs{grid-template-columns:1fr}
+    .kpi-value{font-size:36px}
+    .toolbar{padding:12px}
+    select{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#">
+      <div class="logo">L</div>
+      <div><strong>LocalBench Studio</strong><small>Local AI Lab</small></div>
+    </a>
+    <nav>
+      <a href="#" class="active">Dashboard</a>
+      <a href="#benchmark">Benchmarks</a>
+      <a href="#detail">Analyse</a>
+      <a href="#detail">Hardware</a>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="status-pill"><span class="dot"></span> GPU bereit · RTX 4090</div>
+      <button class="btn btn-amber" onclick="runBenchmark()">▶ Benchmark starten</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">● Offline · Lokal · Reproduzierbar</span>
+        <h1>Miss. Vergleiche.<br><span>Optimiere</span> deine<br><em>lokalen LLMs.</em></h1>
+        <p class="lead">LocalBench Studio misst Tokens pro Sekunde, TTFT, VRAM-Verbrauch und Qualität — direkt auf deiner Hardware. Keine Cloud, keine Telemetrie, nur ehrliche Zahlen für dein Setup.</p>
+        <div class="hero-actions">
+          <button class="btn btn-amber" onclick="runBenchmark()">⚡ Neuen Lauf starten</button>
+          <a class="btn btn-ghost" href="#benchmark">Ergebnisse ansehen ↓</a>
+        </div>
+        <div class="hero-meta">
+          <span><b>12</b> Modelle getestet</span>
+          <span><b>4</b> Quantisierungen</span>
+          <span><b>100%</b> lokal</span>
+          <span>Letzter Lauf: <b id="lastRun">vor 4 Min.</b></span>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h3>Live Inference <span>● RUNNING</span></h3>
+        <div class="terminal" id="terminal">
+          <div><span class="d">$</span> localbench run --model <span class="a">llama-3.1-8b-q4_k_m</span></div>
+          <div><span class="g">✓</span> Modell geladen in <span class="a">2.84s</span> · VRAM 4.9 GB</div>
+          <div><span class="g">✓</span> Prompt: 512 Tokens · Context 8192</div>
+          <div>→ Generierung: <span class="a" id="termTps">68.4 tok/s</span> · TTFT <span class="a">142 ms</span></div>
+          <div><span class="g">✓</span> Benchmark abgeschlossen — Score <span class="a">92.4</span></div>
+        </div>
+        <div class="live-row">
+          <div class="live-box"><small>Throughput</small><strong id="liveTps">68.4 <i>tok/s</i></strong></div>
+          <div class="live-box"><small>TTFT</small><strong>142 <i>ms</i></strong></div>
+          <div class="live-box"><small>VRAM</small><strong>4.9 <i>GB</i></strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI -->
+  <section class="kpis" aria-label="Kennzahlen">
+    <article class="kpi">
+      <div class="kpi-top"><span>Ø Throughput</span><span class="badge up">▲ +12,4 %</span></div>
+      <div class="kpi-value">54,8 <small>tok/s</small></div>
+      <p>Median über alle Läufe der letzten 7 Tage. Q4_K_M bleibt der Sweet Spot für 8B-Modelle.</p>
+      <div class="bar"><i style="width:72%"></i></div>
+    </article>
+    <article class="kpi green">
+      <div class="kpi-top"><span>Bester Score</span><span class="badge up">★ Top-Modell</span></div>
+      <div class="kpi-value">94,2 <small>/ 100</small></div>
+      <p>Qwen 2.5 14B Instruct · Q8_0 — beste Balance aus Qualität, Speed und Speicher.</p>
+      <div class="bar"><i style="width:94%"></i></div>
+    </article>
+    <article class="kpi blue">
+      <div class="kpi-top"><span>Ø VRAM-Nutzung</span><span class="badge warn">● 68 % belegt</span></div>
+      <div class="kpi-value">11,2 <small>GB</small></div>
+      <p>Durchschnittlicher Verbrauch bei 8k Context. 32B-Modelle benötigen weiterhin 24 GB+.</p>
+      <div class="bar"><i style="width:68%"></i></div>
+    </article>
+  </section>
+
+  <!-- TABLE -->
+  <section id="benchmark">
+    <div class="section-head">
+      <div>
+        <h2>Benchmark-Ergebnisse</h2>
+        <p>Filtere nach Kategorie oder Quantisierung, klicke auf eine Spaltenüberschrift zum Sortieren und wähle ein Modell für Details aus.</p>
+      </div>
+      <button class="btn btn-emerald" onclick="resetFilters()">↺ Filter zurücksetzen</button>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <label class="search">🔍 <input id="searchInput" type="text" placeholder="Modell suchen … z. B. llama, qwen, mistral"></label>
+        <select id="quantFilter" aria-label="Quantisierung filtern">
+          <option value="all">Alle Quantisierungen</option>
+          <option value="Q4_K_M">Q4_K_M</option>
+          <option value="Q8_0">Q8_0</option>
+          <option value="F16">F16</option>
+        </select>
+        <div class="chip-group" id="categoryChips">
+          <button class="chip active" data-cat="all">Alle</button>
+          <button class="chip" data-cat="Chat">Chat</button>
+          <button class="chip" data-cat="Code">Code</button>
+          <button class="chip" data-cat="Reasoning">Reasoning</button>
+          <button class="chip" data-cat="Multimodal">Multimodal</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="name">Modell <span class="arrow">↕</span></th>
+              <th data-sort="category">Kategorie <span class="arrow">↕</span></th>
+              <th data-sort="quant">Quant. <span class="arrow">↕</span></th>
+              <th data-sort="tps">tok/s <span class="arrow">↕</span></th>
+              <th data-sort="ttft">TTFT (ms) <span class="arrow">↕</span></th>
+              <th data-sort="vram">VRAM (GB) <span class="arrow">↕</span></th>
+              <th data-sort="score">Score <span class="arrow">↕</span></th>
+              <th>Aktion</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="emptyState">
+        <strong>Keine Modelle gefunden</strong>
+        Passe Suche oder Filter an — oder starte einen neuen Benchmark-Lauf.
+      </div>
+      <div class="footer-bar">
+        <span>Zeige <b id="countLabel">8</b> von <b>8</b> Modellen · Sortierung: <b id="sortLabel">Score ↓</b></span>
+        <span>Engine: <b>llama.cpp</b> · Build <b>b4821</b> · Context <b>8192</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAIL -->
+  <section id="detail" class="detail-grid">
+    <div class="detail-card">
+      <span class="eyebrow">Ausgewähltes Modell</span>
+      <h3 id="detailTitle" style="margin-top:12px">Qwen 2.5 14B Instruct — Q8_0</h3>
+      <p id="detailDesc">Starkes Allround-Modell mit exzellenter deutscher Sprachqualität, zuverlässigem Tool-Use und sehr guten Code-Ergebnissen. Ideal für lokale Agenten und Wissensarbeit.</p>
+      <div class="specs">
+        <div class="spec"><small>Throughput</small><strong id="dTps">48.2 tok/s</strong></div>
+        <div class="spec"><small>TTFT</small><strong id="dTtft">186 ms</strong></div>
+        <div class="spec"><small>VRAM</small><strong id="dVram">14.8 GB</strong></div>
+        <div class="spec"><small>Score</small><strong id="dScore">94.2 / 100</strong></div>
+        <div class="spec"><small>Parameter</small><strong id="dParams">14B</strong></div>
+        <div class="spec"><small>Context</small><strong>32k Tokens</strong></div>
+      </div>
+    </div>
+    <div class="side-card">
+      <h3>Empfehlung des Labs</h3>
+      <p>Für dein Setup (24 GB VRAM) ist dieses Modell die beste Wahl:</p>
+      <ul class="checklist">
+        <li>Passt komfortabel in 24 GB VRAM inkl. KV-Cache</li>
+        <li>TTFT unter 200 ms — fühlt sich flüssig an</li>
+        <li>Q8_0 verliert kaum Qualität gegenüber F16</li>
+        <li>Stabil bei langen, mehrteiligen Prompts</li>
+      </ul>
+      <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+        <button class="btn btn-amber" onclick="runBenchmark()">▶ Testen</button>
+        <button class="btn btn-ghost" onclick="alert('Modell wurde zu Favoriten hinzugefügt.')">★ Favorit</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><b style="color:var(--text)">LocalBench Studio</b> · Dunkles Lab-Design · 100 % Single-File, keine externen Abhängigkeiten</span>
+    <span>Erstellt lokal · Keine Daten verlassen dein Gerät</span>
+  </div>
+</footer>
+
+<script>
+const DATA = [
+  {id:1, name:"Qwen 2.5 14B Instruct", short:"QW", category:"Chat", quant:"Q8_0", tps:48.2, ttft:186, vram:14.8, score:94.2, params:"14B", desc:"Starkes Allround-Modell mit exzellenter deutscher Sprachqualität, zuverlässigem Tool-Use und sehr guten Code-Ergebnissen. Ideal für lokale Agenten und Wissensarbeit."},
+  {id:2, name:"Llama 3.1 8B Instruct", short:"L3", category:"Chat", quant:"Q4_K_M", tps:68.4, ttft:142, vram:4.9, score:92.4, params:"8B", desc:"Der schnellste 8B-Chatter im Test. Extrem flüssig auf Consumer-GPUs und ideal für alltägliche Fragen, Zusammenfassungen und schnelle Iterationen."},
+  {id:3, name:"Mistral Small 22B", short:"MS", category:"Reasoning", quant:"Q4_K_M", tps:36.7, ttft:224, vram:13.1, score:91.8, params:"22B", desc:"Überzeugend bei Logik, Mathematik und mehrschrittigem Reasoning. Etwas langsamer, dafür deutlich präziser bei komplexen Aufgaben."},
+  {id:4, name:"DeepSeek Coder 33B", short:"DC", category:"Code", quant:"Q4_K_M", tps:24.9, ttft:312, vram:19.6, score:90.5, params:"33B", desc:"Spezialist für Programmierung: starke Refactorings, Debugging und Code-Generierung. Benötigt mehr VRAM, liefert dafür Top-Qualität."},
+  {id:5, name:"Llama 3.2 Vision 11B", short:"LV", category:"Multimodal", quant:"Q8_0", tps:39.5, ttft:198, vram:11.4, score:89.1, params:"11B", desc:"Multimodales Modell für Bild- und Textaufgaben. Gut für OCR, Diagramm-Analyse und visuelle Fragen im lokalen Workflow."},
+  {id:6, name:"Phi-4 14B", short:"P4", category:"Reasoning", quant:"Q8_0", tps:44.1, ttft:171, vram:14.2, score:88.7, params:"14B", desc:"Kompakt, aber überraschend stark bei Reasoning und Mathematik. Hervorragendes Preis-Leistungs-Verhältnis für lokale Nutzung."},
+  {id:7, name:"Gemma 2 9B Instruct", short:"G2", category:"Chat", quant:"Q4_K_M", tps:61.3, ttft:128, vram:5.6, score:87.3, params:"9B", desc:"Schnell, effizient und sehr stabil. Perfekt für Laptops und kleinere GPUs — beste Wahl unter 8 GB VRAM."},
+  {id:8, name:"Llama 3.1 70B Instruct", short:"L7", category:"Chat", quant:"F16", tps:11.8, ttft:486, vram:138.0, score:95.6, params:"70B", desc:"Qualitätskönig in F16 — aber nur mit Multi-GPU oder Server-Hardware sinnvoll. Referenz für maximale Antwortqualität."}
+];
+
+let state = { search:"", quant:"all", category:"all", sortKey:"score", sortDir:-1, selected:1 };
+
+const tbody = document.getElementById('tbody');
+const emptyState = document.getElementById('emptyState');
+
+function scoreClass(s){ return s>=90 ? 'high' : s>=85 ? 'mid' : 'low'; }
+function quantClass(q){ return q==='Q4_K_M' ? 'q4' : q==='Q8_0' ? 'q8' : 'f16'; }
+
+function render(){
+  let rows = DATA.filter(d =>
+    d.name.toLowerCase().includes(state.search.toLowerCase()) &&
+    (state.quant==='all' || d.quant===state.quant) &&
+    (state.category==='all' || d.category===state.category)
+  );
+  rows.sort((a,b)=>{
+    const av=a[state.sortKey], bv=b[state.sortKey];
+    return (typeof av==='string' ? av.localeCompare(bv) : av-bv) * state.sortDir;
+  });
+
+  tbody.innerHTML = rows.map(d=>`
+    <tr class="${d.id===state.selected?'selected':''}" onclick="selectModel(${d.id})" style="cursor:pointer">
+      <td><div class="model"><div class="avatar">${d.short}</div><div><strong>${d.name}</strong><small>${d.params} Parameter · llama.cpp</small></div></div></td>
+      <td>${d.category}</td>
+      <td><span class="tag ${quantClass(d.quant)}">${d.quant}</span></td>
+      <td class="num">${d.tps.toFixed(1)}</td>
+      <td class="num">${d.ttft}</td>
+      <td class="num">${d.vram.toFixed(1)}</td>
+      <td><span class="score ${scoreClass(d.score)}">${d.score.toFixed(1)}</span><div class="mini-bar"><i style="width:${d.score}%;background:${d.score>=90?'var(--emerald)':d.score>=85?'var(--amber)':'var(--red)'}"></i></div></td>
+      <td><div class="row-actions">
+        <button class="icon-btn" title="Details" onclick="event.stopPropagation();selectModel(${d.id})">◎</button>
+        <button class="icon-btn" title="Benchmark" onclick="event.stopPropagation();runBenchmark('${d.name}')">▶</button>
+      </div></td>
+    </tr>`).join('');
+
+  emptyState.style.display = rows.length ? 'none' : 'block';
+  document.getElementById('countLabel').textContent = rows.length;
+  document.getElementById('sortLabel').textContent = state.sortKey + ' ' + (state.sortDir===-1 ? '↓' : '↑');
+  document.querySelectorAll('thead th').forEach(th=>{
+    const arrow = th.querySelector('.arrow');
+    if(arrow) arrow.textContent = th.dataset.sort===state.sortKey ? (state.sortDir===-1?'↓':'↑') : '↕';
+  });
+}
+
+function selectModel(id){
+  const d = DATA.find(x=>x.id===id); if(!d) return;
+  state.selected = id;
+  document.getElementById('detailTitle').textContent = `${d.name} — ${d.quant}`;
+  document.getElementById('detailDesc').textContent = d.desc;
+  document.getElementById('dTps').textContent = d.tps.toFixed(1)+' tok/s';
+  document.getElementById('dTtft').textContent = d.ttft+' ms';
+  document.getElementById('dVram').textContent = d.vram.toFixed(1)+' GB';
+  document.getElementById('dScore').textContent = d.score.toFixed(1)+' / 100';
+  document.getElementById('dParams').textContent = d.params;
+  render();
+}
+
+function runBenchmark(name){
+  const label = name || 'Llama 3.1 8B Instruct';
+  const btns = document.querySelectorAll('.btn-amber');
+  btns.forEach(b=>{ if(b.textContent.includes('Benchmark')||b.textContent.includes('Testen')) b.textContent='⏳ Läuft …'; });
+  document.getElementById('lastRun').textContent = 'gerade eben';
+  setTimeout(()=>{
+    const tps = (55 + Math.random()*18).toFixed(1);
+    document.getElementById('liveTps').innerHTML = tps+' <i>tok/s</i>';
+    document.getElementById('termTps').textContent = tps+' tok/s';
+    btns.forEach(b=>{ if(b.textContent.includes('Läuft')) b.textContent='▶ Benchmark starten'; });
+    alert('Benchmark abgeschlossen: '+label+' — '+tps+' tok/s');
+  }, 900);
+}
+
+function resetFilters(){
+  state = {...state, search:'', quant:'all', category:'all', sortKey:'score', sortDir:-1};
+  document.getElementById('searchInput').value='';
+  document.getElementById('quantFilter').value='all';
+  document.querySelectorAll('#categoryChips .chip').forEach(c=>c.classList.toggle('active', c.dataset.cat==='all'));
+  render();
+}
+
+document.getElementById('searchInput').addEventListener('input', e=>{ state.search=e.target.value; render(); });
+document.getElementById('quantFilter').addEventListener('change', e=>{ state.quant=e.target.value; render(); });
+document.querySelectorAll('#categoryChips .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#categoryChips .chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active'); state.category=chip.dataset.cat; render();
+  });
+});
+document.querySelectorAll('thead th[data-sort]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key=th.dataset.sort;
+    if(state.sortKey===key) state.sortDir*=-1; else { state.sortKey=key; state.sortDir = (key==='name'||key==='category'||key==='quant') ? 1 : -1; }
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
