@@ -1,7 +1,7 @@
 # Benchmark Summary: `gemma-4-E4B-it-oQ4e-mtp` (DE)
 - Timestamp: `2026-12-23T20:38:47.991233+00:00`
 - Deterministic Pass Rate: **22/32**
-- Creative Gates Passed: **7/8**
+- Creative Gates Passed: **4/8**
 
 ## Results
 | ID | Title | Passed | Score | TTFT (s) | E2E (s) | TPS |
@@ -42,7 +42,7 @@
 | `CS-02` | Hochauflösende SVG-Illustration | PASS | 6/6 | 0.195 | 18.25 | 148.3 |
 | `CS-03` | Schach gegen Stockfish (Elo 1350) | FAIL | 0/1 (forfeit) | - | - | - |
 | `CS-04` | Spielbares 2D-Mini-Game (Canvas + WebAudio) | PASS | 7/7 | 0.111 | 26.75 | 167.2 |
-| `CS-05` | Interaktive Datenvisualisierung | PASS | 7/7 | 0.255 | 19.762 | 153.0 |
-| `CS-06` | Prozedurales WebAudio-Sounddesign | PASS | 7/7 | 0.244 | 23.374 | 160.7 |
-| `CS-07` | Echtzeit-WebGL-Shader / Generative Art | PASS | 7/7 | 0.282 | 23.87 | 145.2 |
+| `CS-05` | Interaktive Datenvisualisierung | FAIL | 0/7 (d3 undef.)| 0.255 | 19.762 | 153.0 |
+| `CS-06` | Prozedurales WebAudio-Sounddesign | FAIL | 0/7 (Audio-Bug)| 0.244 | 23.374 | 160.7 |
+| `CS-07` | Echtzeit-WebGL-Shader / Generative Art | FAIL | 0/7 (Uniform-Bug)| 0.282 | 23.87 | 145.2 |
 | `CS-08` | Pointiertes Copywriting (DE) | PASS | 1/1 | 0.203 | 4.452 | 118.1 |
