@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>LocalBench Studio – KI‑Benchmark Cockpit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* ==== Grundlayout ==== */
+        :root {
+            --bg-dark: #1a1a1a;          /* Deep Charcoal */
+            --bg-card: #252525;
+            --text-primary: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --accent-amber: #ffb84d;    /* Warm Amber */
+            --accent-emerald: #2ecc71;  /* Smaragd */
+            --border-radius: .6rem;
+            --transition: .2s ease;
+            --font-main: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin:0; padding:0; }
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+        a { color: var(--accent-amber); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* ==== Container ==== */
+        .container {
+            width: 90%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 0;
+        }
+
+        /* ==== Hero ==== */
+        .hero {
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+            background: linear-gradient(135deg, #111 0%, #0d0d0d 100%);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: .5rem;
+            color: var(--accent-amber);
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        /* ==== KPI Cards ==== */
+        .kpi-grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            margin: 2rem 0;
+        }
+        .kpi-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,.4);
+            transition: var(--transition);
+        }
+        .kpi-card:hover { transform: translateY(-4px); }
+        .kpi-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: .4rem;
+            color: var(--accent-emerald);
+        }
+        .kpi-card .value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--accent-amber);
+        }
+        .kpi-card .desc {
+            font-size: .9rem;
+            color: var(--text-muted);
+            margin-top: .4rem;
+        }
+
+        /* ==== Table ==== */
+        .table-wrapper {
+            overflow-x: auto;
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 6px rgba(0,0,0,.4);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        th, td {
+            padding: .9rem 1rem;
+            text-align: left;
+        }
+        th {
+            background: #111;
+            color: var(--accent-amber);
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+        th::after {
+            content: "";
+            position: absolute;
+            right: .8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 5px solid transparent;
+        }
+        th.sort-asc::after { border-bottom-color: var(--accent-emerald); }
+        th.sort-desc::after { border-top-color: var(--accent-emerald); }
+
+        tbody tr:nth-child(even) { background: rgba(255,255,255,.02); }
+        tbody tr:hover { background: rgba(255,255,255,.05); }
+
+        /* ==== Filter Bar ==== */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .8rem;
+            padding: 1rem;
+            background: #111;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+        .filter-bar label {
+            font-size: .9rem;
+            color: var(--text-muted);
+        }
+        .filter-bar select,
+        .filter-bar input[type="text"] {
+            padding: .4rem .6rem;
+            border: 1px solid #333;
+            border-radius: .4rem;
+            background: #222;
+            color: var(--text-primary);
+        }
+        .filter-bar button {
+            padding: .4rem .9rem;
+            background: var(--accent-emerald);
+            border: none;
+            border-radius: .4rem;
+            color: #fff;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .filter-bar button:hover { background: #27ae60; }
+
+        /* ==== Responsives ==== */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero p { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <div class="container">
+            <h1>LocalBench Studio</h1>
+            <p>Dein lokales KI‑Benchmark‑Cockpit – Echtzeit‑Analyse, Vergleich & Optimierung</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- KPI Cards -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <h3>Durchschnittliche Latenz</h3>
+                <div class="value">12 ms</div>
+                <div class="desc">Mittlere Antwortzeit über alle Modelle</div>
+            </div>
+            <div class="kpi-card">
+                <h3>Durchsatz (Tokens/s)</h3>
+                <div class="value">3 450</div>
+                <div class="desc">Gesamte Verarbeitung pro Sekunde</div>
+            </div>
+            <div class="kpi-card">
+                <h3>GPU‑Auslastung</h3>
+                <div class="value">78 %</div>
+                <div class="desc">Aktuelle Nutzung der Haupt‑GPU</div>
+            </div>
+        </section>
+
+        <!-- Filter Bar -->
+        <section class="filter-bar">
+            <label>
+                Modell:
+                <select id="modelFilter">
+                    <option value="">Alle</option>
+                    <option value="gpt-4">GPT‑4</option>
+                    <option value="llama-2">LLaMA‑2</option>
+                    <option value="mistral">Mistral</option>
+                </select>
+            </label>
+            <label>
+                Batch‑Größe:
+                <input type="text" id="batchFilter" placeholder="z.B. 8">
+            </label>
+            <button id="applyFilters">Anwenden</button>
+            <button id="resetFilters">Zurücksetzen</button>
+        </section>
+
+        <!-- Benchmark Table -->
+        <section class="table-wrapper">
+            <table id="benchmarkTable">
+                <thead>
+                    <tr>
+                        <th data-key="model">Modell</th>
+                        <th data-key="batch">Batch‑Größe</th>
+                        <th data-key="latency">Latenz (ms)</th>
+                        <th data-key="throughput">Durchsatz (t/s)</th>
+                        <th data-key="gpu">GPU‑Auslastung (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>GPT‑4</td>
+                        <td>4</td>
+                        <td>11</td>
+                        <td>3400</td>
+                        <td>72</td>
+                    </tr>
+                    <tr>
+                        <td>GPT‑4</td>
+                        <td>8</td>
+                        <td>12</td>
+                        <td>3450</td>
+                        <td>78</td>
+                    </tr>
+                    <tr>
+                        <td>LLaMA‑2</td>
+                        <td>4</td>
+                        <td>9</td>
+                        <td>3800</td>
+                        <td>65</td>
+                    </tr>
+                    <tr>
+                        <td>LLaMA‑2</td>
+                        <td>8</td>
+                        <td>10</td>
+                        <td>3950</td>
+                        <td>70</td>
+                    </tr>
+                    <tr>
+                        <td>Mistral</td>
+                        <td>4</td>
+                        <td>8</td>
+                        <td>4100</td>
+                        <td>60</td>
+                    </tr>
+                    <tr>
+                        <td>Mistral</td>
+                        <td>8</td>
+                        <td>9</td>
+                        <td>4250</td>
+                        <td>68</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        // ---- Sortierfunktion ----
+        const table = document.getElementById('benchmarkTable');
+        const headers = table.querySelectorAll('th');
+        let sortState = {};
+
+        headers.forEach(th => {
+            th.addEventListener('click', () => {
+                const key = th.dataset.key;
+                const current = sortState[key] || 'none';
+                const next = current === 'asc' ? 'desc' : 'asc';
+                sortTableBy(key, next);
+                updateHeaderIndicators(key, next);
+                sortState = { [key]: next };
+            });
+        });
+
+        function sortTableBy(key, direction) {
+            const tbody = table.tBodies[0];
+            const rows = Array.from(tbody.rows);
+            const idx = Array.from(headers).findIndex(h => h.dataset.key === key);
+            const multiplier = direction === 'asc' ? 1 : -1;
+
+            rows.sort((a, b) => {
+                const aText = a.cells[idx].textContent.trim();
+                const bText = b.cells[idx].textContent.trim();
+                const aNum = parseFloat(aText);
+                const bNum = parseFloat(bText);
+                if (!isNaN(aNum) && !isNaN(bNum)) {
+                    return (aNum - bNum) * multiplier;
+                }
+                return aText.localeCompare(bText) * multiplier;
+            });
+
+            // Re‑attach rows
+            rows.forEach(r => tbody.appendChild(r));
+        }
+
+        function updateHeaderIndicators(activeKey, direction) {
+            headers.forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+                if (th.dataset.key === activeKey) {
+                    th.classList.add(direction === 'asc' ? 'sort-asc' : 'sort-desc');
+                }
+            });
+        }
+
+        // ---- Filterfunktion ----
+        const modelFilter = document.getElementById('modelFilter');
+        const batchFilter = document.getElementById('batchFilter');
+        const applyBtn = document.getElementById('applyFilters');
+        const resetBtn = document.getElementById('resetFilters');
+
+        applyBtn.addEventListener('click', applyFilters);
+        resetBtn.addEventListener('click', resetFilters);
+
+        function applyFilters() {
+            const modelVal = modelFilter.value.toLowerCase();
+            const batchVal = batchFilter.value.trim();
+
+            const rows = Array.from(table.tBodies[0].rows);
+            rows.forEach(row => {
+                const modelCell = row.cells[0].textContent.toLowerCase();
+                const batchCell = row.cells[1].textContent.trim();
+
+                const modelMatch = !modelVal || modelCell.includes(modelVal);
+                const batchMatch = !batchVal || batchCell === batchVal;
+
+                row.style.display = modelMatch && batchMatch ? '' : 'none';
+            });
+        }
+
+        function resetFilters() {
+            modelFilter.value = '';
+            batchFilter.value = '';
+            const rows = Array.from(table.tBodies[0].rows);
+            rows.forEach(row => row.style.display = '');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<svg viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Hintergrund-Gradient für den Sternenhimmel -->
+    <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#05071a;stop-opacity:1" />
+      <stop offset="40%" style="stop-color:#0a1025;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1a2035;stop-opacity:1" />
+    </linearGradient>
+
+    <!-- Neon-Licht-Gradient für UI-Elemente -->
+    <linearGradient id="neonGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00f2ff;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#00aaff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00f2ff;stop-opacity:1" />
+    </linearGradient>
+
+    <!-- Holografischer Glanz -->
+    <radialGradient id="hologramGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#aaffff;stop-opacity:0.9" />
+      <stop offset="40%" style="stop-color:#00f2ff;stop-opacity:0.6" />
+      <stop offset="100%" style="stop-color:#005588;stop-opacity:0" />
+    </radialGradient>
+
+    <!-- Weiches Licht für die Arbeitsplatte -->
+    <radialGradient id="deskGlow" cx="50%" cy="100%" r="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.15" />
+      <stop offset="60%" style="stop-color:#00f2ff;stop-opacity:0.08" />
+      <stop offset="100%" style="stop-color:#000000;stop-opacity:0" />
+    </radialGradient>
+
+    <!-- Glüheffekt für Neon-Linien -->
+    <filter id="neonGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="colorMatrix" />
+      <feMerge>
+        <feMergeNode in="colorMatrix" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Schatteneffekt für Roboter -->
+    <filter id="robotShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <!-- HINTERGRUND: Sternenhimmel & Skyline -->
+  <g id="background">
+    <!-- Himmel -->
+    <rect width="1200" height="750" fill="url(#skyGradient)" />
+
+    <!-- Sterne -->
+    <g fill="#ffffff" opacity="0.7">
+      <circle cx="120" cy="80" r="1.2" />
+      <circle cx="260" cy="110" r="1.5" />
+      <circle cx="430" cy="60" r="1" />
+      <circle cx="580" cy="90" r="1.8" />
+      <circle cx="720" cy="70" r="1.3" />
+      <circle cx="890" cy="100" r="1.6" />
+      <circle cx="1050" cy="85" r="1.1" />
+      <circle cx="1150" cy="120" r="1.4" />
+      <circle cx="30" cy="150" r="0.9" />
+      <circle cx="980" cy="140" r="1.2" />
+      <circle cx="650" cy="130" r="1.0" />
+      <circle cx="400" cy="140" r="0.8" />
+      <circle cx="200" cy="200" r="1.1" />
+      <circle cx="750" cy="180" r="1.3" />
+      <circle cx="1000" cy="210" r="1.0" />
+    </g>
+
+    <!-- Skyline im Hintergrund -->
+    <path d="M0,620 L120,620 L120,580 L160,580 L160,540 L220,540 L220,500 L280,500 L280,560 L340,560 L340,520 L400,520 L400,480 L480,480 L480,530 L540,530 L540,490 L600,490 L600,550 L660,550 L660,510 L720,510 L720,470 L800,470 L800,520 L860,520 L860,490 L920,490 L920,540 L980,540 L980,500 L1040,500 L1040,560 L1100,560 L1100,520 L1160,520 L1160,580 L1200,580 L1200,620 Z" fill="#0a1025" />
+
+    <!-- Skyline mit Fensterbeleuchtung -->
+    <g fill="#1a2a4a">
+      <rect x="120" y="580" width="40" height="40" />
+      <rect x="220" y="540" width="60" height="40" />
+      <rect x="400" y="480" width="80" height="40" />
+      <rect x="600" y="550" width="60" height="40" />
+      <rect x="800" y="520" width="60" height="40" />
+      <rect x="980" y="540" width="60" height="40" />
+    </g>
+
+    <!-- Fensterbeleuchtung (Lichtpunkte) -->
+    <g fill="#ffd700" opacity="0.6">
+      <circle cx="140" cy="595" r="2" />
+      <circle cx="250" cy="555" r="2.5" />
+      <circle cx="440" cy="495" r="2" />
+      <circle cx="630" cy="565" r="2.5" />
+      <circle cx="830" cy="535" r="2" />
+      <circle cx="1010" cy="555" r="2.5" />
+    </g>
+  </g>
+
+  <!-- MITTELGRUND: Atelierfenster -->
+  <g id="window">
+    <!-- Fensterrahmen -->
+    <rect x="0" y="580" width="1200" height="170" fill="#0f1525" />
+    <rect x="0" y="580" width="1200" height="10" fill="#1a2035" />
+    <rect x="0" y="740" width="1200" height="10" fill="#1a2035" />
+    <rect x="0" y="580" width="10" height="160" fill="#1a2035" />
+    <rect x="1190" y="580" width="10" height="160" fill="#1a2035" />
+
+    <!-- Fensterglas mit leichtem Reflexionseffekt -->
+    <path d="M0,580 L1200,580 L1200,740 L0,740 Z" fill="#0a1025" opacity="0.9" />
+    <path d="M0,620 L1200,620" stroke="#00f2ff" stroke-width="1" opacity="0.15" />
+    <path d="M0,680 L1200,680" stroke="#00f2ff" stroke-width="1" opacity="0.1" />
+    <path d="M0,710 L1200,710" stroke="#00f2ff" stroke-width="1" opacity="0.08" />
+  </g>
+
+  <!-- VORDERGRUND: Schreibtisch & Workstation -->
+  <g id="desk">
+    <!-- Tischplatte -->
+    <path d="M150,520 L1050,520 L1020,560 L180,560 Z" fill="#2a3045" />
+    <path d="M150,520 L1050,520" stroke="#3a4055" stroke-width="2" />
+    <path d="M180,560 L1020,560" stroke="#3a4055" stroke-width="2" />
+    <path d="M150,520 L180,560" stroke="#3a4055" stroke-width="2" />
+    <path d="M1050,520 L1020,560" stroke="#3a4055" stroke-width="2" />
+
+    <!-- Tischbeine -->
+    <rect x="170" y="560" width="15" height="140" fill="#1a2035" />
+    <rect x="1015" y="560" width="15" height="140" fill="#1a2035" />
+    <rect x="590" y="560" width="20" height="140" fill="#1a2035" />
+
+    <!-- Tischunterseite mit Schatten -->
+    <path d="M150,520 L1050,520 L1020,560 L180,560 Z" fill="#151a2a" opacity="0.7" />
+  </g>
+
+  <!-- VORDERGRUND: Workstation & KI-Rechner -->
+  <g id="workstation">
+    <!-- Monitor -->
+    <g transform="translate(420,380)">
+      <!-- Monitorstandfuß -->
+      <path d="M0,140 L40,140 L40,160 L20,160 L20,180 L0,180 Z" fill="#1a2035" />
+      <path d="M40,140 L80,140 L80,160 L60,160 L60,180 L40,180 Z" fill="#1a2035" />
+      <path d="M20,180 L60,180 L60,200 L20,200 Z" fill="#1a2035" />
+
+      <!-- Monitorgehäuse -->
+      <rect x="0" y="0" width="80" height="140" rx="6" fill="#1a2035" />
+      <rect x="5" y="5" width="70" height="130" rx="4" fill="#0f1525" />
+
+      <!-- Bildschirminhalt -->
+      <rect x="8" y="8" width="64" height="124" rx="2" fill="#0a1025" />
+      <!-- Holografische UI-Elemente auf dem Bildschirm -->
+      <path d="M15,30 L55,30" stroke="#00f2ff" stroke-width="1.5" opacity="0.8" />
+      <path d="M15,45 L45,45" stroke="#00f2ff" stroke-width="1.5" opacity="0.8" />
+      <path d="M15,60 L50,60" stroke="#00f2ff" stroke-width="1.5" opacity="0.8" />
+      <path d="M15,75 L40,75" stroke="#00f2ff" stroke-width="1.5" opacity="0.8" />
+      <path d="M15,90 L55,90" stroke="#00f2ff" stroke-width="1.5" opacity="0.8" />
+      <path d="M15,105 L45,105" stroke="#00f2ff" stroke-width="1.5" opacity="0.8" />
+      <circle cx="25" cy="50" r="2" fill="#00f2ff" opacity="0.9" />
+      <circle cx="35" cy="65" r="2" fill="#00f2ff" opacity="0.9" />
+      <circle cx="45" cy="80" r="2" fill="#00f2ff" opacity="0.9" />
+      <circle cx="30" cy="95" r="2" fill="#00f2ff" opacity="0.9" />
+    </g>
+
+    <!-- Laptop (links vom Monitor) -->
+    <g transform="translate(280,420)">
+      <!-- Laptopgehäuse -->
+      <path d="M0,0 L220,0 L210,10 L10,10 Z" fill="#2a3045" />
+      <path d="M10,10 L210,10 L205,12 L15,12 Z" fill="#1a2035" />
+      <path d="M10,10 L210,10 L210,120 L10,120 Z" fill="#1a2035" rx="4" />
+      <!-- Bildschirm -->
+      <path d="M15,12 L205,12 L200,118 L20,118 Z" fill="#0a1025" rx="2" />
+      <!-- Tastatur -->
+      <path d="M20,120 L200,120 L200,135 L20,135 Z" fill="#1a2035" rx="2" />
+      <!-- Trackpad -->
+      <path d="M120,135 L190,135 L190,145 L120,145 Z" fill="#2a3045" rx="2" />
+      <!-- LED-Status -->
+      <circle cx="180" cy="125" r="1.5" fill="#00f2ff" opacity="0.8" />
+    </g>
+
+    <!-- Holografischer Rechenkern (zentral) -->
+    <g transform="translate(600,400)">
+      <!-- Basis -->
+      <ellipse cx="0" cy="100" rx="40" ry="15" fill="#1a2035" />
+      <path d="M-40,100 Q0,120 40,100" stroke="#2a3045" stroke-width="2" fill="none" />
+      <!-- Hologramm -->
+      <g filter="url(#neonGlow)">
+        <path d="M0,0 L40,20 L40,60 L0,80 L-40,60 L-40,20 Z" fill="none" stroke="url(#neonGradient)" stroke-width="1.5" />
+        <path d="M0,0 L0,80" stroke="url(#neonGradient)" stroke-width="1" opacity="0.5" />
+        <path d="M-40,20 L40,20" stroke="url(#neonGradient)" stroke-width="1" opacity="0.5" />
+        <path d="M-40,60 L40,60" stroke="url(#neonGradient)" stroke-width="1" opacity="0.5" />
+        <path d="M0,0 L-40,20 L-40,60 L0,80 L40,60 L40,20 Z" fill="url(#hologramGlow)" opacity="0.6" />
+        <!-- Drehende Schleifen -->
+        <ellipse cx="0" cy="40" rx="50" ry="15" fill="none" stroke="#00f2ff" stroke-width="1" opacity="0.7" transform="rotate(15)" />
+        <ellipse cx="0" cy="40" rx="50" ry="15" fill="none" stroke="#00f2ff" stroke-width="1" opacity="0.5" transform="rotate(-15)" />
+        <!-- Datenpunkte -->
+        <circle cx="25" cy="25" r="1.5" fill="#ffffff" />
+        <circle cx="-25" cy="55" r="1.5" fill="#ffffff" />
+        <circle cx="30" cy="55" r="1.5" fill="#ffffff" />
+        <circle cx="-20" cy="25" r="1.5" fill="#ffffff" />
+      </g>
+    </g>
+
+    <!-- Roboterarm (rechts vom Rechenkern) -->
+    <g transform="translate(780,420)" filter="url(#robotShadow)">
+      <!-- Basis -->
+      <circle cx="0" cy="100" r="15" fill="#1a2035" />
+      <!-- Armsegment 1 -->
+      <rect x="-5" y="85" width="10" height="40" fill="#2a3045" />
+      <!-- Gelenk -->
+      <circle cx="0" cy="85" r="6" fill="#1a2035" />
+      <!-- Armsegment 2 -->
+      <rect x="-4" y="45" width="8" height="40" fill="#2a3045" transform="rotate(-15,0,45)" />
+      <!-- Gelenk -->
+      <circle cx="0" cy="45" r="5" fill="#1a2035" />
+      <!-- Endeffektor -->
+      <path d="M-3,5 L3,5 L5,15 L-5,15 Z" fill="#3a4055" />
+      <!-- Kleiner Servomotor -->
+      <circle cx="0" cy="5" r="3" fill="#2a3045" />
+      <!-- Datenkabel zum Rechenkern -->
+      <path d="M0,100 C100,100 120,80 140,60" stroke="#00f2ff" stroke-width="1.5" fill="none" opacity="0.7" />
+    </g>
+
+    <!-- Kleines Laborgerät (links vom Laptop) -->
+    <g transform="translate(200,430)">
+      <!-- Gehäuse -->
+      <rect x="0" y="0" width="60" height="50" rx="4" fill="#1a2035" />
+      <!-- Display -->
+      <rect x="5" y="5" width="50" height="30" rx="2" fill="#0a1025" />
+      <!-- Status-LEDs -->
+      <circle cx="15" cy="35" r="2" fill="#00f2ff" />
+      <circle cx="25" cy="35" r="2" fill="#00f2ff" opacity="0.6" />
+      <circle cx="35" cy="35" r="2" fill="#00f2ff" opacity="0.3" />
+      <!-- Knöpfe -->
+      <circle cx="15" cy="45" r="3" fill="#2a3045" stroke="#1a2035" stroke-width="1" />
+      <circle cx="25" cy="45" r="3" fill="#2a3045" stroke="#1a2035" stroke-width="1" />
+      <circle cx="35" cy="45" r="3" fill="#2a3045" stroke="#1a2035" stroke-width="1" />
+    </g>
+  </g>
+
+  <!-- KABEL & VERBINDUNGEN -->
+  <g id="cables">
+    <!-- Datenkabel vom Laptop zum Rechenkern -->
+    <path d="M300,480 C400,480 500,460 580,440" stroke="#00f2ff" stroke-width="1.5" fill="none" opacity="0.7" />
+    <!-- USB-C Kabel zum Monitor -->
+    <path d="M460,480 C500,480 540,460 560,440" stroke="#00f2ff" stroke-width="1.5" fill="none" opacity="0.7" />
+    <!-- Netzteil-Kabel -->
+    <path d="M600,500 C620,500 640,520 660,540" stroke="#00f2ff" stroke-width="1.5" fill="none" opacity="0.7" />
+    <!-- Roboterarm-Kabel -->
+    <path d="M780,420 C750,420 720,400 700,380" stroke="#00f2ff" stroke-width="1.5" fill="none" opacity="0.7" />
+    <!-- Kleines Kabel zum Laborgerät -->
+    <path d="M230,455 C250,455 270,440 290,420" stroke="#00f2ff" stroke-width="1.5" fill="none" opacity="0.7" />
+  </g>
+
+  <!-- AKZENTLICHTER & HINTERGRUNDEFFEKTE -->
+  <g id="lighting">
+    <!-- Desk Glow (Tischunterseite) -->
+    <path d="M150,520 L1050,520 L1020,560 L180,560 Z" fill="url(#deskGlow)" pointer-events="none" />
+
+    <!-- Neon-Lichtstrahl von der Decke -->
+    <path d="M600,0 L600,400" stroke="#00f2ff" stroke-width="2" opacity="0.1" />
+    <path d="M600,400 L580,520 L620,520 Z" fill="#00f2ff" opacity="0.15" />
+
+    <!-- Hologramm-Beleuchtung -->
+    <ellipse cx="600" cy="400" rx="120" ry="60" fill="url(#hologramGlow)" opacity="0.3" />
+
+    <!-- Monitor-Reflexion -->
+    <path d="M428,388 L502,388 L502,512 L428,512 Z" fill="none" opacity="0.1" />
+    <path d="M430,390 L498,390" stroke="#ffffff" stroke-width="1" opacity="0.2" />
+    <path d="M430,410 L498,410" stroke="#ffffff" stroke-width="1" opacity="0.2" />
+    <path d="M430,430 L498,430" stroke="#ffffff" stroke-width="1" opacity="0.2" />
+    <path d="M430,450 L498,450" stroke="#ffffff" stroke-width="1" opacity="0.2" />
+    <path d="M430,470 L498,470" stroke="#ffffff" stroke-width="1" opacity="0.2" />
+    <path d="M430,490 L498,490" stroke="#ffffff" stroke-width="1" opacity="0.2" />
+  </g>
+
+  <!-- FEINE DETAILS -->
+  <g id="details">
+    <!-- Notizblock auf dem Tisch -->
+    <path d="M320,540 L380,540 L375,570 L325,570 Z" fill="#f0f0f0" />
+    <path d="M325,542 L375,542" stroke="#cccccc" stroke-width="0.5" />
+    <path d="M325,545 L375,545" stroke="#cccccc" stroke-width="0.5" />
+    <path d="M325,548 L375,548" stroke="#cccccc" stroke-width="0.5" />
+    <path d="M325,551 L375,551" stroke="#cccccc" stroke-width="0.5" />
+    <path d="M325,554 L375,554" stroke="#cccccc" stroke-width="0.5" />
+    <path d="M325,557 L375,557" stroke="#cccccc" stroke-width="0.5" />
+    <path d="M325,560 L375,560" stroke="#cccccc" stroke-width="0.5" />
+    <path d="M325,563 L375,563" stroke="#cccccc" stroke-width="0.5" />
+    <path d="M325,566 L375,566" stroke="#cccccc" stroke-width="0.5" />
+    <!-- Stift -->
+    <path d="M390,545 L410,545" stroke="#ff5555" stroke-width="1.5" />
+    <path d="M410,545 L412,547" stroke="#ff5555" stroke-width="1.5" />
+    <path d="M412,547 L410,549" stroke="#ff5555" stroke-width="1.5" />
+    <path d="M390,545 L392,547" stroke="#ff5555" stroke-width="1.5" />
+    <path d="M392,547 L390,549" stroke="#ff5555" stroke-width="1.5" />
+
+    <!-- Tasse mit Kaffee -->
+    <path d="M340,570 L370,570 L365,585 L345,585 Z" fill="#ffffff" />
+    <path d="M340,570 L370,570" stroke="#cccccc" stroke-width="1" />
+    <path d="M345,585 L365,585" stroke="#cccccc" stroke-width="1" />
+    <path d="M340,570 L345,585" stroke="#cccccc" stroke-width="1" />
+    <path d="M370,570 L365,585" stroke="#cccccc" stroke-width="1" />
+    <!-- Dampf über der Tasse -->
+    <path d="M355,570 C350,560 360,555 355,550" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.6" />
+    <path d="M360,570 C355,560 365,555 360,550" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.6" />
+
+    <!-- Kleiner Schraubenzieher -->
+    <path d="M400,575 L420,575" stroke="#aaaaaa" stroke-width="1.5" />
+    <path d="M420,575 L422,577" stroke="#aaaaaa" stroke-width="1.5" />
+    <path d="M422,577 L420,579" stroke="#aaaaaa" stroke-width="1.5" />
+    <path d="M400,575 L402,577" stroke="#aaaaaa" stroke-width="1.5" />
+    <path d="M402,577 L400,579" stroke="#aaaaaa" stroke-width="1.5" />
+    <!-- Griff -->
+    <path d="M390,575 L400,575" fill="#ff5555" />
+
+    <!-- Kleiner Würfel auf dem Tisch -->
+    <path d="M450,550 L470,550 L470,570 L450,570 Z" fill="#2a3045" />
+    <path d="M450,550 L455,545 L475,545 L470,550 Z" fill="#3a4055" />
+    <path d="M470,550 L475,545 L475,565 L470,570 Z" fill="#1a2035" />
+    <!-- LED auf dem Würfel -->
+    <circle cx="460" cy="560" r="1.5" fill="#00f2ff" />
+  </g>
+</svg>

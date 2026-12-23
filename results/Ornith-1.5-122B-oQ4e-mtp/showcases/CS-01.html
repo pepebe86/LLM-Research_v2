@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalBench Studio — KI-Benchmark Cockpit</title>
+<style>
+  :root {
+    --bg-0: #0f1114;
+    --bg-1: #161a1f;
+    --bg-2: #1e232a;
+    --bg-3: #272d36;
+    --line: #2f3742;
+    --text: #e8ecf1;
+    --muted: #8a94a3;
+    --faint: #5a6472;
+    --amber: #f5a623;
+    --amber-soft: #ffb454;
+    --amber-dim: rgba(245, 166, 35, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: #34d399;
+    --emerald-dim: rgba(16, 185, 129, 0.14);
+    --danger: #ef4444;
+    --radius: 10px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-0);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(245,166,35,0.08), transparent 60%),
+      radial-gradient(700px 400px at 5% 10%, rgba(16,185,129,0.07), transparent 60%),
+      var(--bg-0);
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ===== Topbar ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+    background: rgba(15, 17, 20, 0.82);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--amber), var(--emerald));
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 14px rgba(245,166,35,0.25);
+  }
+  .brand-mark svg { width: 18px; height: 18px; }
+  .brand-name { font-size: 15px; }
+  .brand-name b { color: var(--amber-soft); font-weight: 700; }
+  .brand-name span { color: var(--muted); font-weight: 500; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--emerald-dim);
+    color: var(--emerald-soft);
+    font-size: 12px;
+    font-family: var(--mono);
+    border: 1px solid rgba(16,185,129,0.25);
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--emerald-soft);
+    box-shadow: 0 0 0 0 rgba(16,185,129,0.6);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(16,185,129,0); }
+    100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+  }
+
+  /* ===== Hero ===== */
+  .hero {
+    padding: 56px 0 32px;
+    position: relative;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 32px;
+    align-items: end;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--amber-soft);
+    padding: 5px 10px;
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: 6px;
+    background: var(--amber-dim);
+  }
+  .hero h1 {
+    font-size: clamp(30px, 4.5vw, 52px);
+    line-height: 1.05;
+    margin: 18px 0 14px;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  .hero h1 .accent {
+    background: linear-gradient(120deg, var(--amber) 20%, var(--emerald-soft) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p {
+    color: var(--muted);
+    max-width: 560px;
+    font-size: 16px;
+    margin: 0 0 22px;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--sans);
+  }
+  .btn:hover { border-color: var(--amber); transform: translateY(-1px); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--amber), #e08a10);
+    color: #1a1205;
+    border-color: transparent;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+
+  .hero-side {
+    background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .hero-side h3 {
+    margin: 0 0 12px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 13px;
+  }
+  .metric-row:last-child { border-bottom: none; }
+  .metric-row .k { color: var(--muted); }
+  .metric-row .v { font-family: var(--mono); color: var(--text); }
+  .metric-row .v.good { color: var(--emerald-soft); }
+  .metric-row .v.warn { color: var(--amber-soft); }
+
+  /* ===== Section ===== */
+  .section {
+    padding: 28px 0 48px;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+  .section-head .hint {
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  /* ===== KPI Cards ===== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .kpi {
+    position: relative;
+    background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .kpi:hover { transform: translateY(-2px); border-color: var(--amber); }
+  .kpi::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--amber), transparent 70%);
+  }
+  .kpi:nth-child(2)::before { background: linear-gradient(90deg, var(--emerald), transparent 70%); }
+  .kpi:nth-child(3)::before { background: linear-gradient(90deg, #60a5fa, transparent 70%); }
+
+  .kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-family: var(--mono);
+  }
+  .kpi-icon {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: grid; place-items: center;
+    background: var(--amber-dim);
+    color: var(--amber-soft);
+  }
+  .kpi:nth-child(2) .kpi-icon { background: var(--emerald-dim); color: var(--emerald-soft); }
+  .kpi:nth-child(3) .kpi-icon { background: rgba(96,165,250,0.14); color: #93c5fd; }
+  .kpi-icon svg { width: 18px; height: 18px; }
+
+  .kpi-value {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-family: var(--sans);
+  }
+  .kpi-value .unit { font-size: 16px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+  .kpi-delta {
+    margin-top: 8px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .delta-up { color: var(--emerald-soft); }
+  .delta-down { color: var(--amber-soft); }
+
+  .spark {
+    margin-top: 14px;
+    height: 40px;
+    width: 100%;
+    display: block;
+  }
+
+  /* ===== Table ===== */
+  .table-card {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .table-toolbar {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+    align-items: center;
+    background: var(--bg-2);
+  }
+  .search-box {
+    flex: 1;
+    min-width: 220px;
+    position: relative;
+  }
+  .search-box svg {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    width: 15px; height: 15px;
+    color: var(--faint);
+  }
+  .search-box input {
+    width: 100%;
+    background: var(--bg-0);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 9px 12px 9px 34px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: var(--sans);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-box input:focus { border-color: var(--amber); }
+
+  .filter-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-0);
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: var(--mono);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .chip:hover { color: var(--text); border-color: var(--amber); }
+  .chip.active {
+    background: var(--amber-dim);
+    color: var(--amber-soft);
+    border-color: rgba(245,166,35,0.4);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 780px;
+  }
+  thead th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-weight: 600;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+  }
+  thead th:hover { color: var(--amber-soft); }
+  thead th .sort-ind {
+    display: inline-block;
+    margin-left: 5px;
+    opacity: 0.35;
+    font-size: 10px;
+  }
+  thead th.sorted-asc .sort-ind,
+  thead th.sorted-desc .sort-ind { opacity: 1; color: var(--amber-soft); }
+
+  tbody td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  tbody tr { transition: background 0.12s; }
+  tbody tr:hover { background: var(--bg-2); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .model-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .model-badge {
+    width: 30px; height: 30px;
+    border-radius: 7px;
+    background: var(--bg-3);
+    display: grid; place-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--amber-soft);
+    border: 1px solid var(--line);
+  }
+  .model-name { font-weight: 600; }
+  .model-sub { font-size: 11px; color: var(--faint); font-family: var(--mono); }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-family: var(--mono);
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+    color: var(--muted);
+  }
+  .tag.em { color: var(--emerald-soft); border-color: rgba(16,185,129,0.3); background: var(--emerald-dim); }
+  .tag.am { color: var(--amber-soft); border-color: rgba(245,166,35,0.3); background: var(--amber-dim); }
+
+  .score-bar {
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .score-num {
+    font-family: var(--mono);
+    font-weight: 600;
+    margin-right: 8px;
+  }
+
+  .empty {
+    padding: 40px;
+    text-align: center;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .table-foot {
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+    font-family: var(--mono);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--bg-2);
+  }
+
+  /* ===== Footer ===== */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 24px 0 40px;
+    color: var(--faint);
+    font-size: 12px;
+    font-family: var(--mono);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .hero { padding: 40px 0 20px; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 16px; }
+    .topbar-inner { padding: 12px 16px; }
+    .status-pill span.label { display: none; }
+    .section { padding: 20px 0 36px; }
+    .kpi-value { font-size: 28px; }
+    footer { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Topbar ===== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a1205" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/>
+          <path d="M7 14l4-4 3 3 5-6"/>
+        </svg>
+      </div>
+      <div class="brand-name"><b>LocalBench</b> <span>Studio</span></div>
+    </div>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span class="label">RUNTIME · ONLINE</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">◈ LOCAL INFERENCE · v2.4.1</span>
+        <h1>Benchmark-Performance<br><span class="accent">deiner lokalen KI-Modelle.</span></h1>
+        <p>Vergleiche Throughput, Latenz und Qualität deiner On-Prem-Modelle in einem einzigen Cockpit. Keine Cloud, keine Datenabflüsse — nur präzise Messwerte.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="alert('Benchmark gestartet…')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Benchmark starten
+          </button>
+          <button class="btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Report exportieren
+          </button>
+        </div>
+      </div>
+
+      <aside class="hero-side">
+        <h3>SYSTEM · LIVE</h3>
+        <div class="metric-row"><span class="k">GPU</span><span class="v good">RTX 4090 · 24 GB</span></div>
+        <div class="metric-row"><span class="k">VRAM-Auslastung</span><span class="v warn">18.4 / 24.0 GB</span></div>
+        <div class="metric-row"><span class="k">Temperatur</span><span class="v">62 °C</span></div>
+        <div class="metric-row"><span class="k">Aktive Modelle</span><span class="v good">7 geladen</span></div>
+        <div class="metric-row"><span class="k">Runs heute</span><span class="v">142</span></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ===== KPI Section ===== -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Aggregierte Kennzahlen</h2>
+      <span class="hint">// letzte 24 h · alle Runs</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-top">
+          <span class="kpi-label">Throughput</span>
+          <div class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 13 9 20 9"/><path d="M20 13V6a2 2 0 0 0-2-2h-7"/><path d="M4 11v7a2 2 0 0 0 2 2h7"/><path d="M4 13v7"/></svg>
+          </div>
+        </div>
+        <div class="kpi-value">184.6<span class="unit">tok/s</span></div>
+        <div class="kpi-delta"><span class="delta-up">▲ 12.4%</span> vs. gestern</div>
+        <svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#f5a623" stroke-width="2" points="0,30 20,26 40,28 60,18 80,22 100,14 120,18 140,10 160,14 180,6 200,9"/>
+        </svg>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-top">
+          <span class="kpi-label">Median-Latenz</span>
+          <div class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+        </div>
+        <div class="kpi-value">412<span class="unit">ms</span></div>
+        <div class="kpi-delta"><span class="delta-up">▼ 8.1%</span> schneller</div>
+        <svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#10b981" stroke-width="2" points="0,12 20,18 40,14 60,22 80,16 100,24 120,20 140,28 160,22 180,30 200,26"/>
+        </svg>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-top">
+          <span class="kpi-label">Benchmark-Score</span>
+          <div class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-value">87.3<span class="unit">/ 100</span></div>
+        <div class="kpi-delta"><span class="delta-up">▲ 3.2</span> Punkte</div>
+        <svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#60a5fa" stroke-width="2" points="0,24 20,20 40,22 60,16 80,18 100,12 120,14 140,10 160,12 180,8 200,6"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Table Section ===== -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Modell-Vergleich</h2>
+      <span class="hint">// klicke Spaltenkopf zum Sortieren</span>
+    </div>
+
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search" type="text" placeholder="Modell, Architekt oder Tag suchen…" oninput="applyFilters()">
+        </div>
+        <div class="filter-group" id="tags">
+          <span class="chip active" data-tag="all" onclick="setTag(this)">Alle</span>
+          <span class="chip" data-tag="llm" onclick="setTag(this)">LLM</span>
+          <span class="chip" data-tag="embed" onclick="setTag(this)">Embedding</span>
+          <span class="chip" data-tag="vision" onclick="setTag(this)">Vision</span>
+          <span class="chip" data-tag="quantized" onclick="setTag(this)">Quantized</span>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table id="bench-table">
+          <thead>
+            <tr>
+              <th data-key="name" data-type="str">Modell <span class="sort-ind">↕</span></th>
+              <th data-key="params" data-type="num">Params <span class="sort-ind">↕</span></th>
+              <th data-key="throughput" data-type="num">Throughput <span class="sort-ind">↕</span></th>
+              <th data-key="latency" data-type="num">Latenz <span class="sort-ind">↕</span></th>
+              <th data-key="score" data-type="num">Score <span class="sort-ind">↕</span></th>
+              <th data-key="tags" data-type="str">Tags <span class="sort-ind">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-foot">
+        <span id="count">—</span>
+        <span>LocalBench Studio · Build 2024.11.07</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
+    <span>© 2024 LocalBench Studio · On-Prem · No telemetry</span>
+    <span>GPU: RTX 4090 · CUDA 12.4 · llama.cpp 4782</span>
+  </div>
+</footer>
+
+<script>
+  // ===== Daten =====
+  const DATA = [
+    { name: "Llama-3.1-8B-Instruct", sub: "Meta · Dense", params: 8,  throughput: 212.4, latency: 348, score: 82.1, tags: ["llm","quantized"] },
+    { name: "Llama-3.1-70B-Instruct", sub: "Meta · Dense", params: 70, throughput: 38.2,  latency: 1420, score: 94.6, tags: ["llm"] },
+    { name: "Mistral-7B-v0.3", sub: "Mistral AI · Dense", params: 7,  throughput: 228.9, latency: 312, score: 79.4, tags: ["llm","quantized"] },
+    { name: "Mixtral-8x7B", sub: "Mistral AI · MoE", params: 46.7, throughput: 96.3, latency: 842, score: 88.2, tags: ["llm"] },
+    { name: "Qwen2-7B-Instruct", sub: "Alibaba · Dense", params: 7,  throughput: 241.7, latency: 298, score: 84.9, tags: ["llm","quantized"] },
+    { name: "Phi-3-mini-4k", sub: "Microsoft · Dense", params: 3.8, throughput: 289.1, latency: 241, score: 76.3, tags: ["llm","quantized"] },
+    { name: "Gemma-2-9B-it", sub: "Google · Dense", params: 9,  throughput: 178.5, latency: 402, score: 81.7, tags: ["llm"] },
+    { name: "bge-large-en-v1.5", sub: "BAAI · Embedding", params: 0.336, throughput: 1840, latency: 42, score: 91.2, tags: ["embed"] },
+    { name: "nomic-embed-text-v1.5", sub: "Nomic · Embedding", params: 0.137, throughput: 2210, latency: 31, score: 88.6, tags: ["embed"] },
+    { name: "LLaVA-1.6-7B", sub: "Li Fei-Fei Lab · Vision", params: 7,  throughput: 64.8, latency: 1820, score: 77.9, tags: ["vision","quantized"] },
+    { name: "Moondream2", sub: "vikhyatk · Vision", params: 1.9, throughput: 142.3, latency: 680, score: 74.2, tags: ["vision"] },
+    { name: "Stable-Diffusion-XL", sub: "Stability · Diffusion", params: 2.6, throughput: 8.4, latency: 4200, score: 85.1, tags: ["vision"] }
+  ];
+
+  let state = { search: "", tag: "all", sortKey: "score", sortDir: "desc" };
+
+  // ===== Rendering =====
+  function fmtParams(p) {
+    return p < 1 ? (p * 1000).toFixed(0) + "M" : p.toFixed(1) + "B";
+  }
+
+  function scoreBar(v) {
+    const pct = Math.max(0, Math.min(100, v));
+    const color = v >= 85 ? "#10b981" : v >= 75 ? "#f5a623" : "#ef4444";
+    return `<span class="score-bar">
+      <svg width="80" height="6" viewBox="0 0 80 6"><rect width="80" height="6" rx="3" fill="#2f3742"/><rect width="${pct * 0.8}" height="6" rx="3" fill="${color}"/></svg>
+    </span>`;
+  }
+
+  function render() {
+    const tbody = document.getElementById("tbody");
+    let rows = DATA.filter(d => {
+      const matchSearch = !state.search ||
+        (d.name + " " + d.sub + " " + d.tags.join(" ")).toLowerCase().includes(state.search.toLowerCase());
+      const matchTag = state.tag === "all" || d.tags.includes(state.tag);
+      return matchSearch && matchTag;
+    });
+
+    rows.sort((a, b) => {
+      const k = state.sortKey;
+      let av = a[k], bv = b[k];
+      if (state.sortKey === "name" || state.sortKey === "tags") {
+        av = (Array.isArray(av) ? av.join(",") : av).toString().toLowerCase();
+        bv = (Array.isArray(bv) ? bv.join(",") : bv).toString().toLowerCase();
+        return state.sortDir === "asc" ? av.localeCompare(bv) : bv.localeCompare(av);
+      }
+      return state.sortDir === "asc" ? av - bv : bv - av;
+    });
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="empty">Keine Einträge gefunden.</td></tr>`;
+    } else {
+      tbody.innerHTML = rows.map((d, i) => {
+        const initials = d.name.replace(/[^A-Z0-9]/g, "").slice(0, 3).toUpperCase() || "MK";
+        const tagHtml = d.tags.map(t =>
+          `<span class="tag ${t === 'quantized' ? 'am' : (t === 'embed' || t === 'vision' ? 'em' : '')}">${t}</span>`
+        ).join(" ");
+        return `<tr>
+          <td>
+            <div class="model-cell">
+              <div class="model-badge">${initials}</div>
+              <div>
+                <div class="model-name">${d.name}</div>
+                <div class="model-sub">${d.sub}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-family:var(--mono)">${fmtParams(d.params)}</td>
+          <td style="font-family:var(--mono)">${d.throughput.toFixed(1)} <span style="color:var(--faint)">tok/s</span></td>
+          <td style="font-family:var(--mono)">${d.latency.toFixed(0)} <span style="color:var(--faint)">ms</span></td>
+          <td>
+            <span class="score-num">${d.score.toFixed(1)}</span>
+            ${scoreBar(d.score)}
+          </td>
+          <td>${tagHtml}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("count").textContent = rows.length + " / " + DATA.length + " Modelle";
+
+    // Sort-Indikatoren
+    document.querySelectorAll("thead th").forEach(th => {
+      th.classList.remove("sorted-asc", "sorted-desc");
+      const ind = th.querySelector(".sort-ind");
+      if (th.dataset.key === state.sortKey) {
+        th.classList.add(state.sortDir === "asc" ? "sorted-asc" : "sorted-desc");
+        ind.textContent = state.sortDir === "asc" ? "▲" : "▼";
+      } else {
+        ind.textContent = "↕";
+      }
+    });
+  }
+
+  // ===== Interaktion =====
+  function applyFilters() {
+    state.search = document.getElementById("search").value.trim();
+    render();
+  }
+
+  function setTag(el) {
+    document.querySelectorAll("#tags .chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    state.tag = el.dataset.tag;
+    render();
+  }
+
+  document.querySelectorAll("thead th").forEach(th => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.key;
+      if (state.sortKey === key) {
+        state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+      } else {
+        state.sortKey = key;
+        state.sortDir = key === "name" || key === "tags" ? "asc" : "desc";
+      }
+      render();
+    });
+  });
+
+  render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,155 @@
+<svg viewBox="0 0 1200 750"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+
+  <!-- ==================== DEFINITIONS ==================== -->
+  <defs>
+    <!-- Gradient for night sky -->
+    <radialGradient id="skyGrad" cx="0.5" cy="0.5" r="0.8">
+      <stop offset="0%" stop-color="#0b1d3a"/>
+      <stop offset="70%" stop-color="#00102e"/>
+      <stop offset="100%" stop-color="#00071a"/>
+    </radialGradient>
+
+    <!-- Glow filter for holographic core -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Gradient for desk wood -->
+    <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8b5a2b"/>
+      <stop offset="100%" stop-color="#5c3a1a"/>
+    </linearGradient>
+
+    <!-- Gradient for robot arm metal -->
+    <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c0c0c0"/>
+      <stop offset="100%" stop-color="#6e6e6e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ==================== BACKGROUND ==================== -->
+  <g id="background">
+    <!-- Night sky -->
+    <rect width="1200" height="750" fill="url(#skyGrad)"/>
+
+    <!-- Distant skyline (silhouettes) -->
+    <g fill="#0a0f20" opacity="0.8">
+      <rect x="0" y="500" width="1200" height="250"/>
+      <polygon points="0,500 150,380 300,500"/>
+      <polygon points="300,500 460,340 620,500"/>
+      <polygon points="620,500 800,380 980,500"/>
+      <polygon points="980,500 1150,360 1200,500"/>
+    </g>
+
+    <!-- Stars -->
+    <g fill="#ffffff" opacity="0.6">
+      <circle cx="150" cy="120" r="1.5"/>
+      <circle cx="340" cy="80" r="1"/>
+      <circle cx="560" cy="150" r="1.2"/>
+      <circle cx="720" cy="60" r="1"/>
+      <circle cx="900" cy="130" r="1.4"/>
+      <circle cx="1050" cy="90" r="1"/>
+      <circle cx="250" cy="200" r="0.8"/>
+      <circle cx="430" cy="180" r="1.1"/>
+      <circle cx="620" cy="210" r="0.9"/>
+      <circle cx="800" cy="190" r="1.3"/>
+    </g>
+  </g>
+
+  <!-- ==================== MIDGROUND (Desk & Equipment) ==================== -->
+  <g id="midground" transform="translate(100,300)">
+    <!-- Desk top -->
+    <rect x="0" y="0" width="1000" height="200" rx="12" ry="12"
+          fill="url(#woodGrad)" stroke="#3e2a1a" stroke-width="2"/>
+
+    <!-- Keyboard -->
+    <g id="keyboard">
+      <rect x="120" y="130" width="200" height="30" rx="4" ry="4"
+            fill="#222" stroke="#111" stroke-width="1"/>
+      <path d="M130 140 h180" stroke="#555" stroke-width="1"/>
+      <path d="M130 150 h180" stroke="#555" stroke-width="1"/>
+      <path d="M130 160 h180" stroke="#555" stroke-width="1"/>
+    </g>
+
+    <!-- Monitor -->
+    <g id="monitor" transform="translate(380,30)">
+      <rect x="0" y="0" width="300" height="180" rx="6" ry="6"
+            fill="#111" stroke="#444" stroke-width="2"/>
+      <rect x="10" y="10" width="280" height="160" fill="#0d0d0d"/>
+      <!-- Screen glow -->
+      <rect x="10" y="10" width="280" height="160" fill="#0a3b8c" opacity="0.2"/>
+    </g>
+
+    <!-- Holographic core (floating) -->
+    <g id="holoCore" filter="url(#glow)" transform="translate(720,80)">
+      <circle cx="0" cy="0" r="60" fill="#1e90ff" opacity="0.6"/>
+      <circle cx="0" cy="0" r="30" fill="#00e5ff" opacity="0.8"/>
+      <path d="M-40 0 A40 40 0 0 1 40 0 A40 40 0 0 1 -40 0"
+            fill="none" stroke="#00e5ff" stroke-width="2" opacity="0.5"/>
+    </g>
+
+    <!-- Autonomous lab robot arm -->
+    <g id="robotArm" transform="translate(200,20)">
+      <!-- Base -->
+      <rect x="0" y="150" width="80" height="30" fill="url(#metalGrad)" rx="4"/>
+      <!-- Lower arm -->
+      <polygon points="40,150 70,80 80,80 50,150"
+               fill="url(#metalGrad)"/>
+      <!-- Joint -->
+      <circle cx="55" cy="80" r="8" fill="#222"/>
+      <!-- Upper arm -->
+      <polygon points="55,80 95,30 105,30 65,80"
+               fill="url(#metalGrad)"/>
+      <!-- End effector (gripper) -->
+      <g transform="translate(95,30)">
+        <rect x="-5" y="0" width="10" height="30" fill="#555"/>
+        <path d="M-5 30 L-15 45 M5 30 L15 45" stroke="#555" stroke-width="2"/>
+      </g>
+    </g>
+
+    <!-- Cable bundles -->
+    <g id="cables" stroke="#ffcc66" stroke-width="2" fill="none">
+      <path d="M150 160 C180 200, 220 200, 250 160"/>
+      <path d="M400 150 C430 190, 470 190, 500 150"/>
+      <path d="M720 140 C750 180, 790 180, 820 140"/>
+      <path d="M250 160 C260 210, 300 210, 310 160"/>
+    </g>
+
+    <!-- Data flow lines (glowing) -->
+    <g id="dataLines" stroke="#00e5ff" stroke-width="1.5" opacity="0.7">
+      <path d="M380 120 L420 80 L460 120"/>
+      <path d="M460 120 L500 70 L540 120"/>
+      <path d="M540 120 L580 90 L620 120"/>
+    </g>
+  </g>
+
+  <!-- ==================== FOREGROUND (Window & Light) ==================== -->
+  <g id="foreground">
+    <!-- Large atelier window -->
+    <rect x="50" y="50" width="1100" height="400" fill="none" stroke="#555" stroke-width="3"/>
+
+    <!-- Window frame -->
+    <g stroke="#444" stroke-width="4" fill="none">
+      <line x1="50" y1="250" x2="1150" y2="250"/>
+      <line x1="600" y1="50" x2="600" y2="450"/>
+    </g>
+
+    <!-- Light spill from window (soft gradient) -->
+    <defs>
+      <linearGradient id="windowLight" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fffae5" stop-opacity="0.4"/>
+        <stop offset="100%" stop-color="#fffae5" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect x="50" y="250" width="1100" height="200" fill="url(#windowLight)"/>
+
+    <!-- Silhouette of a distant moon -->
+    <circle cx="1000" cy="120" r="40" fill="#f5f5f5" opacity="0.15"/>
+  </g>
+</svg>

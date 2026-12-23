@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktives Bubble-Diagramm</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 800px;
+            height: 500px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 40px 60px 60px 60px;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .axis-label {
+            font-size: 14px;
+            font-weight: bold;
+            fill: #555;
+        }
+
+        .tick-label {
+            font-size: 12px;
+            fill: #777;
+        }
+
+        .grid-line {
+            stroke: #e0e0e0;
+            stroke-width: 1;
+        }
+
+        .axis-line {
+            stroke: #333;
+            stroke-width: 2;
+        }
+
+        .bubble {
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .bubble:hover {
+            opacity: 0.8;
+        }
+
+        .tooltip {
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .pareto-line {
+            stroke: #ff5722;
+            stroke-width: 2;
+            fill: none;
+            stroke-dasharray: 5,5;
+        }
+
+        .pareto-label {
+            font-size: 14px;
+            fill: #ff5722;
+            font-weight: bold;
+        }
+
+        .legend {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .legend-text {
+            font-size: 13px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>Modellvergleich: Speed vs. Score (Bubble-Größe = RAM)</h1>
+    <div class="chart-container">
+        <svg id="chart" viewBox="0 0 700 400">
+            <!-- Grid lines, axes, labels will be added here -->
+        </svg>
+        <div class="tooltip" id="tooltip"></div>
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #4285f4;"></div>
+                <span class="legend-text">Modell</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #ff5722;"></div>
+                <span class="legend-text">Pareto-Optimum</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datensatz
+        const data = [
+            {model:"A", tok_s:111, ram:22, score:90.7},
+            {model:"B", tok_s:118, ram:34, score:90.8},
+            {model:"C", tok_s:68, ram:74, score:93.3},
+            {model:"D", tok_s:15, ram:21, score:94.3}
+        ];
+
+        // SVG Setup
+        const svg = document.getElementById('chart');
+        const width = 700;
+        const height = 400;
+        const margin = {top: 40, right: 60, bottom: 60, left: 60};
+        const innerWidth = width - margin.left - margin.right;
+        const innerHeight = height - margin.top - margin.bottom;
+
+        // Skalierung berechnen
+        const xMin = Math.min(...data.map(d => d.tok_s)) * 0.95;
+        const xMax = Math.max(...data.map(d => d.tok_s)) * 1.1;
+        const yMin = Math.min(...data.map(d => d.score)) * 0.99;
+        const yMax = Math.max(...data.map(d => d.score)) * 1.01;
+        const rMax = Math.max(...data.map(d => d.ram)) * 1.2;
+
+        // Skalierungsfunktionen
+        const xScale = d => (d.tok_s - xMin) / (xMax - xMin) * innerWidth + margin.left;
+        const yScale = d => innerHeight + margin.top - (d.score - yMin) / (yMax - yMin) * innerHeight;
+        const rScale = d => Math.sqrt(d.ram / Math.PI) * 2; // Fläche proportional zu RAM
+
+        // Farben
+        const color = "#4285f4";
+        const paretoColor = "#ff5722";
+
+        // Grid & Achsen
+        function drawGridAndAxes() {
+            // X-Achse
+            const xTicks = [xMin, (xMin + xMax) / 2, xMax];
+            const xTickLabels = [Math.round(xMin), Math.round((xMin + xMax) / 2), Math.round(xMax)];
+
+            // Y-Achse
+            const yTicks = [yMin, (yMin + yMax) / 2, yMax];
+            const yTickLabels = [yMin.toFixed(1), ((yMin + yMax) / 2).toFixed(1), yMax.toFixed(1)];
+
+            // Grid lines
+            xTicks.forEach((tick, i) => {
+                const x = xScale({tok_s: tick});
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", x);
+                line.setAttribute("y1", margin.top);
+                line.setAttribute("x2", x);
+                line.setAttribute("y2", innerHeight + margin.top);
+                line.setAttribute("class", "grid-line");
+                svg.appendChild(line);
+            });
+
+            yTicks.forEach((tick, i) => {
+                const y = yScale({score: tick});
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", margin.left);
+                line.setAttribute("y1", y);
+                line.setAttribute("x2", innerWidth + margin.left);
+                line.setAttribute("y2", y);
+                line.setAttribute("class", "grid-line");
+                svg.appendChild(line);
+            });
+
+            // X-Achsenlinie
+            const xAxisLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            xAxisLine.setAttribute("x1", margin.left);
+            xAxisLine.setAttribute("y1", innerHeight + margin.top);
+            xAxisLine.setAttribute("x2", innerWidth + margin.left);
+            xAxisLine.setAttribute("y2", innerHeight + margin.top);
+            xAxisLine.setAttribute("class", "axis-line");
+            svg.appendChild(xAxisLine);
+
+            // Y-Achsenlinie
+            const yAxisLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            yAxisLine.setAttribute("x1", margin.left);
+            yAxisLine.setAttribute("y1", margin.top);
+            yAxisLine.setAttribute("x2", margin.left);
+            yAxisLine.setAttribute("y2", innerHeight + margin.top);
+            yAxisLine.setAttribute("class", "axis-line");
+            svg.appendChild(yAxisLine);
+
+            // X-Achsenbeschriftung
+            const xLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            xLabel.setAttribute("x", width / 2);
+            xLabel.setAttribute("y", height - 10);
+            xLabel.setAttribute("class", "axis-label");
+            xLabel.setAttribute("text-anchor", "middle");
+            xLabel.textContent = "Speed (tok/s)";
+            svg.appendChild(xLabel);
+
+            // Y-Achsenbeschriftung
+            const yLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            yLabel.setAttribute("transform", `rotate(-90)`);
+            yLabel.setAttribute("x", -height / 2);
+            yLabel.setAttribute("y", 20);
+            yLabel.setAttribute("class", "axis-label");
+            yLabel.setAttribute("text-anchor", "middle");
+            yLabel.textContent = "Score";
+            svg.appendChild(yLabel);
+
+            // X-Achsen-Ticks
+            xTicks.forEach((tick, i) => {
+                const x = xScale({tok_s: tick});
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", x);
+                text.setAttribute("y", innerHeight + margin.top + 20);
+                text.setAttribute("class", "tick-label");
+                text.setAttribute("text-anchor", "middle");
+                text.textContent = xTickLabels[i];
+                svg.appendChild(text);
+            });
+
+            // Y-Achsen-Ticks
+            yTicks.forEach((tick, i) => {
+                const y = yScale({score: tick});
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", margin.left - 10);
+                text.setAttribute("y", y + 4);
+                text.setAttribute("class", "tick-label");
+                text.setAttribute("text-anchor", "end");
+                text.textContent = yTickLabels[i];
+                svg.appendChild(text);
+            });
+        }
+
+        // Bubble-Diagramm zeichnen
+        function drawBubbles() {
+            data.forEach(d => {
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", xScale(d));
+                circle.setAttribute("cy", yScale(d));
+                circle.setAttribute("r", rScale(d));
+                circle.setAttribute("fill", color);
+                circle.setAttribute("class", "bubble");
+                circle.setAttribute("data-model", d.model);
+                circle.setAttribute("data-tok_s", d.tok_s);
+                circle.setAttribute("data-ram", d.ram);
+                circle.setAttribute("data-score", d.score);
+                svg.appendChild(circle);
+
+                // Hover-Effekte
+                circle.addEventListener("mouseover", (e) => showTooltip(e, d));
+                circle.addEventListener("mousemove", moveTooltip);
+                circle.addEventListener("mouseout", hideTooltip);
+            });
+        }
+
+        // Tooltip-Funktionen
+        const tooltip = document.getElementById('tooltip');
+
+        function showTooltip(e, d) {
+            tooltip.style.opacity = 1;
+            tooltip.innerHTML = `
+                <strong>${d.model}</strong><br>
+                Speed: ${d.tok_s} tok/s<br>
+                Score: ${d.score.toFixed(1)}<br>
+                RAM: ${d.ram} MB
+            `;
+            moveTooltip(e);
+        }
+
+        function moveTooltip(e) {
+            const x = e.clientX + 15;
+            const y = e.clientY + 15;
+            tooltip.style.left = x + "px";
+            tooltip.style.top = y + "px";
+        }
+
+        function hideTooltip() {
+            tooltip.style.opacity = 0;
+        }
+
+        // Pareto-Optimum berechnen und visualisieren
+        // Ein Punkt ist Pareto-optimal, wenn es keinen anderen Punkt gibt, 
+        // der sowohl bei Speed als auch bei Score besser ist.
+        function calculateParetoFront() {
+            // Sortiere nach Score absteigend, dann nach Speed absteigend
+            const sorted = [...data].sort((a, b) => b.score - a.score || b.tok_s - a.tok_s);
+            
+            const paretoPoints = [];
+            let maxTok_s = -Infinity;
+
+            // Gehe durch die sortierte Liste und behalte Punkte, die einen neuen Rekord in tok_s setzen
+            for (const point of sorted) {
+                if (point.tok_s > maxTok_s) {
+                    paretoPoints.push(point);
+                    maxTok_s = point.tok_s;
+                }
+            }
+            
+            // Sortiere die Pareto-Punkte nach tok_s aufsteigend für die Linie
+            paretoPoints.sort((a, b) => a.tok_s - b.tok_s);
+            return paretoPoints;
+        }
+
+        function drawParetoFront() {
+            const paretoPoints = calculateParetoFront();
+            
+            // Linie zeichnen
+            if (paretoPoints.length > 1) {
+                let pathString = "";
+                paretoPoints.forEach((point, i) => {
+                    const x = xScale(point);
+                    const y = yScale(point);
+                    if (i === 0) {
+                        pathString += `M ${x} ${y}`;
+                    } else {
+                        pathString += ` L ${x} ${y}`;
+                    }
+                });
+
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", pathString);
+                path.setAttribute("class", "pareto-line");
+                svg.appendChild(path);
+
+                // Punkte hervorheben
+                paretoPoints.forEach(point => {
+                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("cx", xScale(point));
+                    circle.setAttribute("cy", yScale(point));
+                    circle.setAttribute("r", rScale(point) + 2);
+                    circle.setAttribute("fill", "none");
+                    circle.setAttribute("stroke", paretoColor);
+                    circle.setAttribute("stroke-width", 2);
+                    svg.appendChild(circle);
+                });
+
+                // Label für den letzten Punkt (höchste Speed)
+                const lastPoint = paretoPoints[paretoPoints.length - 1];
+                const labelX = xScale(lastPoint) + 10;
+                const labelY = yScale(lastPoint) - 10;
+                
+                const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                label.setAttribute("x", labelX);
+                label.setAttribute("y", labelY);
+                label.setAttribute("class", "pareto-label");
+                label.textContent = "Pareto-Optimum";
+                svg.appendChild(label);
+            }
+        }
+
+        // Alles zeichnen
+        drawGridAndAxes();
+        drawBubbles();
+        drawParetoFront();
+    </script>
+</body>
+</html>

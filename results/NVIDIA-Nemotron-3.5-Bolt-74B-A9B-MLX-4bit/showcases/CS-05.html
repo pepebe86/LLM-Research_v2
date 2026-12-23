@@ -1,0 +1,202 @@
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Interaktives Scatter/Bubble Diagramm</title>
+<style>
+  body { font-family: sans-serif; margin: 20px; background: #f9f9f9; }
+  #tooltip {
+    position: absolute;
+    background: rgba(0,0,0,0.75);
+    color: white;
+    padding: 6px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .axis-label { font-size: 12px; fill: #333; }
+  .axis-title { font-size: 14px; font-weight: bold; fill: #333; }
+</style>
+</head>
+<body>
+<h2>Modell-Vergleich: Speed vs. Score</h2>
+<div id="tooltip"></div>
+<svg id="chart" width="800" height="600" viewBox="0 0 800 600"></svg>
+
+<script>
+  const data = [
+    {model:"A", tok_s:111, ram:22, score:90.7},
+    {model:"B", tok_s:118, ram:34, score:90.8},
+    {model:"C", tok_s:68, ram:74, score:93.3},
+    {model:"D", tok_s:15, ram:21, score:94.3}
+  ];
+
+  // Pareto-Optimum Berechnung (Maximierung von Speed und Score)
+  const isPareto = data.map((p, i) => {
+    return !data.some((q, j) => {
+      if (i === j) return false;
+      return q.tok_s >= p.tok_s && q.score >= p.score && (q.tok_s > p.tok_s || q.score > p.score);
+    });
+  });
+
+  // Scales
+  const margin = {left: 80, right: 40, top: 40, bottom: 60};
+  const width = 800 - margin.left - margin.right;
+  const height = 600 - margin.top - margin.bottom;
+
+  const xMin = 0;
+  const xMax = 130;
+  const yMin = 90;
+  const yMax = 95;
+
+  const xScale = d => (d - xMin) / (xMax - xMin) * width + margin.left;
+  const yScale = d => height - (d - yMin) / (yMax - yMin) * height + margin.top;
+
+  const svg = document.getElementById('chart');
+  const tooltip = document.getElementById('tooltip');
+
+  svg.innerHTML = '';
+
+  // X-Achse
+  const xAxisLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  xAxisLine.setAttribute("x1", margin.left);
+  xAxisLine.setAttribute("y1", margin.top + height);
+  xAxisLine.setAttribute("x2", margin.left + width);
+  xAxisLine.setAttribute("y2", margin.top + height);
+  xAxisLine.setAttribute("stroke", "#333");
+  xAxisLine.setAttribute("stroke-width", "2");
+  svg.appendChild(xAxisLine);
+
+  // Y-Achse
+  const yAxisLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  yAxisLine.setAttribute("x1", margin.left);
+  yAxisLine.setAttribute("y1", margin.top);
+  yAxisLine.setAttribute("x2", margin.left);
+  yAxisLine.setAttribute("y2", margin.top + height);
+  yAxisLine.setAttribute("stroke", "#333");
+  yAxisLine.setAttribute("stroke-width", "2");
+  svg.appendChild(yAxisLine);
+
+  // X-Ticks
+  const xTicks = [0, 20, 40, 60, 80, 100, 120];
+  xTicks.forEach(tick => {
+    const x = xScale(tick);
+    const tickLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    tickLine.setAttribute("x1", x);
+    tickLine.setAttribute("y1", margin.top + height);
+    tickLine.setAttribute("x2", x);
+    tickLine.setAttribute("y2", margin.top + height + 6);
+    tickLine.setAttribute("stroke", "#333");
+    svg.appendChild(tickLine);
+    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    label.setAttribute("x", x);
+    label.setAttribute("y", margin.top + height + 18);
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("class", "axis-label");
+    label.textContent = tick;
+    svg.appendChild(label);
+  });
+
+  // X-Achsentitel
+  const xTitle = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  xTitle.setAttribute("x", margin.left + width / 2);
+  xTitle.setAttribute("y", margin.top + height + 40);
+  xTitle.setAttribute("text-anchor", "middle");
+  xTitle.setAttribute("class", "axis-title");
+  xTitle.textContent = "Speed (tok/s)";
+  svg.appendChild(xTitle);
+
+  // Y-Ticks
+  const yTicks = [90, 91, 92, 93, 94, 95];
+  yTicks.forEach(tick => {
+    const y = yScale(tick);
+    const tickLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    tickLine.setAttribute("x1", margin.left - 6);
+    tickLine.setAttribute("y1", y);
+    tickLine.setAttribute("x2", margin.left);
+    tickLine.setAttribute("y2", y);
+    tickLine.setAttribute("stroke", "#333");
+    svg.appendChild(tickLine);
+    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    label.setAttribute("x", margin.left - 10);
+    label.setAttribute("y", y + 4);
+    label.setAttribute("text-anchor", "end");
+    label.setAttribute("class", "axis-label");
+    label.textContent = tick;
+    svg.appendChild(label);
+  });
+
+  // Y-Achsentitel (rotiert)
+  const yTitle = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  yTitle.setAttribute("x", 20);
+  yTitle.setAttribute("y", margin.top + height / 2);
+  yTitle.setAttribute("text-anchor", "middle");
+  yTitle.setAttribute("class", "axis-title");
+  yTitle.setAttribute("transform", `rotate(-90, 20, ${margin.top + height/2})`);
+  yTitle.textContent = "Score";
+  svg.appendChild(yTitle);
+
+  // Blasen zeichnen
+  data.forEach((d, i) => {
+    const cx = xScale(d.tok_s);
+    const cy = yScale(d.score);
+    const r = Math.sqrt(d.ram) * 1.8;
+
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", cx);
+    circle.setAttribute("cy", cy);
+    circle.setAttribute("r", r);
+    circle.setAttribute("fill", isPareto[i] ? "#4CAF50" : "#9E9E9E");
+    circle.setAttribute("stroke", isPareto[i] ? "#2E7D32" : "#616161");
+    circle.setAttribute("stroke-width", "2");
+    circle.setAttribute("opacity", "0.8");
+    circle.setAttribute("data-model", d.model);
+    circle.setAttribute("data-tok", d.tok_s);
+    circle.setAttribute("data-ram", d.ram);
+    circle.setAttribute("data-score", d.score);
+    circle.setAttribute("data-pareto", isPareto[i]);
+
+    circle.addEventListener("mouseover", function(evt) {
+      tooltip.style.opacity = 1;
+      tooltip.style.left = (evt.clientX + 10) + "px";
+      tooltip.style.top = (evt.clientY + 10) + "px";
+      tooltip.innerHTML = `<strong>Modell: ${d.model}</strong><br>Speed: ${d.tok_s} tok/s<br>RAM: ${d.ram} MB<br>Score: ${d.score}<br>${isPareto[i] ? 'Pareto-optimal' : 'Nicht Pareto-optimal'}`;
+    });
+    circle.addEventListener("mouseout", function() {
+      tooltip.style.opacity = 0;
+    });
+
+    svg.appendChild(circle);
+  });
+
+  // Legende
+  const legendPareto = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  legendPareto.setAttribute("cx", margin.left + 10);
+  legendPareto.setAttribute("cy", margin.top - 20);
+  legendPareto.setAttribute("r", 6);
+  legendPareto.setAttribute("fill", "#4CAF50");
+  legendPareto.setAttribute("stroke", "#2E7D32");
+  svg.appendChild(legendPareto);
+
+  const legendParetoText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  legendParetoText.setAttribute("x", margin.left + 20);
+  legendParetoText.setAttribute("y", margin.top - 20);
+  legendParetoText.setAttribute("class", "axis-label");
+  legendParetoText.textContent = "Pareto-optimal";
+  svg.appendChild(legendParetoText);
+
+  const legendDom = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  legendDom.setAttribute("cx", margin.left + 150);
+  legendDom.setAttribute("cy", margin.top - 20);
+  legendDom.setAttribute("r", 6);
+  legendDom.setAttribute("fill", "#9E9E9E");
+  legendDom.setAttribute("stroke", "#616161");
+  svg.appendChild(legendDom);
+
+  const legendDomText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  legendDomText.setAttribute("x", margin.left + 160);
+  legendDomText.setAttribute("y", margin.top - 20);
+  legendDomText.setAttribute("class", "axis-label");

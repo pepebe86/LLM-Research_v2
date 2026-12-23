@@ -1,0 +1,7 @@
+**Einführung des lokalen LLM‑Benchmark‑Portals**
+
+Das lokale LLM‑Benchmark‑Portal stellt eine zentrale Anlaufstelle für die systematische Evaluierung von Large Language Models (LLMs) in geschlossenen Umgebungen bereit. Ziel ist es, reproduzierbare Messungen zu ermöglichen, die sowohl hardware‑ als auch softwareseitige Einflussfaktoren transparent berücksichtigen. Das Portal bietet standardisierte Test‑Suiten für Kernmetriken wie Durchsatz (Tokens /s), Latenz (ms), Speicherverbrauch (GB) und Genauigkeit (BLEU, ROUGE, F1) über definierte Datensätze. Alle Tests laufen in Docker‑Containern ab, wodurch die Umgebung exakt nach den im Repository hinterlegten Spezifikationen konfiguriert werden kann. 
+
+Die Ergebnisse werden in einer relationalen Datenbank gespeichert und über ein REST‑API sowie ein Web‑Dashboard abrufbar gemacht. Das Dashboard visualisiert Zeitreihen, Vergleichstabellen und Konfigurationsparameter, sodass Entwickler und Systemarchitekten schnell Abweichungen zwischen Modellvarianten erkennen können. Zusätzlich unterstützt das Portal automatisierte Regressionstests, die bei jeder Modell‑ oder Infrastruktur‑Änderung ausgeführt werden. 
+
+Durch die offene Dokumentation der Testprotokolle und die Möglichkeit, eigene Benchmarks zu integrieren, lässt sich das Portal nahtlos in bestehende CI/CD‑Pipelines einbinden. Damit wird ein konsistenter, nachvollziehbarer Bewertungsrahmen für lokale LLM‑Deployments geschaffen.

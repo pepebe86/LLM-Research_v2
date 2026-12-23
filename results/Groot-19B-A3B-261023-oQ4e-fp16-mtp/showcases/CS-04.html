@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Neon Asteroid Defender</title>
+<style>
+  html,body{margin:0;overflow:hidden;background:#05050f;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H;
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+addEventListener('resize',resize);resize();
+
+// ---- WebAudio ----
+let actx;
+function ensureAudio(){
+  if(actx)return;
+  try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){actx=null;}
+}
+function beep(freq,dur,type,vol){
+  ensureAudio();
+  if(!actx)return;
+  try{
+    const o=actx.createOscillator();
+    const g=actx.createGain();
+    o.type=type||'tone';
+    o.frequency.value=freq;
+    g.gain.value=vol||0.3;
+    o.connect(g);g.connect(actx);
+    const t=actx.currentTime||0;
+    o.start(t);
+    g.gain.setValueAtTime(vol||0.3,t);
+    g.gain.linearRampToValueAtTime(0,t+dur);
+    o.stop(t+dur);
+  }catch(e){}
+}
+function sndHit(){beep(600,0.12,'tone');setTimeout(()=>beep(900,0.1,'tone'),40);}
+function sndSpawn(){beep(320,0.1,'tone');}
+function sndBlast(){beep(140,0.15,'lowpass');beep(500,0.1,'tone');}
+function sndOver(){beep(220,0.3,'tone');setTimeout(()=>beep(150,0.4,'tone'),150);}
+
+// ---- Game state ----
+let state='START'; // START, PLAY, GAMEOVER
+let score=0,level=1,maxAsteroids=10;
+let asteroids=[],particles=[],defender={x:0,y:0};
+let keys={},lastSpawn=0;
+const DEF_R=24;
+
+function spawnParticles(x,y,color,n=12){
+  for(let i=0;i<n;i++){
+    const a=Math.PI*2*i/n+Math.random()*0.5;
+    const s=2+Math.random()*4;
+    particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,color});
+  }
+}
+
+function makeAsteroid(){
+  const r=12+Math.random()*16;
+  return {
+    x:Math.random()*W,y:Math.random()*H,
+    vx:(Math.random()-0.5)*3,vy:(Math.random()-0.5)*3,
+    r,color:['#0ff0cf','#f0ffcf','#cf0fff','#fff0c0','#c0ffc0'][Math.floor(Math.random()*5)],
+    alive:true,energy:Math.random()
+  };
+}
+function initAsteroids(){asteroids=[];for(let i=0;i<maxAsteroids;i++)asteroids.push(makeAsteroid());}
+
+addEventListener('keydown',e=>{keys[e.key]=true;
+  if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+  if(e.key===' '){if(state==='START')startGame();else if(state==='GAMEOVER')restartGame();}
+});
+addEventListener('keyup',e=>{keys[e.key]=false;});
+
+function startGame(){
+  state='PLAY';score=0;level=1;maxAsteroids=10;initAsteroids();
+  defender.x=W/2;defender.y=H/2;ensureAudio();
+}
+function restartGame(){state='PLAY';score=0;level=1;maxAsteroids=10;initAsteroids();defender.x=W/2;defender.y=H/2;}
+function gameOver(){state='GAMEOVER';sndOver();}
+
+function update(){
+  const sp=0.85;
+  let dx=0,dy=0;
+  if(keys['ArrowLeft']||keys['a']||keys['A'])dx-=1;
+  if(keys['ArrowRight']||keys['d']||keys['D'])dx+=1;
+  if(keys['ArrowUp']||keys['w']||keys['W'])dy-=1;
+  if(keys['ArrowDown']||keys['s']||keys['S'])dy+=1;
+  defender.x+=dx*sp*6;defender.y+=dy*sp*6;
+  defender.x=Math.max(DEF_R,Math.min(W-DEF_R,defender.x));
+  defender.y=Math.max(DEF_R,Math.min(H-DEF_R,defender.y));
+
+  const now=Date.now();
+  if(state==='PLAY'&&now-lastSpawn>1200){
+    const aliveCount=asteroids.filter(a=>a.alive).length;
+    if(aliveCount<maxAsteroids){asteroids.push(makeAsteroid());lastSpawn=now;sndSpawn();}
+  }
+
+  for(const a of asteroids){
+    if(!a.alive)continue;
+    a.x+=a.vx;a.y+=a.vy;
+    if(a.x<a.r||a.x>W-a.r)a.vx*=-1;
+    if(a.y<a.r||a.y>H-a.r)a.vy*=-1;
+
+    const ddx=a.x-defender.x,ddy=a.y-defender.y;
+    const dist=Math.hypot(ddx,ddy);
+    if(dist<DEF_R+a.r){
+      a.alive=false;score++;spawnParticles(a.x,a.y,a.color,16);sndHit();
+      a.vx=(Math.random()-0.5)*3;a.vy=(Math.random()-0.5)*3;
+      setTimeout(()=>{if(a.alive!==undefined){a.alive=true;a.x=Math.random()*W;a.y=Math.random()*H;}},700);
+    }
+  }
+
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vx*=0.94;p.vy*=0.94;p.life-=0.05;
+    if(p.life<=0)particles.splice(i,1);
+  }
+
+  if(state==='PLAY'){
+    const alive=asteroids.filter(a=>a.alive).length;
+    if(score>=maxAsteroids*2||alive===0){
+      if(level<3){level++;maxAsteroids+=4;initAsteroids();score=0;}
+      else gameOver();
+    }
+  }
+}
+
+function draw(){
+  ctx.fillStyle='#05050f';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#1a1a3a';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  if(state==='START'){drawStart();return;}
+  if(state==='GAMEOVER'){drawGameOver();drawStand();return;}
+
+  for(const a of asteroids){
+    if(!a.alive)continue;
+    ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,7);
+    ctx.fillStyle=a.color;ctx.shadowColor=a.color;ctx.shadowBlur=15;
+    ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#000';ctx.font='11px monospace';ctx.textAlign='center';ctx.fillText('☄',a.x,a.y+4);ctx.textAlign='left';
+  }
+  for(const p of particles){
+    ctx.beginPath();ctx.arc(p.x,p.y,3*p.life,0,7);
+    ctx.fillStyle=p.color;ctx.globalAlpha=p.life;ctx.fill();ctx.globalAlpha=1;
+  }
+  ctx.save();ctx.translate(defender.x,defender.y);
+  ctx.shadowColor='#fff';ctx.shadowBlur=22;
+  ctx.beginPath();ctx.arc(0,0,DEF_R,0,7);
+  const g=ctx.createRadialGradient(0,0,4,0,0,DEF_R);
+  g.addColorStop(0,'#fff');g.addColorStop(1,'#0ff0cf');
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='#0ff0cf';ctx.lineWidth=3;ctx.stroke();
+  ctx.restore();
+
+  drawStand();
+}
+
+function drawStand(){
+  ctx.fillStyle='#000';ctx.fillRect(10,10,230,96);
+  ctx.strokeStyle='#0ff0cf';ctx.lineWidth=2;ctx.strokeRect(10,10,230,96);
+  ctx.fillStyle='#0ff0cf';ctx.font='bold 20px monospace';ctx.fillText('SCORE: '+score,22,42);
+  ctx.fillStyle='#f0ffcf';ctx.font='16px monospace';ctx.fillText('LEVEL: '+level,22,66);
+  const alive=asteroids.filter(a=>a.alive).length;
+  ctx.fillStyle='#cf0fff';ctx.fillText('AST: '+alive+'/'+asteroids.length,22,90);
+}
+
+function drawStart(){
+  ctx.fillStyle='#0ff0cf';ctx.font='bold 46px monospace';ctx.textAlign='center';
+  ctx.fillText('NEON ASTEROID DEFENDER',W/2,H/2-50);
+  ctx.fillStyle='#fff';ctx.font='20px monospace';
+  ctx.fillText('Press SPACE to start',W/2,H/2+20);
+  ctx.fillText('Move: ↑↓←→ or WASD',W/2,H/2+50);
+  ctx.fillText('Defend all asteroids to advance levels!',W/2,H/2+80);
+  ctx.textAlign='left';
+}
+
+function drawGameOver(){
+  ctx.fillStyle='#f00';ctx.font='bold 48px monospace';ctx.textAlign='center';
+  ctx.fillText('GAME OVER',W/2,H/2-20);
+  ctx.fillStyle='#fff';ctx.font='20px monospace';
+  ctx.fillText('Final Score: '+score,W/2,H/2+30);
+  ctx.fillText('Press SPACE to restart',W/2,H/2+65);
+  ctx.textAlign='left';
+}
+
+function loop(){update();draw();requestAnimationFrame(loop);}
+loop();
+</script>
+</body>
+</html>

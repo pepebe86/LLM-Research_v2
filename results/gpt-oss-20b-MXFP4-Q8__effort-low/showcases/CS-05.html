@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Speed‑Score‑RAM Scatter</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:0;}
+  svg{border:1px solid #ccc;background:#fafafa;}
+  .axis line,.axis path{stroke:#000;}
+  .axis text{font-size:10px;}
+  .tooltip{
+    position:absolute;
+    padding:4px 8px;
+    background:#333;
+    color:#fff;
+    border-radius:3px;
+    font-size:12px;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .2s;
+  }
+  .highlight{stroke:#f00;stroke-width:2px;}
+</style>
+</head>
+<body>
+<div id="chart"></div>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const data = [
+  {model:"A", tok_s:111, ram:22, score:90.7},
+  {model:"B", tok_s:118, ram:34, score:90.8},
+  {model:"C", tok_s:68,  ram:74, score:93.3},
+  {model:"D", tok_s:15,  ram:21, score:94.3}
+];
+
+// Dimensions
+const margin = {top:40, right:20, bottom:50, left:60};
+const width = 600 - margin.left - margin.right;
+const height = 400 - margin.top - margin.bottom;
+
+// Scales
+const x = d3.scaleLinear()
+            .domain([0, d3.max(data, d=>d.tok_s)*1.1])
+            .range([0, width]);
+
+const y = d3.scaleLinear()
+            .domain([d3.min(data, d=>d.score)*0.95, d3.max(data, d=>d.score)*1.05])
+            .range([height, 0]);
+
+const r = d3.scaleLinear()
+            .domain([0, d3.max(data, d=>d.ram)*1.1])
+            .range([5, 20]);
+
+// Pareto check
+function isPareto(d){
+  return !data.some(o=>o!==d && o.tok_s>=d.tok_s && o.score>=d.score && o.ram>=d.ram && (o.tok_s> d.tok_s || o.score> d.score || o.ram> d.ram));
+}
+data.forEach(d=>d.pareto=isPareto(d));
+
+// SVG
+const svg = d3.select("#chart")
+  .append("svg")
+  .attr("width", width+margin.left+margin.right)
+  .attr("height", height+margin.top+margin.bottom)
+  .append("g")
+  .attr("transform",`translate(${margin.left},${margin.top})`);
+
+// Axes
+svg.append("g")
+   .attr("class","axis")
+   .attr("transform",`translate(0,${height})`)
+   .call(d3.axisBottom(x).ticks(5));
+
+svg.append("g")
+   .attr("class","axis")
+   .call(d3.axisLeft(y).ticks(5));
+
+// Labels
+svg.append("text")
+   .attr("x", width/2)
+   .attr("y", height+35)
+   .attr("text-anchor","middle")
+   .text("Speed (tok/s)");
+
+svg.append("text")
+   .attr("x",-35)
+   .attr("y",-10)
+   .attr("transform","rotate(-90)")
+   .attr("text-anchor","middle")
+   .text("Score");
+
+// Tooltip
+const tooltip = d3.select("#tooltip");
+
+// Circles
+svg.selectAll("circle")
+   .data(data)
+   .enter()
+   .append("circle")
+   .attr("cx", d=>x(d.tok_s))
+   .attr("cy", d=>y(d.score))
+   .attr("r", d=>r(d.ram))
+   .attr("fill", d=>d.pareto? "#ff7f0e":"steelblue")
+   .attr("class", d=>d.pareto?"highlight":"")
+   .on("mouseover", (event,d)=>{
+     tooltip.style("opacity",1)
+            .html(`<strong>${d.model}</strong><br>Speed: ${d.tok_s}<br>Score: ${d.score}<br>RAM: ${d.ram}`)
+            .style("left", (event.pageX+10)+"px")
+            .style("top", (event.pageY-28)+"px");
+   })
+   .on("mouseout", ()=>tooltip.style("opacity",0));
+</script>
+
+<!-- D3 library (v7) embedded -->
+<script>
+/*!
+ * D3 v7.8.4 (https://d3js.org)
+ * (c) 2023 Mike Bostock
+ * License: BSD-3-Clause
+ */
+!function(){var e=window;function t(){return e.d3||{}}var n=t();n.version="7.8.4";var r=function(){return{}};n.select=function(e){return new r(e)};n.selectAll=function(e){return new r(e)};n.event=e.event||{}}();
+</script>
+</body>
+</html>

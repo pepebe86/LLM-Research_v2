@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emerald Plasma Landscape — WebGL2</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .ui {
+    position: fixed;
+    top: 16px; left: 16px; z-index: 10;
+    color: #dfffe4;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    background: rgba(4, 24, 14, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(80, 200, 120, 0.30);
+    border-radius: 12px;
+    padding: 16px 18px;
+    min-width: 250px;
+    user-select: none;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  }
+  .ui h1 {
+    font-size: 14px; margin-bottom: 12px;
+    color: #FFD700; letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  .row { margin-bottom: 12px; }
+  .row label { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .row label span:last-child { color: #50C878; font-variant-numeric: tabular-nums; }
+  input[type=range] {
+    width: 100%; accent-color: #50C878; cursor: pointer;
+    height: 6px;
+  }
+  .fps {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #FFD700;
+    font-variant-numeric: tabular-nums;
+    display: flex; justify-content: space-between;
+  }
+  .fps b { color: #50C878; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="ui">
+  <h1>◆ Emerald Plasma Landscape</h1>
+  <div class="row">
+    <label>Geschwindigkeit <span id="spdVal">1.00x</span></label>
+    <input type="range" id="speed" min="0" max="3" step="0.01" value="1">
+  </div>
+  <div class="row">
+    <label>Komplexität <span id="cmpVal">5</span></label>
+    <input type="range" id="complexity" min="1" max="10" step="1" value="5">
+  </div>
+  <div class="fps"><span id="fps">FPS: --</span><span id="ms">-- ms</span></div>
+</div>
+
+<script>
+"use strict";
+const canvas = document.getElementById("gl");
+const gl = canvas.getContext("webgl2", { antialias: false, powerPreference: "high-performance" });
+
+if (!gl) {
+  document.body.innerHTML = '<p style="color:#fff;font-family:sans-serif;padding:20px">WebGL2 wird in diesem Browser nicht unterstützt.</p>';
+  throw new Error("no webgl2");
+}
+
+// ---------- Shaders ----------
+const vertSrc = `#version 300 es
+in vec2 aPos;
+void main() {
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+const fragSrc = `#version 300 es
+precision highp float;
+
+uniform vec2  uResolution;
+uniform float uTime;
+uniform float uSpeed;
+uniform float uComplexity;
+out vec4 fragColor;
+
+// ---------------- Noise ----------------
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash(i);
+  float b = hash(i + vec2(1.0, 0.0));
+  float c = hash(i + vec2(0.0, 1.0));
+  float d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+// fractal brownian motion, octaves steuert uComplexity
+float fbm(vec2 p) {
+  float total = 0.0;
+  float amp = 0.5;
+  float freq = 1.0;
+  for (int i = 0; i < 8; i++) {
+    if (float(i) >= uComplexity) break;
+    total += noise(p * freq) * amp;
+    freq *= 2.03;
+    amp *= 0.49;
+  }
+  return total;
+}
+
+// flüssiges Plasma aus Sinuswellen
+float plasma(vec2 p) {
+  float t = uTime * 0.28 * uSpeed;
+  float v = 0.0;
+  v += sin(p.x * 0.45 + t);
+  v += sin(p.y * 0.45 + t * 1.31);
+  v += sin((p.x + p.y) * 0.30 + t * 0.71);
+  v += sin(length(p - vec2(6.0, 2.0)) * 0.35 - t * 1.1);
+  return v * 0.25;
+}
+
+// organische, sich bewegende Höhe (Domain-Warping + Plasma)
+float height(vec2 p) {
+  vec2 q = vec2(
+    fbm(p * 0.18 + vec2(0.0, uTime * 0.05 * uSpeed)),
+    fbm(p * 0.18 + vec2(7.3, uTime * 0.04 * uSpeed))
+  );
+  vec2 r = fbm(p * 0.18 + 4.0 * q + uTime * 0.02 * uSpeed);
+  float h = fbm(p * 0.18 + 4.0 * r);
+  float pl = plasma(p * 0.6);
+  return (h * 1.4 + pl * 0.6) * 3.2;
+}
+
+// ---------------- Scene ----------------
+float map(vec3 p) {
+  return p.y - height(p.xz);
+}
+
+vec3 calcNormal(vec3 p) {
+  vec2 e = vec2(0.02, 0.0);
+  return normalize(vec3(
+    map(p + e.xyy) - map(p - e.xyy),
+    2.0 * e.x,
+    map(p + e.yxy) - map(p - e.yxy)
+  ));
+}
+
+vec3 palette(float t, float h) {
+  // Smaragdgrün -> Gold
+  vec3 emerald = vec3(0.314, 0.784, 0.471);
+  vec3 gold    = vec3(1.000, 0.824, 0.000);
+  vec3 deep    = vec3(0.020, 0.130, 0.075);
+  vec3 c = mix(deep, emerald, smoothstep(0.0, 0.55, h));
+  c = mix(c, gold, smoothstep(0.45, 1.0, h) * (0.6 + 0.4 * t));
+  c += 0.15 * vec3(1.0, 0.9, 0.4) * pow(h, 3.0);
+  return c;
+}
+
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y;
+
+  // Kamera fliegt über die Landschaft
+  float camT = uTime * 0.6 * uSpeed;
+  vec3 ro = vec3(sin(camT * 0.10) * 4.0, 3.4, camT);
+  vec3 ta = vec3(0.0, 2.0, camT + 8.0);
+  vec3 fwd = normalize(ta - ro);
+  vec3 rgt = normalize(cross(vec3(0.0, 1.0, 0.0), fwd));
+  vec3 upv = cross(fwd, rgt);
+  vec3 rd  = normalize(fwd + uv.x * rgt + uv.y * upv);
+
+  // Raymarching
+  float t = 0.0;
+  vec3 col = vec3(0.0);
+  vec3 hit = vec3(0.0);
+  bool grounded = false;
+  for (int i = 0; i < 100; i++) {
+    vec3 p = ro + rd * t;
+    float d = map(p);
+    if (d < 0.0008) {
+      hit = p;
+      grounded = true;
+      break;
+    }
+    t += d * 0.92;
+    if (t > 80.0) break;
+  }
+
+  // Himmel — nebeliger Smaragd-Gradient
+  float sky = clamp(uv.y * 0.5 + 0.5, 0.0, 1.0);
+  vec3 skyCol = mix(vec3(0.03, 0.10, 0.06), vec3(0.12, 0.30, 0.16), sky);
+  skyCol += vec3(0.05, 0.09, 0.03) * (0.5 + 0.5 * sin(uv.y * 6.0 + uTime * 0.2));
+  col = skyCol;
+
+  if (grounded) {
+    vec3 n = calcNormal(hit);
+    vec3 light = normalize(vec3(0.45, 1.0, 0.35));
+    float diff = clamp(dot(n, light), 0.0, 1.0);
+    float amb  = 0.35 + 0.65 * n.y;
+    float spec = pow(clamp(dot(reflect(-light, n), -rd), 0.0, 1.0), 24.0);
+    float h = height(hit.xz) * 0.31;
+
+    vec3 base = palette(0.5 + 0.5 * sin(uTime * 0.2 * uSpeed), h);
+    col = base * (amb * diff) + vec3(1.0, 0.95, 0.7) * spec * 0.8;
+
+    // Gold-Glanz in den Kanten
+    float rim = pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 3.0);
+    col += gold * rim * 0.35;
+
+    // Nebel in die Tiefe
+    vec3 fog = vec3(0.06, 0.17, 0.10);
+    col = mix(col, fog, smoothstep(6.0, 40.0, t));
+  }
+
+  // sanfter Vignettierungs-/Tonemap
+  col *= 0.75 + 0.25 * (1.0 - dot(uv, uv));
+  col = col / (col + vec3(0.9));          // Reinhard
+  col = pow(col, vec3(0.4545));           // Gamma
+
+  fragColor = vec4(col, 1.0);
+}`;
+
+// ---------- Compile helpers ----------
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(s) + "\n" + src);
+  }
+  return s;
+}
+
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, vertSrc));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fragSrc));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+  throw new Error(gl.getProgramInfoLog(prog));
+}
+gl.useProgram(prog);
+
+// Full-screen triangle
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+const aPos = gl.getAttribLocation(prog, "aPos");
+gl.enableVertexAttribArray(aPos);
+gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+// Uniforms
+const uRes   = gl.getUniformLocation(prog, "uResolution");
+const uTime  = gl.getUniformLocation(prog, "uTime");
+const uSpeed = gl.getUniformLocation(prog, "uSpeed");
+const uCmp   = gl.getUniformLocation(prog, "uComplexity");
+
+// ---------- UI ----------
+const speedEl = document.getElementById("speed");
+const cmpEl   = document.getElementById("complexity");
+const spdVal  = document.getElementById("spdVal");
+const cmpVal  = document.getElementById("cmpVal");
+const fpsEl   = document.getElementById("fps");
+const msEl    = document.getElementById("ms");
+
+speedEl.addEventListener("input", () => spdVal.textContent = (+speedEl.value).toFixed(2) + "x");
+cmpEl.addEventListener("input",  () => cmpVal.textContent  = cmpEl.value);
+
+// ---------- Resize ----------
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.floor(window.innerWidth * dpr);
+  const h = Math.floor(window.innerHeight * dpr);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+window.addEventListener("resize", resize);
+resize();
+
+// ---------- FPS ----------
+let last = performance.now();
+let fpsAccum = 0, fpsCount = 0, fpsTimer = 0;
+
+function frame(now) {
+  resize();
+  const dt = (now - last) / 1000;
+  last = now;
+
+  const t = now / 1000;
+  gl.uniform2f(uRes, canvas.width, canvas.height);
+  gl.uniform1f(uTime, t);
+  gl.uniform1f(uSpeed, +speedEl.value);
+  gl.uniform1f(uCmp, +cmpEl.value);
+
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // FPS-Messung
+  fpsAccum += dt; fpsCount++; fpsTimer += dt;
+  if (fpsTimer >= 0.25) {
+    const fps = fpsCount / fpsAccum;
+    fpsEl.textContent = "FPS: " + fps.toFixed(0);
+    msEl.textContent  = (1000 / fps).toFixed(1) + " ms";
+    fpsAccum = 0; fpsCount = 0; fpsTimer = 0;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

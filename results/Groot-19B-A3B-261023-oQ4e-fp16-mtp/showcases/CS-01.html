@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-9000, viewport-fit=contain">
+<title>LocalBench Studio</title>
+<style>
+  :root {
+    --c-charcoal: #0d0f13;
+    --c-charcoal-light: #161920;
+    --c-charcoal-grid: #1a1e26;
+    --c-amber: #f29a1f;
+    --c-amber-light: #ffb347;
+    --c-emerald: #12b56a;
+    --c-emerald-light: #34d38a;
+    --c-text: #e5e9f2;
+    --c-muted: #7c8496;
+    --c-border: #232833;
+    --c-bg: #0d0f13;
+  }
+
+  * {
+    block-size: auto;
+    inline-size: auto;
+  }
+
+  html, body {
+    block-size: 100%;
+    inline-size: 100%;
+    background-color: var(--c-bg);
+    color: var(--c-text);
+    font-family: "Consolas Mono", "Consolas", monospace, monospace;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  body {
+    padding-block: 24px;
+    padding-inline: 24px;
+  }
+
+  h1, h2, h3 {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--c-text);
+  }
+
+  h1 { font-size: 28px; }
+  h2 { font-size: 20px; color: var(--c-amber-light); }
+  h3 { font-size: 15px; color: var(--c-muted); text-transform: uppercase; }
+
+  a { color: var(--c-amber-light); }
+
+  /* Hero */
+  .hero {
+    margin-block-start: 12px;
+    margin-block-end: 32px;
+    border-inline-start: 3px solid var(--c-amber);
+    padding-block: 24px;
+    padding-inline: 20px;
+    background-color: var(--c-charcoal-light);
+  }
+
+  .hero-title {
+    color: var(--c-text);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .hero-sub {
+    color: var(--c-muted);
+    font-size: 14px;
+    margin-block-start: 8px;
+  }
+
+  .status-line {
+    color: var(--c-emerald-light);
+    font-size: 13px;
+    margin-block-start: 16px;
+    font-weight: 700;
+  }
+
+  .status-dot {
+    display: block;
+    box-sizing: 8px 8px;
+    background-color: var(--c-emerald-light);
+    border-radius: 50%;
+    inline-offset: 8px;
+    block-offset: 4px;
+  }
+
+  /* KPI Cards */
+  .kpis {
+    layout: grid;
+    grid-template-columns: repeat(auto-fit, minmax(1, 260px));
+    column-gap: 16px;
+    row-gap: 16px;
+    margin-block-end: 32px;
+  }
+
+  .kpi {
+    background-color: var(--c-charcoal-light);
+    border-inline-start: 2px solid var(--c-border);
+    border-inline-end: 2px solid var(--c-border);
+    padding-block: 18px;
+    padding-inline: 18px;
+  }
+
+  .kpi-label {
+    color: var(--c-muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 800;
+    margin-block-start: 8px;
+  }
+
+  .kpi-unit {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c-muted);
+  }
+
+  .kpi.amber .kpi-value { color: var(--c-amber-light); }
+  .kpi.emerald .kpi-value { color: var(--c-emerald-light); }
+
+  /* Table Section */
+  .table-section {
+    margin-block-start: 32px;
+  }
+
+  .filter-bar {
+    layout: flex;
+    flex-direction: row;
+    column-gap: 12px;
+    margin-block-end: 12px;
+    align-block: center;
+  }
+
+  .filter-input {
+    flex-grow: 1;
+    background-color: var(--c-charcoal-light);
+    border: 1px solid var(--c-border);
+    color: var(--c-text);
+    font-size: 14px;
+    padding-block: 10px;
+    padding-inline: 12px;
+    font-family: "Consolas Mono", monospace;
+  }
+
+  .filter-input:focus {
+    border-color: var(--c-amber);
+  }
+
+  .table-wrap {
+    overflow-x: scroll;
+    border: 1px solid var(--c-border);
+    background-color: var(--c-charcoal);
+  }
+
+  table {
+    border-collapse: collapse;
+    inline-size: 100%;
+    font-size: 14px;
+  }
+
+  th, td {
+    padding-block: 10px;
+    padding-inline: 14px;
+    border-inline-end: 1px solid var(--c-border);
+  }
+
+  th {
+    background-color: var(--c-charcoal-light);
+    color: var(--c-amber-light);
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  th.sortable:hover {
+    color: var(--c-amber);
+  }
+
+  th .arrow {
+    inline-size: 10px;
+    block-size: 10px;
+  }
+
+  td.status-cell {
+    color: var(--c-muted);
+  }
+
+  .badge {
+    padding-block: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .badge.active {
+    background-color: rgba(18,181,106,0.15);
+    color: var(--c-emerald-light);
+    border: 1px solid var(--c-emerald);
+  }
+
+  .badge.offline {
+    background-color: rgba(124,132,150,0.12);
+    color: var(--c-muted);
+    border: 1px solid var(--c-border);
+  }
+
+  footer {
+    color: var(--c-muted);
+    font-size: 12px;
+    margin-block-start: 40px;
+    margin-block-end: 24px;
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    body { padding-block: 16px; padding-inline: 12px; }
+    .hero-title { font-size: 24px; }
+    h1 { font-size: 22px; }
+    .kpis { grid-template-columns: 1fr; }
+    th, td { padding-inline: 8px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+  <section class="hero">
+    <div class="hero-title">LocalBench Studio</div>
+    <div class="hero-sub">Local AI-Benchmark-Cockpit • 100% Offline • Zero Data-Leak • Deterministic Lab-Environment</div>
+    <div class="status-line"><span class="status-dot"></span>SYSTEME ONLINE • 3 MODELS ACTIVE</div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi emerald">
+      <div class="kpi-label">Throughput</div>
+      <div class="kpi-value">142 <span class="kpi-unit">tok/s</span></div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-label">Avg. Latency</div>
+      <div class="kpi-value">84 <span class="kpi-unit">ms</span></div>
+    </div>
+    <div class="kpi emerald">
+      <div class="kpi-label">Accuracy Score</div>
+      <div class="kpi-value">94.2 <span class="kpi-unit">%</span></div>
+    </div>
+  </section>
+
+  <section class="table-section">
+    <h2>Benchmark Matrix</h2>
+    <div class="filter-bar">
+      <input type="text" class="filter-input" id="filterInput" placeholder="FILTER: model / category">
+    </div>
+    <div class="table-wrap">
+      <table id="benchTable">
+        <thead>
+          <tr>
+            <th data-key="model" class="sortable">Model ↕</th>
+            <th data-key="category" class="sortable">Category ↕</th>
+            <th data-key="latency" class="sortable">Latency (ms) ↕</th>
+            <th data-key="throughput" class="sortable">Throughput (tok/s) ↕</th>
+            <th data-key="accuracy" class="sortable">Accuracy (%) ↕</th>
+            <th data-key="status">Status</th>
+          </tr>
+        </thead>
+        <tbody id="benchBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>LocalBench Studio • Lab-Mode • No External Calls • v1.0.0</footer>
+
+<script>
+  const benchmarks = [
+    { model: 'Llama 3B', category: 'Local', latency: 84, throughput: 142, accuracy: 94.2, status: 'active' },
+    { model: 'Qwen 7B', category: 'Local', latency: 112, throughput: 98, accuracy: 91.5, status: 'active' },
+    { model: 'Mixtral 4B', category: 'Local', latency: 96, throughput: 124, accuracy: 93.1, status: 'active' },
+    { model: 'Phi-3', category: 'Local', latency: 62, throughput: 168, accuracy: 89.7, status: 'active' },
+    { model: 'GPT-4o (API)', category: 'Remote', latency: 420, throughput: 28, accuracy: 97.8, status: 'offline' },
+    { model: 'Claude 2 (API)', category: 'Remote', latency: 510, throughput: 22, accuracy: 96.4, status: 'offline' }
+  ];
+
+  let sortKey = 'throughput';
+  let sortDir = 'desc';
+  let filterText = '';
+
+  const body = document.getElementById('benchBody');
+  const headers = document.querySelectorAll('th.sortable');
+
+  function render() {
+    let data = benchmarks.filter(b =>
+      b.model.toLowerCase().includes(filterText) ||
+      b.category.toLowerCase().includes(filterText)
+    );
+
+    data.sort((a, b) => {
+      let va = a[sortKey], vb = b[sortKey];
+      if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+      if (va < vb) return sortDir === 'asc' ? -1 : 1;
+      if (va > vb) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+    body.innerHTML = '';
+    data.forEach(b => {
+      const tr = document.createElement('tr');
+      const statusClass = b.status === 'active' ? 'active' : 'offline';
+      const statusLabel = b.status === 'active' ? 'ACTIVE' : 'OFFLINE';
+      tr.innerHTML =
+        `<td>${b.model}</td>` +
+        `<td>${b.category}</td>` +
+        `<td>${b.latency}</td>` +
+        `<td>${b.throughput}</td>` +
+        `<td>${b.accuracy.toFixed(1)}</td>` +
+        `<td class="status-cell"><span class="badge ${statusClass}">${statusLabel}</span></td>`;
+      body.appendChild(tr);
+    });
+
+    headers.forEach(th => {
+      const key = th.dataset.key;
+      const arrow = th.querySelector('.arrow');
+      if (key === sortKey) {
+        th.innerHTML = `${th.textContent.replace('↕', '')} <span class="arrow">${sortDir === 'asc' ? '▲' : '▼'}</span>`;
+      } else {
+        th.innerHTML = `${th.textContent.replace('↕', '')} <span class="arrow">↕</span>`;
+      }
+    });
+  }
+
+  document.getElementById('filterInput').addEventListener('input', (e) => {
+    filterText = e.target.value.toLowerCase();
+    render();
+  });
+
+  headers.forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.key;
+      if (sortKey === key) {
+        sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        sortKey = key;
+        sortDir = 'desc';
+      }
+      render();
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>

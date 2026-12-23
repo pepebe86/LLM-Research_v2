@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Asteroid Defender</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050505;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #game-container {
+            position: relative;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.2);
+            border: 2px solid #333;
+        }
+
+        canvas {
+            display: block;
+            background-color: #000;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .screen {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 40px;
+            border: 2px solid #0ff;
+            border-radius: 10px;
+            box-shadow: 0 0 20px #0ff;
+            pointer-events: auto;
+            transition: opacity 0.3s;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1 {
+            color: #0ff;
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #0ff;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        p {
+            color: #ddd;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        .blink {
+            animation: blinker 1.5s linear infinite;
+            color: #f0f;
+            font-weight: bold;
+            font-size: 24px;
+            margin-top: 20px;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .score-val { color: #0f0; }
+        .lives-val { color: #f00; }
+
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    
+    <div id="hud" class="hidden">
+        <div>SCORE: <span id="scoreDisplay" class="score-val">0</span></div>
+        <div>LIVES: <span id="livesDisplay" class="lives-val">3</span></div>
+    </div>
+
+    <div id="ui-layer">
+        <div id="startScreen" class="screen">
+            <h1>Neon Asteroid Defender</h1>
+            <p>Verteidige die Basis gegen Asteroiden!</p>
+            <p>Steuerung: <strong>WASD</strong> oder <strong>Pfeiltasten</strong> zum Bewegen</p>
+            <p>Feuern: <strong>LEERTASTE</strong></p>
+            <div class="blink">DRÜCKE LEERTASTE ZUM STARTEN</div>
+        </div>
+
+        <div id="gameOverScreen" class="screen hidden">
+            <h1 style="color: #f00; text-shadow: 0 0 10px #f00;">GAME OVER</h1>
+            <p>Finaler Punktestand: <span id="finalScore" class="score-val">0</span></p>
+            <div class="blink">DRÜCKE LEERTASTE FÜR NEUSTART</div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * NEON ASTEROID DEFENDER
+ * Ein komplett in einer Datei enthaltenes Arcade-Spiel
+ */
+
+// --- AUDIO SYSTEM (WebAudio API) ---
+const AudioSys = {
+    ctx: null,
+    init: function() {
+        if (!this.ctx) {
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    },
+    playTone: function(freq, type, duration, vol = 0.1) {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+    },
+    playShoot: function() {
+        this.playTone(400, 'square', 0.1, 0.05);
+        setTimeout(() => this.playTone(200, 'sawtooth', 0.1, 0.05), 50);
+    },
+    playExplosion: function() {
+        if (!this.ctx) return;
+        const bufferSize = this.ctx.sampleRate * 0.5; // 0.5 sec
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.5);
+        noise.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start();
+    },
+    playHit: function() {
+        this.playTone(150, 'sawtooth', 0.1, 0.1);
+    }
+};
+
+// --- GAME CONSTANTS & SETUP ---
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const startScreen = document.getElementById('startScreen');
+const gameOverScreen = document.getElementById('gameOverScreen');
+const hud = document.getElementById('hud');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const livesDisplay = document.getElementById('livesDisplay');
+const finalScoreDisplay = document.getElementById('finalScore');
+
+// Game State
+let gameState = 'START'; // START, PLAYING, GAMEOVER
+let score = 0;
+let lives = 3;
+let frameCount = 0;
+let difficultyMultiplier = 1;
+
+// Input
+const keys = {
+    ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false,
+    w: false, s: false, a: false, d: false,
+    " ": false
+};
+
+window.addEventListener('keydown', (e) => {
+    if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
+    
+    if (e.key === " ") {
+        if (gameState === 'START') {
+            startGame();
+        } else if (gameState === 'GAMEOVER') {
+            startGame();
+        }
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
+});
+
+// --- CLASSES ---
+
+class Player {
+    constructor() {
+        this.x = canvas.width / 2;
+        this.y = canvas.height - 50;
+        this.radius = 15;
+        this.speed = 5;
+        this.color = '#0ff';
+        this.lastShot = 0;
+        this.shootDelay = 15; // Frames between shots
+    }
+
+    update() {
+        // Movement
+        if (keys.ArrowUp || keys.w) this.y -= this.speed;
+        if (keys.ArrowDown || keys.s) this.y += this.speed;
+        if (keys.ArrowLeft || keys.a) this.x -= this.speed;
+        if (keys.ArrowRight || keys.d) this.x += this.speed;
+
+        // Boundaries
+        this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
+        this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
+
+        // Shooting
+        if (keys[" "]) {
+            if (frameCount - this.lastShot > this.shootDelay) {
+                bullets.push(new Bullet(this.x, this.y - this.radius));
+                AudioSys.playShoot();
+                this.lastShot = frameCount;
+            }
+        }
+    }
+
+    draw() {
+        ctx.save();
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = this.color;
+        ctx.fillStyle = this.color;
+        
+        // Draw Ship (Triangle)
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y - this.radius);
+        ctx.lineTo(this.x - this.radius, this.y + this.radius);
+        ctx.lineTo(this.x, this.y + this.radius - 5); // Indent for engine
+        ctx.lineTo(this.x + this.radius, this.y + this.radius);
+        ctx.closePath();
+        ctx.fill();
+
+        // Engine flame
+        if (keys.ArrowUp || keys.w) {
+            ctx.fillStyle = '#f0f';
+            ctx.shadowColor = '#f0f';
+            ctx.beginPath();
+            ctx.moveTo(this.x - 5, this.y + this.radius - 5);
+            ctx.lineTo(this.x, this.y + this.radius + 15 + Math.random() * 10);
+            ctx.lineTo(this.x + 5, this.y + this.radius - 5);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+}
+
+class Bullet {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.radius = 3;
+        this.speed = 10;
+        this.color = '#ff0';
+        this.markedForDeletion = false;
+    }
+
+    update() {
+        this.y -= this.speed;
+        if (this.y < 0) this.markedForDeletion = true;
+    }
+
+    draw() {
+        ctx.save();
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = this.color;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+class Asteroid {
+    constructor() {
+        this.radius = 15 + Math.random() * 25;
+        this.x = Math.random() * (canvas.width - this.radius * 2) + this.radius;
+        this.y = -this.radius - 10;
+        this.speed = (1 + Math.random() * 2) * difficultyMultiplier;
+        this.color = '#f00';
+        this.markedForDeletion = false;
+        this.rotation = 0;
+        this.rotationSpeed = (Math.random() - 0.5) * 0.1;
+        
+        // Create jagged shape
+        this.vertices = [];
+        const numVertices = 7 + Math.floor(Math.random() * 5);
+        for (let i = 0; i < numVertices; i++) {
+            const angle = (i / numVertices) * Math.PI * 2;
+            const r = this.radius * (0.8 + Math.random() * 0.4);
+            this.vertices.push({
+                x: Math.cos(angle) * r,
+                y: Math.sin(angle) * r
+            });
+        }
+    }
+
+    update() {
+        this.y += this.speed;
+        this.rotation += this.rotationSpeed;
+        if (this.y > canvas.height + this.radius) this.markedForDeletion = true;
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = this.color;
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = 2;
+        ctx.fillStyle = '#100'; // Dark red center
+        
+        ctx.beginPath();
+        if (this.vertices.length > 0) {
+            ctx.moveTo(this.vertices[0].x, this.vertices[0].y);
+            for (let i = 1; i < this.vertices.length; i++) {
+                ctx.lineTo(this.vertices[i].x, this.vertices[i].y);
+            }
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+class Particle {
+    constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.radius = Math.random() * 3 + 1;
+        this.speedX = (Math.random() - 0.5) * 8;
+        this.speedY = (Math.random() - 0.5) * 8;
+        this.color = color;
+        this.alpha = 1;
+        this.decay = 0.02 + Math.random() * 0.03;
+        this.markedForDeletion = false;
+    }
+
+    update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.alpha -= this.decay;
+        if (this.alpha <= 0) this.markedForDeletion = true;
+    }
+
+    draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+class Star {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2;
+        this.speed = Math.random() * 0.5 + 0.1;
+    }
+    update() {
+        this.y += this.speed * (difficultyMultiplier * 0.5);
+        if (this.y > canvas.height) {
+            this.y = 0;
+            this.x = Math.random() * canvas.width;
+        }
+    }
+    draw() {
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.3})`;
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+    }
+}
+
+// --- GAME LOGIC ---
+
+let player;
+let bullets = [];
+let asteroids = [];
+let particles = [];
+let stars = [];
+
+function initStars() {
+    stars = [];
+    for(let i=0; i<100; i++) {
+        stars.push(new Star());
+    }
+}
+
+function startGame() {
+    AudioSys.init();
+    score = 0;
+    lives = 3;
+    difficultyMultiplier = 1;
+    frameCount = 0;
+    
+    player = new Player();
+    bullets = [];
+    asteroids = [];
+    particles = [];
+    
+    scoreDisplay.innerText = score;
+    livesDisplay.innerText = lives;
+    
+    startScreen.classList.add('hidden');
+    gameOverScreen.classList.add('hidden');
+    hud.classList.remove('hidden');
+    
+    gameState = 'PLAYING';
+    gameLoop();
+}
+
+function createExplosion(x, y, color, count = 15) {
+    for (let i = 0; i < count; i++) {
+        particles.push(new Particle(x, y, color));
+    }
+}
+
+function checkCollisions() {
+    // Bullets vs Asteroids
+    bullets.forEach(bullet => {
+        asteroids.forEach(asteroid => {
+            if (!bullet.markedForDeletion && !asteroid.markedForDeletion) {
+                const dist = Math.hypot(bullet.x - asteroid.x, bullet.y - asteroid.y);
+                if (dist < bullet.radius + asteroid.radius) {
+                    // Hit!
+                    bullet.markedForDeletion = true;
+                    asteroid.markedForDeletion = true;
+                    createExplosion(asteroid.x, asteroid.y, '#f00', 20);
+                    AudioSys.playExplosion();
+                    
+                    score += 100;
+                    scoreDisplay.innerText = score;
+                    
+                    // Increase difficulty slightly
+                    if (score % 1000 === 0) {
+                        difficultyMultiplier += 0.1;
+                    }
+                }
+            }
+        });
+    });
+
+    // Player vs Asteroids
+    asteroids.forEach(asteroid => {
+        if (!asteroid.markedForDeletion) {
+            const dist = Math.hypot(player.x - asteroid.x, player.y - asteroid.y);
+            if (dist < player.radius + asteroid.radius) {
+                asteroid.markedForDeletion = true;
+                createExplosion(player.x, player.y, '#0ff', 30);
+                createExplosion(asteroid.x, asteroid.y, '#f00', 20);
+                AudioSys.playExplosion();
+                AudioSys.playHit();
+                
+                lives--;
+                livesDisplay.innerText = lives;
+                
+                if (lives <= 0) {
+                    endGame();
+                }
+            }
+        }
+    });
+}
+
+function endGame() {
+    gameState = 'GAMEOVER';
+    hud.classList.add('hidden');
+    gameOverScreen.classList.remove('hidden');
+    finalScoreDisplay.innerText = score;
+}
+
+function gameLoop() {
+    if (gameState !== 'PLAYING') return;
+
+    // Clear Canvas
+    ctx.fillStyle = '#050505';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw Background Stars
+    stars.forEach(star => {
+        star.update();
+        star.draw();
+    });
+
+    // Update & Draw Player
+    player.update();
+    player.draw();
+
+    // Update & Draw Bullets
+    bullets.forEach((bullet, index) => {
+        bullet.update();
+        bullet.draw();
+        if (bullet.markedForDeletion) bullets.splice(index, 1);
+    });
+
+    // Spawn Asteroids
+    if (frameCount % Math.max(20, 60 - Math.floor(score / 500)) === 0) {
+        asteroids.push(new Asteroid());
+    }
+
+    // Update & Draw Asteroids
+    asteroids.forEach((asteroid, index) => {
+        asteroid.update();
+        asteroid.draw();
+        if (asteroid.markedForDeletion) asteroids.splice(index, 1);
+    });
+
+    // Update & Draw Particles
+    particles.forEach((particle, index) => {
+        particle.update();
+        particle.draw();
+        if (particle.markedForDeletion) particles.splice(index, 1);
+    });
+
+    checkCollisions();
+
+    frameCount++;
+    requestAnimationFrame(gameLoop);
+}
+
+// Initial Setup
+initStars();
+// Draw one frame for background
+ctx.fillStyle = '#050505';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+stars.forEach(star => star.draw());
+
+</script>
+</body>
+</html>

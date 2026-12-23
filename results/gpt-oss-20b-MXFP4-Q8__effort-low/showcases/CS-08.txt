@@ -1,0 +1,27 @@
+**Launch des LLM-Benchmark-Portals für die Region**
+
+Wir stellen ein neues, lokal ausgerichtetes Benchmark-Portal für Large Language Models (LLMs) vor. Das Portal bietet eine standardisierte Testumgebung, in der Modelle anhand von definierten Metriken wie Genauigkeit, Antwortzeit, Speicherverbrauch und Energieeffizienz bewertet werden können. Alle Tests werden auf identischen Hardware- und Softwareplattformen ausgeführt, um Vergleichbarkeit sicherzustellen.
+
+**Technische Basis**
+
+* **Hardware**: NVIDIA A100 GPUs, 64 GB RAM, 1 TB NVMe SSD, 10 GbE Netzwerk.  
+* **Software**: Ubuntu 22.04 LTS, Docker 24, CUDA 12.1, cuDNN 8.9.  
+* **Benchmark-Suites**: OpenAI Evaluation, GLUE, SuperGLUE, Custom‑Domain‑Tasks (lokale Fachtexte).  
+* **Metriken**: Perplexity, BLEU, ROUGE, F1, Latency (ms), FLOPs, Power (W).  
+
+**Workflow**
+
+1. **Modell-Upload**: Entwickler laden ein Docker‑Image oder eine ONNX‑Datei hoch.  
+2. **Konfiguration**: Auswahl der Test-Suites, Batch‑Größe, Sequenzlänge.  
+3. **Ausführung**: Automatisierter Scheduler startet die Tests in einer isolierten Umgebung.  
+4. **Ergebnis‑Dashboard**: Grafische Darstellung der Metriken, Vergleich mit regionalen Benchmarks, Export in CSV/JSON.  
+
+**Zielgruppe**
+
+* Forschungseinrichtungen, die ihre Modelle mit regionalen Daten vergleichen wollen.  
+* Unternehmen, die die Leistungsfähigkeit ihrer LLM‑Implementierungen prüfen müssen.  
+* Open‑Source‑Communities, die ihre Modelle transparent bewerten möchten.  
+
+**Zukunftsperspektive**
+
+Das Portal wird modular erweitert, um weitere Metriken (z. B. Fairness‑Tests) und zusätzliche Hardware‑Konfigurationen zu unterstützen. Durch die Bereitstellung einer reproduzierbaren Testumgebung wird die Vergleichbarkeit von LLM‑Leistungen in der Region verbessert.

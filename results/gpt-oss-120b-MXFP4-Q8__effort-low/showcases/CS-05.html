@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Scatter‑/Bubble‑Diagramm</title>
+<style>
+  body {font-family:Arial,Helvetica,sans-serif; margin:20px;}
+  .axis line, .axis path {stroke:#777; shape-rendering:crispEdges;}
+  .axis text {font-size:12px; fill:#333;}
+  .tooltip {
+    position:absolute; pointer-events:none;
+    background:rgba(0,0,0,0.7); color:#fff; padding:5px 8px;
+    border-radius:3px; font-size:12px; white-space:nowrap;
+    opacity:0; transition:opacity .2s;
+  }
+</style>
+</head>
+<body>
+
+<h2>Modell‑Performance (X = Speed, Y = Score, Größe = RAM)</h2>
+
+<div id="chart"></div>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+/* ---------- Daten ---------- */
+const data = [
+  {model:"A", tok_s:111, ram:22, score:90.7},
+  {model:"B", tok_s:118, ram:34, score:90.8},
+  {model:"C", tok_s:68,  ram:74, score:93.3},
+  {model:"D", tok_s:15,  ram:21, score:94.3}
+];
+
+/* ---------- SVG‑Setup ---------- */
+const margin = {top:40, right:30, bottom:50, left:60},
+      width  = 600 - margin.left - margin.right,
+      height = 400 - margin.top - margin.bottom;
+
+const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+svg.setAttribute("width", width + margin.left + margin.right);
+svg.setAttribute("height", height + margin.top + margin.bottom);
+svg.style.border = "1px solid #ccc";
+document.getElementById('chart').appendChild(svg);
+
+const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+g.setAttribute("transform", `translate(${margin.left},${margin.top})`);
+svg.appendChild(g);
+
+/* ---------- Scales ---------- */
+// Speed (tok_s) – lower = faster → X axis left‑to‑right increasing speed, so we invert
+const xVals = data.map(d=>d.tok_s);
+const xMin = Math.min(...xVals);
+const xMax = Math.max(...xVals);
+const xScale = v => ((v - xMin) / (xMax - xMin)) * width;
+
+// Score – higher = better
+const yVals = data.map(d=>d.score);
+const yMin = Math.min(...yVals);
+const yMax = Math.max(...yVals);
+const yScale = v => height - ((v - yMin) / (yMax - yMin)) * height;
+
+// RAM → bubble radius (min 5, max 20)
+const ramVals = data.map(d=>d.ram);
+const rMin = Math.min(...ramVals);
+const rMax = Math.max(...ramVals);
+const rScale = v => 5 + ((v - rMin) / (rMax - rMin)) * 15;
+
+/* ---------- Axes ---------- */
+function drawAxis() {
+  // X‑Axis
+  const xAxis = document.createElementNS("http://www.w3.org/2000/svg","g");
+  xAxis.setAttribute("class","axis");
+  xAxis.setAttribute("transform",`translate(0,${height})`);
+  g.appendChild(xAxis);
+  // line
+  const xLine = document.createElementNS("http://www.w3.org/2000/svg","line");
+  xLine.setAttribute("x1",0); xLine.setAttribute("x2",width);
+  xLine.setAttribute("y1",0); xLine.setAttribute("y2",0);
+  xAxis.appendChild(xLine);
+  // ticks
+  const tickCount = 5;
+  for(let i=0;i<=tickCount;i++){
+    const v = xMin + i*(xMax-xMin)/tickCount;
+    const x = xScale(v);
+    const tick = document.createElementNS("http://www.w3.org/2000/svg","line");
+    tick.setAttribute("x1",x); tick.setAttribute("x2",x);
+    tick.setAttribute("y1",0); tick.setAttribute("y2",6);
+    tick.setAttribute("stroke","#777");
+    xAxis.appendChild(tick);
+    const label = document.createElementNS("http://www.w3.org/2000/svg","text");
+    label.setAttribute("x",x);
+    label.setAttribute("y",20);
+    label.setAttribute("text-anchor","middle");
+    label.textContent = v.toFixed(0);
+    xAxis.appendChild(label);
+  }
+  // X‑Label
+  const xLabel = document.createElementNS("http://www.w3.org/2000/svg","text");
+  xLabel.setAttribute("x",width/2);
+  xLabel.setAttribute("y",40);
+  xLabel.setAttribute("text-anchor","middle");
+  xLabel.textContent = "Speed (Tok/s)";
+  xAxis.appendChild(xLabel);
+
+  // Y‑Axis
+  const yAxis = document.createElementNS("http://www.w3.org/2000/svg","g");
+  yAxis.setAttribute("class","axis");
+  g.appendChild(yAxis);
+  const yLine = document.createElementNS("http://www.w3.org/2000/svg","line");
+  yLine.setAttribute("x1",0); yLine.setAttribute("x2",0);
+  yLine.setAttribute("y1",0); yLine.setAttribute("y2",height);
+  yAxis.appendChild(yLine);
+  for(let i=0;i<=tickCount;i++){
+    const v = yMin + i*(yMax-yMin)/tickCount;
+    const y = yScale(v);
+    const tick = document.createElementNS("http://www.w3.org/2000/svg","line");
+    tick.setAttribute("x1",0); tick.setAttribute("x2",-6);
+    tick.setAttribute("y1",y); tick.setAttribute("y2",y);
+    tick.setAttribute("stroke","#777");
+    yAxis.appendChild(tick);
+    const label = document.createElementNS("http://www.w3.org/2000/svg","text");
+    label.setAttribute("x",-10);
+    label.setAttribute("y",y+4);
+    label.setAttribute("text-anchor","end");
+    label.textContent = v.toFixed(1);
+    yAxis.appendChild(label);
+  }
+  // Y‑Label
+  const yLabel = document.createElementNS("http://www.w3.org/2000/svg","text");
+  yLabel.setAttribute("transform",`rotate(-90)`);
+  yLabel.setAttribute("x",-height/2);
+  yLabel.setAttribute("y",-45);
+  yLabel.setAttribute("text-anchor","middle");
+  yLabel.textContent = "Score";
+  yAxis.appendChild(yLabel);
+}
+drawAxis();
+
+/* ---------- Pareto‑Optimum ---------- */
+// A point p dominates q if p is at least as good in both criteria and better in one.
+// Here: lower speed (tok_s) is better, higher score is better.
+function isPareto(p, others){
+  return !others.some(q =>
+    (q.tok_s <= p.tok_s && q.score >= p.score) && // not worse in both
+    (q.tok_s < p.tok_s || q.score > p.score)      // strictly better in at least one
+  );
+}
+const paretoSet = data.filter(p=>isPareto(p, data));
+
+/* ---------- Bubbles ---------- */
+const tooltip = document.getElementById('tooltip');
+
+data.forEach(d=>{
+  const cx = xScale(d.tok_s);
+  const cy = yScale(d.score);
+  const r  = rScale(d.ram);
+  const circle = document.createElementNS("http://www.w3.org/2000/svg","circle");
+  circle.setAttribute("cx",cx);
+  circle.setAttribute("cy",cy);
+  circle.setAttribute("r",r);
+  circle.setAttribute("fill","#69b3a2");
+  circle.setAttribute("stroke", paretoSet.includes(d) ? "#ff6600" : "none");
+  circle.setAttribute("stroke-width", paretoSet.includes(d) ? 3 : 0);
+  circle.style.cursor = "pointer";
+
+  // hover tooltip
+  circle.addEventListener("mouseenter", (e)=>{
+    const html = `<strong>${d.model}</strong><br>
+                  Speed: ${d.tok_s}<br>
+                  Score: ${d.score}<br>
+                  RAM: ${d.ram} GB`;
+    tooltip.innerHTML = html;
+    tooltip.style.opacity = 1;
+    const rect = svg.getBoundingClientRect();
+    tooltip.style.left = (rect.left + e.clientX - rect.left + 10) + "px";
+    tooltip.style.top  = (rect.top  + e.clientY - rect.top  + 10) + "px";
+  });
+  circle.addEventListener("mousemove", (e)=>{
+    const rect = svg.getBoundingClientRect();
+    tooltip.style.left = (rect.left + e.clientX - rect.left + 10) + "px";
+    tooltip.style.top  = (rect.top  + e.clientY - rect.top  + 10) + "px";
+  });
+  circle.addEventListener("mouseleave",()=>{ tooltip.style.opacity = 0; });
+
+  g.appendChild(circle);
+});
+
+/* ---------- Legend (optional) ---------- */
+const legend = document.createElementNS("http://www.w3.org/2000/svg","g");
+legend.setAttribute("transform",`translate(${width-120},${20})`);
+g.appendChild(legend);
+const legendBox = document.createElementNS("http://www.w3.org/2000/svg","rect");
+legendBox.setAttribute("width",110);
+legendBox.setAttribute("height",50);
+legendBox.setAttribute("fill","#fff");
+legendBox.setAttribute("stroke","#ccc");
+legend.appendChild(legendBox);
+const legendText = document.createElementNS("http://www.w3.org/2000/svg","text");
+legendText.setAttribute("x",10);
+legendText.setAttribute("y",20);
+legendText.textContent = "Pareto‑Optimum";
+legend.appendChild(legendText);
+const legendCircle = document.createElementNS("http://www.w3.org/2000/svg","circle");
+legendCircle.setAttribute("cx",10);
+legendCircle.setAttribute("cy",35);
+legendCircle.setAttribute("r",6);
+legendCircle.setAttribute("fill","#69b3a2");
+legendCircle.setAttribute("stroke","#ff6600");
+legendCircle.setAttribute("stroke-width",3);
+legend.appendChild(legendCircle);
+</script>
+
+</body>
+</html>

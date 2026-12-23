@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Neon Asteroid Defender</title>
+<style>
+  body{margin:0;background:#000;color:#0f0;font-family:monospace;overflow:hidden;}
+  canvas{display:block;}
+  #overlay{
+    position:absolute;top:0;left:0;width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;background:rgba(0,0,0,0.8);
+    color:#0f0;font-size:2em;pointer-events:none;
+  }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="overlay"></div>
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  let w, h;
+  function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;}
+  window.addEventListener('resize',resize);resize();
+
+  // Audio
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playSound(frequency, duration=0.1){
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = frequency;
+    osc.type = 'sine';
+    osc.connect(gain).connect(audioCtx.destination);
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  // Input
+  const keys = {};
+  window.addEventListener('keydown',e=>keys[e.key]=true);
+  window.addEventListener('keyup',e=>keys[e.key]=false);
+
+  // Game objects
+  const ship = {x:w/2,y:h-50,r:15,angle:0,spd:0,rot:0};
+  const asteroids = [];
+  const bullets = [];
+  const particles = [];
+  let score=0, gameOver=false, started=false;
+
+  // Particle system
+  function spawnParticles(x,y){
+    for(let i=0;i<20;i++){
+      particles.push({
+        x,y,
+        vx:(Math.random()-0.5)*4,
+        vy:(Math.random()-0.5)*4,
+        life:30,
+        color:`hsl(${Math.random()*360},80%,60%)`
+      });
+    }
+  }
+
+  // Asteroid generation
+  function spawnAsteroid(){
+    const size = 20 + Math.random()*30;
+    const x = Math.random()*w;
+    const y = -size;
+    const speed = 1 + Math.random()*2;
+    asteroids.push({x,y,size,speed});
+  }
+
+  // Game loop
+  function loop(){
+    if(!started){drawStart();return;}
+    if(gameOver){drawGameOver();return;}
+    update();
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  function update(){
+    // Ship movement
+    if(keys['ArrowLeft']||keys['a']) ship.rot=-0.07;
+    else if(keys['ArrowRight']||keys['d']) ship.rot=0.07;
+    else ship.rot=0;
+    ship.angle+=ship.rot;
+    if(keys['ArrowUp']||keys['w']) ship.spd=0.2;
+    else ship.spd=0;
+    ship.x+=Math.cos(ship.angle)*ship.spd;
+    ship.y+=Math.sin(ship.angle)*ship.spd;
+    // Wrap
+    if(ship.x<0) ship.x=w;
+    if(ship.x>w) ship.x=0;
+    if(ship.y<0) ship.y=h;
+    if(ship.y>h) ship.y=0;
+
+    // Shooting
+    if(keys[' ']){ // space
+      if(!ship.lastShot || ship.lastShot<performance.now()-200){
+        bullets.push({x:ship.x+Math.cos(ship.angle)*20,y:ship.y+Math.sin(ship.angle)*20,dx:Math.cos(ship.angle)*5,dy:Math.sin(ship.angle)*5});
+        ship.lastShot=performance.now();
+        playSound(600,0.05);
+      }
+    }
+
+    // Update bullets
+    for(let i=bullets.length-1;i>=0;i--){
+      const b=bullets[i];
+      b.x+=b.dx; b.y+=b.dy;
+      if(b.x<0||b.x>w||b.y<0||b.y>h){bullets.splice(i,1);continue;}
+    }
+
+    // Update asteroids
+    if(Math.random()<0.02) spawnAsteroid();
+    for(let i=asteroids.length-1;i>=0;i--){
+      const a=asteroids[i];
+      a.y+=a.speed;
+      if(a.y>a.h+50){asteroids.splice(i,1);continue;}
+      // Collision with ship
+      const dx=a.x-ship.x, dy=a.y-ship.y;
+      if(Math.hypot(dx,dy)<a.size+ship.r){
+        gameOver=true; playSound(200,0.2); break;
+      }
+      // Collision with bullets
+      for(let j=bullets.length-1;j>=0;j--){
+        const b=bullets[j];
+        const dx2=b.x-a.x, dy2=b.y-a.y;
+        if(Math.hypot(dx2,dy2)<a.size){
+          spawnParticles(a.x,a.y);
+          playSound(400,0.1);
+          asteroids.splice(i,1);
+          bullets.splice(j,1);
+          score+=10;
+          break;
+        }
+      }
+    }
+
+    // Update particles
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];
+      p.x+=p.vx; p.y+=p.vy; p.life--;
+      if(p.life<=0) particles.splice(i,1);
+    }
+  }
+
+  function render(){
+    ctx.clearRect(0,0,w,h);
+    // Draw ship
+    ctx.save();
+    ctx.translate(ship.x,ship.y);
+    ctx.rotate(ship.angle);
+    ctx.fillStyle='#0f0';
+    ctx.beginPath();
+    ctx.moveTo(0,-ship.r);
+    ctx.lineTo(ship.r,ship.r);
+    ctx.lineTo(-ship.r,ship.r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Draw bullets
+    ctx.fillStyle='#ff0';
+    bullets.forEach(b=>{
+      ctx.beginPath();ctx.arc(b.x,b.y,3,0,Math.PI*2);ctx.fill();
+    });
+
+    // Draw asteroids
+    ctx.strokeStyle='#f00';
+    ctx.lineWidth=2;
+    asteroids.forEach(a=>{
+      ctx.beginPath();ctx.arc(a.x,a.y,a.size,0,Math.PI*2);ctx.stroke();
+    });
+
+    // Draw particles
+    particles.forEach(p=>{
+      ctx.fillStyle=p.color;
+      ctx.globalAlpha=p.life/30;
+      ctx.fillRect(p.x,p.y,2,2);
+      ctx.globalAlpha=1;
+    });
+
+    // Score
+    ctx.fillStyle='#0f0';
+    ctx.font='20px monospace';
+    ctx.fillText('Score: '+score,10,30);
+  }
+
+  function drawStart(){
+    overlay.style.display='flex';
+    overlay.innerHTML='<div>Neon Asteroid Defender</div><div>←→ / A/D zum Drehen, ↑ / W zum Beschleunigen, Leertaste zum Schießen</div><div>Drücke Leertaste zum Starten</div>';
+    if(keys[' ']){started=true;overlay.style.display='none';}
+  }
+
+  function drawGameOver(){
+    overlay.style.display='flex';
+    overlay.innerHTML=`<div>Game Over</div><div>Score: ${score}</div><div>Drücke Leertaste zum Neustart</div>`;
+    if(keys[' ']){reset();overlay.style.display='none';}
+  }
+
+  function reset(){
+    ship.x=w/2;ship.y=h-50;ship.angle=0;
+    asteroids.length=0;bullets.length=0;particles.length=0;
+    score=0;gameOver=false;
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

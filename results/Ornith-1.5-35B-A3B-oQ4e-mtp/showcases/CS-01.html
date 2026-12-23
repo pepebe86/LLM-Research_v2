@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalBench Studio — KI-Benchmark-Cockpit</title>
+<style>
+  :root {
+    --charcoal-900: #0a0a0b;
+    --charcoal-800: #121215;
+    --charcoal-700: #1a1a1f;
+    --charcoal-600: #232329;
+    --charcoal-500: #2e2e36;
+    --amber-400: #fbbf24;
+    --amber-500: #f59e0b;
+    --amber-600: #d97706;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --emerald-600: #059669;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --white: #f1f5f9;
+    --danger: #f87171;
+    --shadow: 0 10px 40px rgba(0,0,0,0.5);
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(ellipse at top, #16161a 0%, var(--charcoal-900) 60%);
+    color: var(--slate-300);
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 5vw;
+    background: rgba(10,10,11,0.82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--charcoal-600);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--white);
+    letter-spacing: 0.3px;
+  }
+
+  .brand .logo {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--amber-400), var(--emerald-500));
+    display: grid;
+    place-items: center;
+    color: var(--charcoal-900);
+    font-weight: 900;
+    font-size: 1rem;
+    box-shadow: 0 0 22px rgba(251,191,36,0.35);
+  }
+
+  .brand .brand-accent { color: var(--amber-400); }
+
+  .nav-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--slate-400);
+  }
+
+  .dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--emerald-400);
+    box-shadow: 0 0 10px var(--emerald-400);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    padding: 80px 5vw 60px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40%; left: 50%;
+    transform: translateX(-50%);
+    width: 70vw; height: 70vw;
+    max-width: 800px;
+    background: radial-gradient(circle, rgba(251,191,36,0.08) 0%, rgba(16,185,129,0.05) 45%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-inner { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+
+  .hero .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: var(--charcoal-700);
+    border: 1px solid var(--charcoal-500);
+    font-size: 0.78rem;
+    color: var(--slate-300);
+    margin-bottom: 26px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .hero .badge .b-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--emerald-400);
+    box-shadow: 0 0 8px var(--emerald-400);
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+  }
+
+  .hero h1 .grad {
+    background: linear-gradient(90deg, var(--amber-400), var(--emerald-400));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--slate-400);
+    max-width: 640px;
+    margin: 0 auto 34px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 13px 26px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
+    color: var(--charcoal-900);
+    box-shadow: 0 6px 24px rgba(245,158,11,0.32);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(245,158,11,0.45); }
+
+  .btn-ghost {
+    background: var(--charcoal-700);
+    color: var(--slate-300);
+    border: 1px solid var(--charcoal-500);
+  }
+  .btn-ghost:hover { transform: translateY(-2px); border-color: var(--amber-500); color: var(--white); }
+
+  /* ===== SECTION HEADERS ===== */
+  .section {
+    padding: 50px 5vw 30px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+
+  .section-head h2 {
+    font-size: 1.5rem;
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  .section-head .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--charcoal-500), transparent);
+  }
+
+  .section-head .hint { font-size: 0.82rem; color: var(--slate-500); }
+
+  /* ===== KPI CARDS ===== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .kpi-card {
+    position: relative;
+    background: linear-gradient(160deg, var(--charcoal-700), var(--charcoal-800));
+    border: 1px solid var(--charcoal-600);
+    border-radius: var(--radius);
+    padding: 26px 24px;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .kpi-card:hover { transform: translateY(-4px); border-color: var(--charcoal-500); }
+
+  .kpi-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    filter: blur(40px);
+    opacity: 0.28;
+    pointer-events: none;
+  }
+  .kpi-card.amber::after { background: var(--amber-400); }
+  .kpi-card.emerald::after { background: var(--emerald-400); }
+  .kpi-card.blue::after { background: #60a5fa; }
+
+  .kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .kpi-label {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--slate-400);
+    font-weight: 600;
+  }
+
+  .kpi-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+  }
+  .kpi-card.amber .kpi-icon { background: rgba(251,191,36,0.14); color: var(--amber-400); }
+  .kpi-card.emerald .kpi-icon { background: rgba(52,211,153,0.14); color: var(--emerald-400); }
+  .kpi-card.blue .kpi-icon { background: rgba(96,165,250,0.14); color: #60a5fa; }
+
+  .kpi-value {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-value .unit { font-size: 1.1rem; color: var(--slate-400); font-weight: 600; margin-left: 4px; }
+
+  .kpi-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 7px;
+  }
+  .kpi-delta.up { color: var(--emerald-400); background: rgba(52,211,153,0.12); }
+  .kpi-delta.down { color: var(--danger); background: rgba(248,113,113,0.12); }
+
+  .kpi-sub { font-size: 0.78rem; color: var(--slate-500); margin-top: 10px; }
+
+  /* ===== TABLE CONTROLS ===== */
+  .table-wrap {
+    background: linear-gradient(160deg, var(--charcoal-700), var(--charcoal-800));
+    border: 1px solid var(--charcoal-600);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 11px 14px 11px 40px;
+    border-radius: 10px;
+    background: var(--charcoal-800);
+    border: 1px solid var(--charcoal-500);
+    color: var(--white);
+    font-size: 0.92rem;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus { outline: none; border-color: var(--amber-500); }
+  .search-box .ico {
+    position: absolute;
+    left: 13px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--slate-500);
+    font-size: 0.95rem;
+    pointer-events: none;
+  }
+
+  .filter-select {
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--charcoal-800);
+    border: 1px solid var(--charcoal-500);
+    color: var(--white);
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .filter-select:focus { outline: none; border-color: var(--amber-500); }
+
+  .result-count {
+    margin-left: auto;
+    font-size: 0.82rem;
+    color: var(--slate-500);
+    white-space: nowrap;
+  }
+
+  /* ===== TABLE ===== */
+  .table-scroll { overflow-x: auto; border-radius: 10px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    min-width: 640px;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 13px 16px;
+    background: var(--charcoal-800);
+    color: var(--slate-400);
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-bottom: 1px solid var(--charcoal-600);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s, background 0.15s;
+    position: relative;
+  }
+  thead th:hover { color: var(--amber-400); background: var(--charcoal-700); }
+  thead th .sort-arrow { margin-left: 6px; font-size: 0.7rem; color: var(--amber-400); }
+  thead th.sorted-asc .sort-arrow { transform: rotate(0deg); }
+  thead th.sorted-desc .sort-arrow { transform: rotate(180deg); }
+  thead th:first-child { border-top-left-radius: 10px; }
+  thead th:last-child { border-top-right-radius: 10px; text-align: right; }
+  thead th.num { text-align: right; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--charcoal-600);
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: var(--charcoal-700); }
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody td {
+    padding: 13px 16px;
+    color: var(--slate-300);
+    white-space: nowrap;
+  }
+  tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .model-cell { display: flex; flex-direction: column; }
+  .model-name { color: var(--white); font-weight: 600; }
+  .model-vendor { font-size: 0.76rem; color: var(--slate-500); }
+
+  .badge-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+  .badge-tag.llama { background: rgba(251,191,36,0.13); color: var(--amber-400); }
+  .badge-tag.mistral { background: rgba(96,165,250,0.13); color: #60a5fa; }
+  .badge-tag.qwen { background: rgba(52,211,153,0.13); color: var(--emerald-400); }
+  .badge-tag.phi { background: rgba(192,132,252,0.13); color: #c084fc; }
+  .badge-tag.gemma { background: rgba(248,113,113,0.13); color: #f87171; }
+
+  .spark { display: inline-flex; align-items: center; gap: 6px; }
+  .spark-bar {
+    width: 60px; height: 6px;
+    background: var(--charcoal-600);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .spark-bar span {
+    display: block; height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--emerald-500), var(--emerald-400));
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--slate-500);
+  }
+  .empty-state .big { font-size: 2rem; margin-bottom: 10px; opacity: 0.5; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 40px 5vw 50px;
+    color: var(--slate-500);
+    font-size: 0.82rem;
+    border-top: 1px solid var(--charcoal-600);
+    margin-top: 40px;
+  }
+  footer .foot-links { margin-top: 10px; display: flex; gap: 18px; justify-content: center; }
+  footer a { color: var(--slate-400); text-decoration: none; transition: color 0.15s; }
+  footer a:hover { color: var(--amber-400); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    nav { padding: 14px 5vw; }
+    .brand { font-size: 1rem; }
+    .hero { padding: 50px 5vw 40px; }
+    .kpi-value { font-size: 2.1rem; }
+    .controls { gap: 10px; }
+    .result-count { margin-left: 0; width: 100%; text-align: left; }
+    .section { padding: 36px 5vw 20px; }
+    .table-wrap { padding: 16px; }
+  }
+
+  /* fade-in animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="brand">
+    <span class="logo">L</span>
+    <span>LocalBench <span class="brand-accent">Studio</span></span>
+  </div>
+  <div class="nav-status">
+    <span class="dot"></span>
+    <span>System online · GPU aktiv</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="badge"><span class="b-dot"></span> Lokales Benchmark-Cockpit · v2.4</div>
+    <h1>Performance deiner<br><span class="grad">lokalen KI-Modelle</span> im Blick</h1>
+    <p>Verfolge Latenz, Genauigkeit und Durchsatz deiner lokal laufenden Modelle in Echtzeit — ohne Cloud, vollständig offline und datenschutzkonform.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#dashboard">▶ Benchmark starten</a>
+      <a class="btn btn-ghost" href="#results">Ergebnisse ansehen</a>
+    </div>
+  </div>
+</header>
+
+<!-- KPI SECTION -->
+<section class="section" id="dashboard">
+  <div class="section-head">
+    <h2>Kernmetriken</h2>
+    <span class="line"></span>
+    <span class="hint">Letztes Update: vor 12 s</span>
+  </div>
+  <div class="kpi-grid">
+
+    <div class="kpi-card amber reveal">
+      <div class="kpi-top">
+        <span class="kpi-label">Durchschnittl. Latenz</span>
+        <span class="kpi-icon">⚡</span>
+      </div>
+      <div class="kpi-value"><span id="kpi1">0</span><span class="unit">ms/token</span></div>
+      <div><span class="kpi-delta up">▲ 12,4 %</span> besser als Durchschnitt</div>
+      <div class="kpi-sub">Über 1.240 Anfragen · quantisiert (4-bit)</div>
+    </div>
+
+    <div class="kpi-card emerald reveal">
+      <div class="kpi-top">
+        <span class="kpi-label">Genauigkeit (Accuracy)</span>
+        <span class="kpi-icon">🎯</span>
+      </div>
+      <div class="kpi-value"><span id="kpi2">0</span><span class="unit">%</span></div>
+      <div><span class="kpi-delta up">▲ 3,1 %</span> zum Vorquartal</div>
+      <div class="kpi-sub">Mittlerer Score · MMLU-Subset</div>
+    </div>
+
+    <div class="kpi-card blue reveal">
+      <div class="kpi-top">
+        <span class="kpi-label">Throughput</span>
+        <span class="kpi-icon">🚀</span>
+      </div>
+      <div class="kpi-value"><span id="kpi3">0</span><span class="unit">tok/s</span></div>
+      <div><span class="kpi-delta down">▼ 2,0 %</span> Lastspitze erkannt</div>
+      <div class="kpi-sub">GPU-Auslastung: 87 % · VRAM 18 GB</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TABLE SECTION -->
+<section class="section" id="results">
+  <div class="section-head">
+    <h2>Modell-Übersicht</h2>
+    <span class="line"></span>
+    <span class="hint">Klicke auf eine Spalte zum Sortieren · Filter oben</span>
+  </div>
+
+  <div class="table-wrap">
+    <div class="controls">
+      <div class="search-box">
+        <span class="ico">🔍</span>
+        <input type="text" id="searchInput" placeholder="Modell oder Anbieter suchen…">
+      </div>
+      <select class="filter-select" id="vendorFilter">
+        <option value="all">Alle Anbieter</option>
+        <option value="Meta">Meta (Llama)</option>
+        <option value="Mistral AI">Mistral AI</option>
+        <option value="Alibaba">Alibaba (Qwen)</option>
+        <option value="Microsoft">Microsoft (Phi)</option>
+        <option value="Google">Google (Gemma)</option>
+      </select>
+      <select class="filter-select" id="sizeFilter">
+        <option value="all">Alle Größen</option>
+        <option value="3B">3B</option>
+        <option value="7B">7B</option>
+        <option value="14B">14B</option>
+        <option value="32B">32B</option>
+        <option value="70B">70B</option>
+      </select>
+      <span class="result-count" id="resultCount"></span>
+    </div>
+
+    <div class="table-scroll">
+      <table id="benchTable">
+        <thead>
+          <tr>
+            <th data-key="name">Modell <span class="sort-arrow">▲</span></th>
+            <th data-key="vendor">Anbieter <span class="sort-arrow">▲</span></th>
+            <th data-key="size">Größe <span class="sort-arrow">▲</span></th>
+            <th data-key="accuracy" class="num">Accuracy <span class="sort-arrow">▲</span></th>
+            <th data-key="latency" class="num">Latenz (ms) <span class="sort-arrow">▲</span></th>
+            <th data-key="throughput" class="num">Throughput <span class="sort-arrow">▲</span></th>
+            <th data-key="score" class="num">Gesamt-Score <span class="sort-arrow">▲</span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="big">🔎</div>
+        <div>Keine Modelle finden deine Suche.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2024 LocalBench Studio — Vollständig lokal & offline · Kein externes Tracking.</div>
+  <div class="foot-links">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#results">Ergebnisse</a>
+    <a href="#">Dokumentation</a>
+    <a href="#">API</a>
+  </div>
+</footer>
+
+<script>
+/* ===== DATEN ===== */
+const models = [
+  { name: "Llama 3.1 8B", vendor: "Meta", size: "7B", accuracy: 71.4, latency: 42, throughput: 68, score: 88 },
+  { name: "Llama 3.3 70B", vendor: "Meta", size: "70B", accuracy: 84.2, latency: 96, throughput: 31, score: 94 },
+  { name: "Mistral Large 2", vendor: "Mistral AI", size: "32B", accuracy: 78.9, latency: 61, throughput: 47, score: 90 },
+  { name: "Mistral Small 3", vendor: "Mistral AI", size: "7B", accuracy: 68.3, latency: 38, throughput: 74, score: 84 },
+  { name: "Qwen2.5 32B", vendor: "Alibaba", size: "32B", accuracy: 80.1, latency: 66, throughput: 44, score: 91 },
+  { name: "Qwen2.5 72B", vendor: "Alibaba", size: "70B", accuracy: 85.7, latency: 102, throughput: 28, score: 95 },
+  { name: "Phi-4", vendor: "Microsoft", size: "14B", accuracy: 76.8, latency: 52, throughput: 58, score: 87 },
+  { name: "Phi-3.5 Mini", vendor: "Microsoft", size: "3B", accuracy: 64.2, latency: 28, throughput: 92, score: 79 },
+  { name: "Gemma 2 9B", vendor: "Google", size: "7B", accuracy: 70.5, latency: 44, throughput: 65, score: 85 },
+  { name: "Gemma 2 27B", vendor: "Google", size: "14B", accuracy: 77.3, latency: 58, throughput: 51, score: 88 }
+];
+
+/* ===== KPI ANIMATION ===== */
+function animateValue(id, end, decimals = 0, duration = 1200) {
+  const el = document.getElementById(id);
+  const start = 0;
+  const startTime = performance.now();
+  function update(now) {
+    const p = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = start + (end - start) * eased;
+    el.textContent = val.toFixed(decimals);
+    if (p < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+/* ===== TABELLE RENDER ===== */
+const tableBody = document.getElementById('tableBody');
+const emptyState = document.getElementById('emptyState');
+const resultCount = document.getElementById('resultCount');
+
+function vendorClass(v) {
+  const map = { 'Meta': 'llama', 'Mistral AI': 'mistral', 'Alibaba': 'qwen', 'Microsoft': 'phi', 'Google': 'gemma' };
+  return map[v] || 'llama';
+}
+
+function render(rows) {
+  tableBody.innerHTML = '';
+  if (rows.length === 0) {
+    emptyState.style.display = 'block';
+    resultCount.textContent = '0 Ergebnisse';
+    return;
+  }
+  emptyState.style.display = 'none';
+  resultCount.textContent = rows.length + ' von ' + models.length + ' Modellen';
+
+  rows.forEach(m => {
+    const tr = document.createElement('tr');
+    const accPct = m.accuracy;
+    const thrPct = (m.throughput / 92) * 100;
+    tr.innerHTML = `
+      <td><div class="model-cell"><span class="model-name">${m.name}</span><span class="model-vendor">ID: ${m.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}</span></div></td>
+      <td><span class="badge-tag ${vendorClass(m.vendor)}">${m.vendor}</span></td>
+      <td>${m.size}</td>
+      <td class="num"><span class="spark"><span class="spark-bar"><span style="width:${accPct}%"></span></span>${m.accuracy.toFixed(1)}%</span></td>
+      <td class="num">${m.latency}</td>
+      <td class="num">${m.throughput}</td>
+      <td class="num"><strong style="color:var(--amber-400)">${m.score}</strong></td>
+    `;
+    tableBody.appendChild(tr);
+  });
+}
+
+/* ===== FILTER & SUCHE ===== */
+const searchInput = document.getElementById('searchInput');
+const vendorFilter = document.getElementById('vendorFilter');
+const sizeFilter = document.getElementById('sizeFilter');
+
+function getFiltered() {
+  const q = searchInput.value.trim().toLowerCase();
+  const v = vendorFilter.value;
+  const s = sizeFilter.value;
+  return models.filter(m => {
+    const matchQ = !q || m.name.toLowerCase().includes(q) || m.vendor.toLowerCase().includes(q);
+    const matchV = v === 'all' || m.vendor === v;
+    const matchS = s === 'all' || m.size === s;
+    return matchQ && matchV && matchS;
+  });
+}
+
+function applyFilters() {
+  let rows = getFiltered();
+  if (currentSort) {
+    rows = rows.slice().sort((a, b) => {
+      let va = a[currentSort.key], vb = b[currentSort.key];
+      if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+      if (va < vb) return currentSort.dir === 1 ? -1 : 1;
+      if (va > vb) return currentSort.dir === 1 ? 1 : -1;
+      return 0;
+    });
+  }
+  render(rows);
+}
+
+searchInput.addEventListener('input', applyFilters);
+vendorFilter.addEventListener('change', applyFilters);
+sizeFilter.addEventListener('change', applyFilters);
+
+/* ===== SORTIERUNG ===== */
+let currentSort = { key: 'score', dir: -1 };
+
+function updateSortHeaders() {
+  document.querySelectorAll('thead th').forEach(th => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+    const arrow = th.querySelector('.sort-arrow');
+    if (arrow) arrow.textContent = '▲';
+  });
+  const active = document.querySelector(`thead th[data-key="${currentSort.key}"]`);
+  if (active) {
+    active.classList.add(currentSort.dir === 1 ? 'sorted-asc' : 'sorted-desc');
+    const arrow = active.querySelector('.sort-arrow');
+    if (arrow) arrow.textContent = currentSort.dir === 1 ? '▲' : '▼';
+  }
+}
+
+document.querySelectorAll('thead th').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key;
+    if (currentSort.key === key) {
+      currentSort.dir = -currentSort.dir;
+    } else {
+      currentSort = { key, dir: key === 'name' || key === 'vendor' ? 1 : -1 };
+    }
+    updateSortHeaders();
+    applyFilters();
+  });
+});
+
+/* ===== INITIALISIERUNG ===== */
+render(models);
+updateSortHeaders();
+
+// KPIs starten nach Load
+window.addEventListener('load', () => {
+  animateValue('kpi1', 42.6, 1);
+  animateValue('kpi2', 78.9, 1);
+  animateValue('kpi3', 68, 0);
+});
+
+/* ===== SCROLL REVEAL ===== */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 90);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

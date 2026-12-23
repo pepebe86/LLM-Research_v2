@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Performance Analysis</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        svg {
+            overflow: visible;
+        }
+        .axis-label {
+            font-size: 14px;
+            fill: #666;
+            font-weight: 600;
+        }
+        .tick-text {
+            font-size: 11px;
+            fill: #999;
+        }
+        .bubble {
+            cursor: pointer;
+            transition: stroke-width 0.2s, r 0.2s;
+            stroke: #fff;
+            stroke-width: 2px;
+        }
+        .bubble:hover {
+            stroke-width: 4px;
+            stroke: #333;
+        }
+        .pareto {
+            stroke: #2ecc71;
+            stroke-width: 3px;
+        }
+        #tooltip {
+            position: absolute;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 10;
+            white-space: nowrap;
+        }
+        .legend {
+            font-size: 12px;
+            fill: #666;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="tooltip"></div>
+    <svg id="chart" width="600" height="400"></svg>
+</div>
+
+<script>
+    const data = [
+        {model:"A", tok_s:111, ram:22, score:90.7}, 
+        {model:"B", tok_s:118, ram:34, score:90.8}, 
+        {model:"C", tok_s:68, ram:74, score:93.3}, 
+        {model:"D", tok_s:15, ram:21, score:94.3}
+    ];
+
+    // Pareto-Optimum Berechnung (Höherer Speed & Höherer Score ist besser)
+    const getParetoPoints = (points) => {
+        return points.filter((p1, i) => {
+            return !points.some((p2, j) => {
+                if (i === j) return false;
+                return p2.tok_s >= p1.tok_s && p2.score >= p1.score && 
+                       (p2.tok_s > p1.tok_s || p2.score > p1.score);
+            });
+        });
+    };
+
+    const paretoSet = getParetoPoints(data).map(p => p.model);
+
+    // Dimensionen
+    const width = 600;
+    const height = 400;
+    const margin = { top: 40, right: 40, bottom: 60, left: 60 };
+    const chartWidth = width - margin.left - margin.right;
+    const chartHeight = height - margin.top - margin.bottom;
+
+    // Skalierung
+    const xMin = Math.min(...data.map(d => d.tok_s));
+    const xMax = Math.max(...data.map(d => d.tok_s));
+    const yMin = Math.min(...data.map(d => d.score));
+    const yMax = Math.max(...data.map(d => d.score));
+
+    const scaleX = (val) => margin.left + ((val - xMin) / (xMax - xMin)) * chartWidth;
+    const scaleY = (val) => margin.top + chartHeight - ((val - yMin) / (yMax - yMin)) * chartHeight;
+    const scaleR = (val) => Math.sqrt(val) * 2; // Fläche proportional zu RAM
+
+    const svg = document.getElementById('chart');
+    const tooltip = document.getElementById('tooltip');
+
+    // Achsen zeichnen
+    const axes = `
+        <line x1="${margin.left}" y1="${margin.top + chartHeight}" x2="${margin.left + chartWidth}" y2="${margin.top + chartHeight}" stroke="#ccc" />
+        <line x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${margin.top + chartHeight}" stroke="#ccc" />
+        <text x="${width/2}" y="${height - 15}" text-anchor="middle" class="axis-label">Speed (tok/s)</text>
+        <text x="${-height/2}" y="20" text-anchor="middle" class="axis-label" transform="rotate(-90 ${-height/2}, 20)">Score</text>
+    `;
+    svg.innerHTML += axes;
+
+    // Ticks
+    const xTicks = [xMin, xMax];
+    const yTicks = [yMin, yMax];
+    
+    xTicks.forEach(t => {
+        svg.innerHTML += `<text x="${scaleX(t)}" y="${margin.top + chartHeight + 20}" text-anchor="middle" class="tick-text">${t}</text>`;
+    });
+    yTicks.forEach(t => {
+        svg.innerHTML += `<text x="${margin.left - 10}" y="${scaleY(t)}" text-anchor="end" class="tick-text">${t}</text>`;
+    });
+
+    // Datenpunkte zeichnen
+    data.forEach(d => {
+        const cx = scaleX(d.tok_s);
+        const cy = scaleY(d.score);
+        const r = scaleR(d.ram);
+        const isPareto = paretoSet.includes(d.model);
+        const color = isPareto ? '#3498db' : '#bdc3c7';
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", cx);
+        circle.setAttribute("cy", cy);
+        circle.setAttribute("r", r);
+        circle.setAttribute("fill", color);
+        circle.setAttribute("class", `bubble ${isPareto ? 'pareto' : ''}`);
+        
+        circle.addEventListener('mouseover', (e) => {
+            tooltip.style.opacity = 1;
+            tooltip.innerHTML = `<strong>Model ${d.model}</strong><br/>Speed: ${d.tok_s} tok/s<br/>Score: ${d.score}<br/>RAM: ${d.ram}GB${isPareto ? '<br/>✨ Pareto-Optimal' : ''}`;
+        });
+
+        circle.addEventListener('mousemove', (e) => {
+            tooltip.style.left = (e.pageX + 15) + 'px';
+            tooltip.style.top = (e.pageY - 15) + 'px';
+        });
+
+        circle.addEventListener('mouseout', () => {
+            tooltip.style.opacity = 0;
+        });
+
+        svg.appendChild(circle);
+    });
+
+    // Legende
+    svg.innerHTML += `
+        <circle cx="${width - 120}" cy="30" r="5" fill="#3498db" stroke="#2ecc71" stroke-width="2" />
+        <text x="${width - 110}" y="34" class="legend">Pareto-Optimum</text>
+        <circle cx="${width - 120}" cy="50" r="5" fill="#bdc3c7" />
+        <text x="${width - 110}" y="54" class="legend">Sub-optimal</text>
+    `;
+
+</script>
+</body>
+</html>

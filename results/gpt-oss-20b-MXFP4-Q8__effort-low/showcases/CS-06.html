@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Prozeduraler 16‑Step Synthwave Sequencer</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;background:#111;color:#eee;margin:0;padding:20px;}
+  #controls{margin-bottom:20px;}
+  button{padding:10px 20px;margin-right:10px;font-size:1rem;}
+  input[type=range]{width:200px;margin-left:10px;}
+  canvas{display:block;background:#000;border:1px solid #444;}
+</style>
+</head>
+<body>
+<h1>16‑Step Synthwave Sequencer</h1>
+<div id="controls">
+  <button id="playBtn">Play</button>
+  <button id="stopBtn" disabled>Stop</button>
+  <label>BPM: <span id="bpmVal">120</span>
+    <input type="range" id="bpmSlider" min="90" max="140" value="120">
+  </label>
+</div>
+<canvas id="oscCanvas" width="800" height="200"></canvas>
+
+<script>
+/* ---------- Audio Setup ---------- */
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const analyser = audioCtx.createAnalyser();
+analyser.fftSize = 2048;
+const bufferLength = analyser.frequencyBinCount;
+const dataArray = new Uint8Array(bufferLength);
+
+/* ---------- Synthesizers ---------- */
+function createOscillator(type, freq, detune=0){
+  const osc = audioCtx.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  osc.detune.setValueAtTime(detune, audioCtx.currentTime);
+  return osc;
+}
+
+function createGain(value){
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(value, audioCtx.currentTime);
+  return g;
+}
+
+/* Kick: noise + low‑pass */
+function playKick(time){
+  const noise = audioCtx.createBufferSource();
+  const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.2, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
+  noise.buffer = buf;
+  const noiseGain = createGain(0.5);
+  noise.connect(noiseGain);
+  noiseGain.connect(analyser);
+  noiseGain.connect(audioCtx.destination);
+  noise.start(time);
+  noise.stop(time+0.2);
+  const osc = createOscillator('sine', 150);
+  const oscGain = createGain(0.5);
+  osc.connect(oscGain);
+  oscGain.connect(analyser);
+  oscGain.connect(audioCtx.destination);
+  osc.start(time);
+  osc.stop(time+0.2);
+}
+
+/* Snare: noise + high‑pass */
+function playSnare(time){
+  const noise = audioCtx.createBufferSource();
+  const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.1, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
+  noise.buffer = buf;
+  const noiseGain = createGain(0.5);
+  noise.connect(noiseGain);
+  noiseGain.connect(analyser);
+  noiseGain.connect(audioCtx.destination);
+  noise.start(time);
+  noise.stop(time+0.1);
+  const osc = createOscillator('sine', 200);
+  const oscGain = createGain(0.3);
+  osc.connect(oscGain);
+  oscGain.connect(analyser);
+  oscGain.connect(audioCtx.destination);
+  osc.start(time);
+  osc.stop(time+0.1);
+}
+
+/* Bass: sawtooth */
+function playBass(freq, time){
+  const osc = createOscillator('sawtooth', freq);
+  const g = createGain(0.3);
+  osc.connect(g);
+  g.connect(analyser);
+  g.connect(audioCtx.destination);
+  osc.start(time);
+  osc.stop(time+0.3);
+}
+
+/* Arpeggio: square */
+function playArp(freq, time){
+  const osc = createOscillator('square', freq);
+  const g = createGain(0.2);
+  osc.connect(g);
+  g.connect(analyser);
+  g.connect(audioCtx.destination);
+  osc.start(time);
+  osc.stop(time+0.15);
+}
+
+/* ---------- Sequencer ---------- */
+const steps = 16;
+const pattern = {
+  kick:  [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],
+  snare:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],
+  bass:  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], // will be filled procedurally
+  arp:   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+};
+
+const bassNotes = [55, 58, 62, 65, 69, 73, 77, 82]; // A3, B3, D4, E4, G4, A#4, C5, D5
+const arpNotes = [55, 58, 62, 65, 69, 73, 77, 82];
+
+let isPlaying = false;
+let currentStep = 0;
+let bpm = 120;
+let stepInterval;
+let startTime;
+
+/* ---------- UI ---------- */
+const playBtn = document.getElementById('playBtn');
+const stopBtn = document.getElementById('stopBtn');
+const bpmSlider = document.getElementById('bpmSlider');
+const bpmVal = document.getElementById('bpmVal');
+
+playBtn.onclick = () => {
+  if(isPlaying) return;
+  isPlaying = true;
+  playBtn.disabled = true;
+  stopBtn.disabled = false;
+  startTime = audioCtx.currentTime;
+  scheduleStep(0);
+};
+
+stopBtn.onclick = () => {
+  isPlaying = false;
+  playBtn.disabled = false;
+  stopBtn.disabled = true;
+  clearTimeout(stepInterval);
+};
+
+bpmSlider.oninput = () => {
+  bpm = parseInt(bpmSlider.value);
+  bpmVal.textContent = bpm;
+};
+
+/* ---------- Scheduling ---------- */
+function scheduleStep(step){
+  const now = audioCtx.currentTime;
+  const beatTime = startTime + step * (60/bpm);
+  // Kick
+  if(pattern.kick[step]) playKick(beatTime);
+  // Snare
+  if(pattern.snare[step]) playSnare(beatTime);
+  // Bass
+  if(pattern.bass[step]){
+    const freq = bassNotes[(step/4)%bassNotes.length];
+    playBass(freq, beatTime);
+  }
+  // Arpeggio
+  if(pattern.arp[step]){
+    const freq = arpNotes[(step/2)%arpNotes.length];
+    playArp(freq, beatTime);
+  }
+  // Schedule next
+  if(isPlaying){
+    const nextStep = (step + 1) % steps;
+    const delay = (60/bpm) * 1000;
+    stepInterval = setTimeout(() => scheduleStep(nextStep), delay);
+  }
+}
+
+/* ---------- Oscilloscope ---------- */
+const canvas = document.getElementById('oscCanvas');
+const ctx = canvas.getContext('2d');
+
+function draw(){
+  requestAnimationFrame(draw);
+  analyser.getByteTimeDomainData(dataArray);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#0f0';
+  ctx.beginPath();
+  const sliceWidth = canvas.width / bufferLength;
+  let x = 0;
+  for(let i=0;i<bufferLength;i++){
+    const v = dataArray[i]/128.0;
+    const y = v * canvas.height/2;
+    if(i===0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+    x += sliceWidth;
+  }
+  ctx.lineTo(canvas.width,canvas.height/2);
+  ctx.stroke();
+}
+draw();
+</script>
+</body>
+</html>

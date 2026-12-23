@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bubble-Diagramm: Speed vs. Score</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #0f1220;
+    color: #e6e8f0;
+    margin: 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .subtitle { color: #9aa0b8; font-size: 13px; margin-bottom: 16px; text-align: center; }
+  .chart-wrap { position: relative; }
+  svg {
+    background: #161a2e;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    display: block;
+  }
+  .grid-line { stroke: #262b45; stroke-width: 1; }
+  .axis-line { stroke: #3a4060; stroke-width: 1; }
+  .axis-text { fill: #b8bcd4; font-size: 12px; }
+  .axis-label { fill: #dfe2f5; font-size: 13px; font-weight: 600; }
+  .frontier { fill: none; stroke: #35c98a; stroke-width: 2; stroke-dasharray: 6 5; opacity: 0.85; }
+  .bubble { transition: fill-opacity 0.15s ease, stroke-width 0.15s ease; cursor: pointer; }
+  .bubble-label {
+    fill: #ffffff; font-size: 12px; font-weight: 700;
+    pointer-events: none; text-anchor: middle;
+  }
+  .tooltip {
+    position: absolute; pointer-events: none;
+    background: rgba(20, 24, 44, 0.96);
+    border: 1px solid #3a4060;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px; line-height: 1.5;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    opacity: 0; transition: opacity 0.12s ease;
+    transform: translate(-50%, -120%);
+    white-space: nowrap; z-index: 10;
+  }
+  .tooltip .tt-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .tooltip .tt-row { display: flex; justify-content: space-between; gap: 14px; }
+  .tooltip .tt-key { color: #9aa0b8; }
+  .tooltip .tt-val { font-weight: 600; }
+  .badge {
+    display: inline-block; background: #2e7d5b; color: #eafff3;
+    border-radius: 4px; padding: 1px 6px; font-size: 10px; margin-left: 4px; vertical-align: middle;
+  }
+  .legend { margin-top: 14px; display: flex; gap: 22px; font-size: 12px; color: #b8bcd4; }
+  .legend .dot {
+    display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+    margin-right: 6px; vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+  <h1>LLM-Benchmark: Speed vs. Qualität</h1>
+  <div class="subtitle">X = Tokens/Sekunde · Y = Score · Bubble-Größe = RAM (GB) · Highlight = Pareto-Optimum</div>
+  <div class="chart-wrap">
+    <svg id="chart" width="720" height="480"></svg>
+    <div class="tooltip" id="tooltip"></div>
+  </div>
+  <div class="legend">
+    <span><span class="dot" style="background:#5b9bff"></span>Alle Modelle</span>
+    <span><span class="dot" style="background:#35c98a"></span>Pareto-Optimum (nicht dominiert)</span>
+  </div>
+
+<script>
+const data = [
+  {model:"A", tok_s:111, ram:22, score:90.7},
+  {model:"B", tok_s:118, ram:34, score:90.8},
+  {model:"C", tok_s:68,  ram:74, score:93.3},
+  {model:"D", tok_s:15,  ram:21, score:94.3}
+];
+
+// Pareto-Optimum: Maximiere tok_s UND score. Ein Punkt ist dominiert, wenn ein anderer
+// Punkt in beiden Kriterien mindestens so gut und in mindestens einem strikt besser ist.
+function computePareto(data) {
+  return data.map((d, i) => {
+    const dominated = data.some((o, j) => {
+      if (i === j) return false;
+      const atLeastSpeed = o.tok_s >= d.tok_s;
+      const atLeastScore = o.score >= d.score;
+      const betterSpeed  = o.tok_s > d.tok_s;
+      const betterScore  = o.score > d.score;
+      return atLeastSpeed && atLeastScore && (betterSpeed || betterScore);
+    });
+    return { ...d, pareto: !dominated };
+  });
+}
+const dataset = computePareto(data);
+
+// Layout
+const margin = { top: 30, right: 30, bottom: 60, left: 65 };
+const W = 720, H = 480;
+const iw = W - margin.left - margin.right;
+const ih = H - margin.top - margin.bottom;
+
+// Skalen
+const xMin = 0, xMax = 130;
+const yMin = 87, yMax = 96;
+const ramMin = 0, ramMax = 80;
+const rMin = 10, rMax = 40;
+
+const sx = v => margin.left + (v - xMin) / (xMax - xMin) * iw;
+const sy = v => margin.top + (1 - (v - yMin) / (yMax - yMin)) * ih;
+const sr = v => rMin + (v - ramMin) / (ramMax - ramMin) * (rMax - rMin);
+
+const svg = document.getElementById('chart');
+const NS = 'http://www.w3.org/2000/svg';
+function el(name, attrs, text) {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+// Gitter + X-Achsen-Ticks
+for (let x = 0; x <= xMax; x += 20) {
+  const px = sx(x);
+  svg.appendChild(el('line', { class:'grid-line', x1:px, y1:margin.top, x2:px, y2:margin.top+ih }));
+  svg.appendChild(el('line', { class:'axis-line', x1:px, y1:margin.top+ih, x2:px, y2:margin.top+ih+5 }));
+  svg.appendChild(el('text', { class:'axis-text', x:px, y:margin.top+ih+18, 'text-anchor':'middle' }, x));
+}
+
+// Gitter + Y-Achsen-Ticks
+for (let y = yMin; y <= yMax; y += 2) {
+  const py = sy(y);
+  svg.appendChild(el('line', { class:'grid-line', x1:margin.left, y1:py, x2:margin.left+iw, y2:py }));
+  svg.appendChild(el('text', { class:'axis-text', x:margin.left-10, y:py+4, 'text-anchor':'end' }, y));
+}
+
+// Achsen
+svg.appendChild(el('line', { class:'axis-line', x1:margin.left, y1:margin.top, x2:margin.left, y2:margin.top+ih }));
+svg.appendChild(el('line', { class:'axis-line', x1:margin.left, y1:margin.top+ih, x2:margin.left+iw, y2:margin.top+ih }));
+
+// Achsenbeschriftung
+svg.appendChild(el('text', { class:'axis-label', x:margin.left+iw/2, y:H-12, 'text-anchor':'middle' }, 'Tokens / Sekunde (Speed)'));
+svg.appendChild(el('text', { class:'axis-label', transform:`translate(18,${margin.top+ih/2}) rotate(-90)` }, 'Score'));
+
+// Pareto-Frontiere (verbindet die optimale Menge)
+const frontier = dataset.filter(d => d.pareto).sort((a,b) => b.tok_s - a.tok_s);
+const pts = frontier.map(d => `${sx(d.tok_s)},${sy(d.score)}`).join(' ');
+svg.appendChild(el('polyline', { class:'frontier', points: pts }));
+
+// Tooltip
+const tooltip = document.getElementById('tooltip');
+function showTooltip(d, px, py) {
+  tooltip.innerHTML =
+    `<div class="tt-title">${d.model} ${d.pareto ? '<span class="badge">Pareto-Optimum</span>' : ''}</div>` +
+    `<div class="tt-row"><span class="tt-key">Speed</span><span class="tt-val">${d.tok_s} tok/s</span></div>` +
+    `<div class="tt-row"><span class="tt-key">Score</span><span class="tt-val">${d.score}</span></div>` +
+    `<div class="tt-row"><span class="tt-key">RAM</span><span class="tt-val">${d.ram} GB</span></div>`;
+  tooltip.style.opacity = 1;
+  tooltip.style.left = px + 'px';
+  tooltip.style.top = py + 'px';
+}
+function hideTooltip() { tooltip.style.opacity = 0; }
+
+// Bubbles
+dataset.forEach(d => {
+  const cx = sx(d.tok_s), cy = sy(d.score), r = sr(d.ram);
+  const color = d.pareto ? '#35c98a' : '#5b9bff';
+  const g = el('g', {});
+  const circle = el('circle', {
+    class:'bubble', cx, cy, r,
+    fill: color, 'fill-opacity': 0.62,
+    stroke: color, 'stroke-width': d.pareto ? 3 : 2
+  });
+  g.appendChild(circle);
+  g.appendChild(el('text', { class:'bubble-label', x:cx, y:cy+4 }, d.model));
+  svg.appendChild(g);
+
+  circle.addEventListener('mouseenter', () => {
+    circle.setAttribute('fill-opacity', 0.9);
+    circle.setAttribute('stroke-width', d.pareto ? 4 : 3);
+  });
+  circle.addEventListener('mousemove', (e) => {
+    const rect = svg.getBoundingClientRect();
+    showTooltip(d, e.clientX - rect.left, e.clientY - rect.top);
+  });
+  circle.addEventListener('mouseleave', () => {
+    circle.setAttribute('fill-opacity', 0.62);
+    circle.setAttribute('stroke-width', d.pareto ? 3 : 2);
+    hideTooltip();
+  });
+});
+</script>
+</body>
+</html>

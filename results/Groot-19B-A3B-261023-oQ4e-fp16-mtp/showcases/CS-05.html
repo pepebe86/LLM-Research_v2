@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Model Performance Scatter/Bubble Diagram</title>
+<style>
+  body {
+    font-family: -ms-sans-serif, Arial, sans-serif;
+    background: #f7f7f9;
+    margin: 0;
+    padding: 20px;
+  }
+  #chart-container {
+    position: relative;
+    width: 800px;
+    height: 600px;
+    background: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+  }
+  svg {
+    width: 800px;
+    height: 600px;
+  }
+  .axis-line { stroke: #555; stroke-width: 1.5; }
+  .tick-line { stroke: #bbb; stroke-width: 1; }
+  .tick-text { font-size: 13px; fill: #444; }
+  .axis-label { font-size: 16px; fill: #222; font-weight: bold; }
+  .bubble { stroke: #fff; stroke-width: 2; cursor: pointer; transition: opacity 0.2s; }
+  .bubble.pareto { fill: #2ca07f; }
+  .bubble.not-pareto { fill: #cb79a6; opacity: 0.55; }
+  .bubble:hover { stroke-width: 4; opacity: 0.85; }
+  .legend-item { font-size: 13px; fill: #333; }
+  #tooltip {
+    position: absolute;
+    visibility: hidden;
+    background: rgba(20, 20, 30, 0.92);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+<div id="chart-container">
+<svg width="800" height="600" viewBox="0 0 800 600">
+  <text x="400" y="24" class="axis-label" text-anchor="middle">Model Performance: Speed (tok/s) vs Score</text>
+
+  <!-- Axes -->
+  <line x1="80" y1="540" x2="760" y2="540" class="axis-line"/>
+  <line x1="80" y1="40" x2="80" y2="540" class="axis-line"/>
+
+  <!-- X Ticks -->
+  <g>
+    <line x1="80" y1="540" x2="80" y2="545" class="tick-line"/>
+    <text x="80" y="563" class="tick-text" text-anchor="middle">0</text>
+    <line x1="206" y1="540" x2="206" y2="545" class="tick-line"/>
+    <text x="206" y="563" class="tick-text" text-anchor="middle">26</text>
+    <line x1="332" y1="540" x2="332" y2="545" class="tick-line"/>
+    <text x="332" y="563" class="tick-text" text-anchor="middle">52</text>
+    <line x1="458" y1="540" x2="458" y2="545" class="tick-line"/>
+    <text x="458" y="563" class="tick-text" text-anchor="middle">78</text>
+    <line x1="584" y1="540" x2="584" y2="545" class="tick-line"/>
+    <text x="584" y="563" class="tick-text" text-anchor="middle">104</text>
+    <line x1="710" y1="540" x2="710" y2="545" class="tick-line"/>
+    <text x="710" y="563" class="tick-text" text-anchor="middle">130</text>
+  </g>
+
+  <!-- Y Ticks -->
+  <g>
+    <line x1="80" y1="540" x2="75" y2="540" class="tick-line"/>
+    <text x="70" y="544" class="tick-text" text-anchor="end">90.0</text>
+    <line x1="80" y1="440" x2="75" y2="440" class="tick-line"/>
+    <text x="70" y="444" class="tick-text" text-anchor="end">91.0</text>
+    <line x1="80" y1="340" x2="75" y2="340" class="tick-line"/>
+    <text x="70" y="344" class="tick-text" text-anchor="end">92.0</text>
+    <line x1="80" y1="240" x2="75" y2="240" class="tick-line"/>
+    <text x="70" y="244" class="tick-text" text-anchor="end">93.0</text>
+    <line x1="80" y1="140" x2="75" y2="140" class="tick-line"/>
+    <text x="70" y="144" class="tick-text" text-anchor="end">94.0</text>
+    <line x1="80" y1="40" x2="75" y2="40" class="tick-line"/>
+    <text x="70" y="44" class="tick-text" text-anchor="end">95.0</text>
+  </g>
+
+  <!-- Axis Labels -->
+  <text x="420" y="592" class="axis-label" text-anchor="middle">Speed (tokens/sec)</text>
+  <text x="30" y="290" class="axis-label" text-anchor="middle" transform="rotate(-90 30 290)">Score</text>
+
+  <!-- Bubbles -->
+  <!-- A: not pareto -->
+  <circle cx="661" cy="470" r="8.5" class="bubble not-pareto"
+    onmouseover="showTooltip(event,'A',111,22,90.7,false)" onmousemove="moveTooltip(event)" onmouseout="hideTooltip()"/>
+  <!-- B: pareto -->
+  <circle cx="697" cy="460" r="14.6" class="bubble pareto"
+    onmouseover="showTooltip(event,'B',118,34,90.8,true)" onmousemove="moveTooltip(event)" onmouseout="hideTooltip()"/>
+  <!-- C: pareto -->
+  <circle cx="436" cy="210" r="35" class="bubble pareto"
+    onmouseover="showTooltip(event,'C',68,74,93.3,true)" onmousemove="moveTooltip(event)" onmouseout="hideTooltip()"/>
+  <!-- D: pareto -->
+  <circle cx="158" cy="110" r="8" class="bubble pareto"
+    onmouseover="showTooltip(event,'D',15,21,94.3,true)" onmousemove="moveTooltip(event)" onmouseout="hideTooltip()"/>
+
+  <!-- Legend -->
+  <g transform="translate(600,60)">
+    <rect x="0" y="0" width="180" height="76" fill="#fff" stroke="#ccc" rx="4"/>
+    <text x="10" y="20" class="legend-item">Legend:</text>
+    <circle cx="20" cy="40" r="10" class="bubble pareto"/>
+    <text x="40" y="44" class="legend-item">Pareto-Optimal (max speed &amp; score)</text>
+    <circle cx="20" cy="62" r="8" class="bubble not-pareto"/>
+    <text x="40" y="66" class="legend-item">Dominated (not optimal)</text>
+  </g>
+</svg>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+  const tooltip = document.getElementById('tooltip');
+
+  function showTooltip(e, model, tok_s, ram, score, isPareto) {
+    tooltip.style.visibility = 'visible';
+    tooltip.innerHTML =
+      '<strong>Model:</strong> ' + model + '<br>' +
+      '<strong>Speed:</strong> ' + tok_s + ' tok/s<br>' +
+      '<strong>RAM:</strong> ' + ram + ' GB<br>' +
+      '<strong>Score:</strong> ' + score + '<br>' +
+      (isPareto ? '<strong>Status:</strong> Pareto-Optimal ✓' : '<strong>Status:</strong> Dominated');
+    moveTooltip(e);
+  }
+
+  function moveTooltip(e) {
+    const pad = 16;
+    let x = e.clientX + pad;
+    let y = e.clientY + pad;
+    if (x + tooltip.offsetWidth > window.innerWidth) x = e.clientX - tooltip.offsetWidth - pad;
+    if (y + tooltip.offsetHeight > window.innerHeight) y = e.clientY - tooltip.offsetHeight - pad;
+    tooltip.style.left = x + 'px';
+    tooltip.style.top = y + 'px';
+  }
+
+  function hideTooltip() {
+    tooltip.style.visibility = 'hidden';
+  }
+</script>
+
+</body>
+</html>

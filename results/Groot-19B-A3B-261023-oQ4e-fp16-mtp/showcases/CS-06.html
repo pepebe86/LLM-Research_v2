@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Synthwave Sequencer</title>
+<style>
+  body {
+    background: #0d0d16;
+    color: #33ffaa;
+    font-family: 'Courier New', monospace;
+    padding: 20px;
+  }
+  h1 { color: #33ffaa; }
+  button {
+    background: #33ffaa;
+    color: #0d0d16;
+    border: 2px #33ffaa;
+    font-size: 16px;
+    padding: 10px 20px;
+  }
+  input[type=range] { color: #33ffaa; }
+  canvas {
+    border: 2px #33ffaa;
+    background: #05050a;
+  }
+</style>
+</head>
+<body>
+  <h1>SYNTHWAVE 16-STEP SEQUENCER</h1>
+  <button id="btn">PLAY</button>
+  <div>BPM: <span id="bpmlabel">120</span> (<input id="bpm" type="range" min="90" max="140" value="120"></div>
+  <canvas id="osc" width="512" height="128"></canvas>
+
+<script>
+let ctx, analyser, dataArr;
+let isPlaying = false;
+let bpm = 120;
+let nextNoteTime = 0;
+let currentStep = 0;
+let animationId;
+
+const bpmInput = document.getElementById('bpm');
+const bpmlabel = document.getElementById('bpmlabel');
+bpmInput.oninput = () => { bpm = +bpmInput.value; bpmlabel.textContent = bpm; };
+
+const btn = document.getElementById('btn');
+const canvas = document.getElementById('osc');
+const cctx = canvas.getContext('2d');
+
+btn.onclick = () => {
+  if (isPlaying) stop(); else play();
+};
+
+function initAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  ctx = new AC();
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  dataArr = new Uint8Array(analyser.fftSize);
+  analyser.connect(ctx.output);
+}
+
+function play() {
+  if (isPlaying) return;
+  if (!ctx) initAudio();
+  ctx.resume();
+  isPlaying = true;
+  const start = ctx.currentTime + 0.1;
+  nextNoteTime = start;
+  currentStep = 0;
+  schedule();
+  drawLoop();
+  btn.textContent = 'STOP';
+}
+
+function stop() {
+  isPlaying = false;
+  if (ctx) ctx.suspend();
+  btn.textContent = 'PLAY';
+  if (animationId) cancelAnimationFrame(animationId);
+}
+
+function schedule() {
+  const stepDuration = (60.0 / bpm) / 4;
+  while (nextNoteTime < ctx.currentTime + 0.2) {
+    playStep(currentStep, nextNoteTime);
+    currentStep = (currentStep + 1) % 16;
+    nextNoteTime += stepDuration;
+  }
+  if (isPlaying) animationId = requestAnimationFrame(schedule);
+}
+
+function makeKick(t) {
+  const osc = ctx.createOscillator();
+  osc.type = 'tone';
+  osc.frequency.setValueAtTime(320, t);
+  osc.frequency.exponentialRampToValueAtTime(90, t + 0.1);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(1, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+  osc.connect(g); g.connect(analyser);
+  osc.start(t); osc.stop(t + 0.2);
+}
+
+function makeSnare(t) {
+  const osc = ctx.createOscillator();
+  osc.type = 'tone';
+  osc.frequency.setValueAtTime(900, t);
+  osc.frequency.exponentialRampToValueAtTime(400, t + 0.05);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.8, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  osc.connect(g); g.connect(analyser);
+  osc.start(t); osc.stop(t + 0.12);
+}
+
+function makeBass(t, step) {
+  const osc = ctx.createOscillator();
+  osc.type = 'sine';
+  const f = 110 + (step % 4) * 15;
+  osc.frequency.setValueAtTime(f, t);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.6, t);
+  g.gain.linearRampToValueAtTime(0.001, t + 0.3);
+  osc.connect(g); g.connect(analyser);
+  osc.start(t); osc.stop(t + 0.35);
+}
+
+const arpNotes = [440, 523, 659, 784, 880, 784, 659, 523];
+function makeArp(t, step) {
+  if (step % 2 === 1) {
+    const osc = ctx.createOscillator();
+    osc.type = 'tone';
+    const f = arpNotes[Math.floor(step/2) % arpNotes.length];
+    osc.frequency.setValueAtTime(f, t);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.4, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    osc.connect(g); g.connect(analyser);
+    osc.start(t); osc.stop(t + 0.25);
+  }
+}
+
+function playStep(step, time) {
+  if (step % 4 === 0) { makeKick(time); makeBass(time, step); }
+  if (step % 4 === 2) { makeSnare(time); }
+  makeArp(time, step);
+}
+
+function drawLoop() {
+  if (!isPlaying) return;
+  analyser.getUint8Array(dataArr);
+  cctx.fillStyle = '#05050a';
+  cctx.fillRect(0, 0, canvas.width, canvas.height);
+  cctx.beginPath();
+  cctx.strokeStyle = '#33ffaa';
+  const len = dataArr.length;
+  for (let i = 0; i < len; i++) {
+    const x = (i / len) * canvas.width;
+    const y = (dataArr[i] / 255) * canvas.height;
+    if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+  }
+  cctx.stroke();
+  animationId = requestAnimationFrame(drawLoop);
+}
+</script>
+</body>
+</html>
