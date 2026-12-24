@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalBench Studio | KI-Benchmark Cockpit</title>
+    <style>
+        :root {
+            --bg-deep: #0a0a0a;
+            --bg-card: #161616;
+            --bg-elevated: #1e1e1e;
+            --accent-amber: #ffb700;
+            --accent-emerald: #00f5a0;
+            --text-main: #e0e0e0;
+            --text-dim: #a0a0a0;
+            --border-color: #2d2d2d;
+            --font-mono: 'Courier New', Courier, monospace;
+            --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-deep);
+        }
+
+        .logo {
+            font-family: var(--font-mono);
+            font-weight: bold;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-main);
+        }
+
+        .logo span {
+            color: var(--accent-amber);
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            margin-left: 2rem;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-emerald);
+        }
+
+        /* --- Hero Bereich --- */
+        .hero {
+            padding: 4rem 5%;
+            text-align: center;
+            background: radial-gradient(circle at center, #1a1a1a 0%, var(--bg-deep) 100%);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .hero h1 span {
+            color: var(--accent-amber);
+        }
+
+        .hero p {
+            color: var(--text-dim);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 2rem auto;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            background: rgba(0, 245, 160, 0.1);
+            color: var(--accent-emerald);
+            border: 1px solid var(--accent-emerald);
+            margin-bottom: 1rem;
+        }
+
+        /* --- KPI Karten --- */
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            padding: 3rem 5%;
+            background-color: var(--bg-deep);
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            border-radius: 8px;
+            position: relative;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-amber);
+        }
+
+        .kpi-card h3 {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .kpi-value {
+            font-family: var(--font-mono);
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .kpi-card.kpi-amber .kpi-value { color: var(--accent-amber); }
+        .kpi-card.kpi-emerald .kpi-value { color: var(--accent-emerald); }
+
+        /* --- Filter & Tabelle --- */
+        .table-section {
+            padding: 0 5% 5rem 5%;
+            background-color: var(--bg-deep);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+        }
+
+        input[type="text"] {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 0.6rem 1rem;
+            border-radius: 4px;
+            width: 300px;
+            font-family: var(--font-mono);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-amber);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        thead {
+            background-color: var(--bg-elevated);
+            th: {
+                text-align: left;
+                padding: 1rem;
+                color: var(--text-dim);
+                font-weight: 600;
+                cursor: pointer;
+                user-select: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.1s;
+        }
+
+        tbody tr:hover {
+            background-color: var(--bg-card);
+        }
+
+        td {
+            padding: 1rem;
+            color: var(--text-main);
+        }
+
+        .badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge-ok { background: rgba(0, 245, 160, 0.2); color: var(--accent-emerald); }
+        .badge-warn { background: rgba(255, 183, 0, 0.2); color: var(--accent-amber); }
+        .badge-err { background: rgba(255, 87, 51, 0.2); color: #ff5733; }
+
+        /* --- Responsive Anpassungen --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .nav-links { display: none; } /* Einfache Lösung für Mobile */
+            .filter-controls { flex-direction: column; width: 100%; }
+            input[type="text"] { width: 100%; }
+            .section-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Local<span>Bench</span>Studio</div>
+        <div class="nav-links">
+            <a href="#">Benchmarks</a>
+            <a href="#">Hardware</a>
+            <a href="#">Logs</a>
+            <a href="#">Settings</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="status-badge">● SYSTEM OPERATIONAL</div>
+        <h1>Local<span>Bench</span> Studio</h1>
+        <p>Umfassende Analyse und Optimierung Ihrer lokalen Large Language Model-Inferenzpipeline mit Echtzeit-Metriken.</p>
+    </header>
+
+    <section class="kpi-container">
+        <div class="kpi-card kpi-amber">
+            <h3>Durchsatz</h3>
+            <div class="kpi-value" id="kpi-throughput">0 tok/s</div>
+        </div>
+        <div class="kpi-card kpi-emerald">
+            <h3>Latenz (p95)</h3>
+            <div class="kpi-value" id="kpi-latency">0 ms</div>
+        </div>
+        <div class="kpi-card">
+            <h3>Erfolgsquote</h3>
+            <div class="kpi-value" id="kpi-success">0 %</div>
+        </div>
+    </section>
+
+    <section class="table-section">
+        <div class="section-header">
+            <div>
+                <h2>Benchmark-Matrix</h2>
+                <small style="color: var(--text-dim);">Klicke auf Spaltenköpfe zum Sortieren</small>
+            </div>
+            <div class="filter-controls">
+                <input type="text" id="searchInput" placeholder="Modell oder ID suchen..." oninput="filterTable()">
+            </div>
+        </div>
+
+        <table id="benchmarkTable">
+            <thead>
+                <tr>
+                    <th onclick="sortTable(0)">Modell <span style="cursor:pointer">▼</span></th>
+                    <th onclick="sortTable(1)">Status <span style="cursor:pointer">▼</span></th>
+                    <th onclick="sortTable(2)">Kontext</th>
+                    <th onclick="sortTable(3)">Tokens/s</th>
+                    <th onclick="sortTable(4)">Latenz</th>
+                    <th onclick="sortTable(5)">Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Beispiel-Daten -->
+                <tr>
+                    <td>Llama-3-8B-Quant</td>
+                    <td><span class="badge badge-ok">Active</span></td>
+                    <td>4k</td>
+                    <td>120</td>
+                    <td>14.2ms</td>
+                    <td>88.4</td>
+                </tr>
+                <tr>
+                    <td>Mistral-7B-Instruct</td>
+                    <td><span class="badge badge-warn">Degraded</span></td>
+                    <td>8k</td>
+                    <td>85</td>
+                    <td>32.5ms</td>
+                    <td>72.1</td>
+                </tr>
+                <tr>
+                    <td>Gemma-2B-Edge</td>
+                    <td><span class="badge badge-ok">Active</span></td>
+                    <td>2k</td>
+                    <td>210</td>
+                    <td>8.4ms</td>
+                    <td>91.2</td>
+                </tr>
+                <tr>
+                    <td>Phi-3-Mini</td>
+                    <td><span class="badge badge-err">Error</span></td>
+                    <td>4k</td>
+                    <td>0</td>
+                    <td>N/A</td>
+                    <td>0.0</td>
+                </tr>
+                <tr>
+                    <td>Cohere-Extract</td>
+                    <td><span class="badge badge-ok">Active</span></td>
+                    <td>16k</td>
+                    <td>45</td>
+                    <td>55.1ms</td>
+                    <td>64.8</td>
+                </tr>
+                <tr>
+                    <td>SmolLM-2-1.7B</td>
+                    <td><span class="badge badge-warn">Degraded</span></td>
+                    <td>2k</td>
+                    <td>190</td>
+                    <td>11.2ms</td>
+                    <td>77.5</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <footer style="padding: 2rem 5%; text-align: center; color: var(--text-dim); font-size: 0.8rem; border-top: 1px solid var(--border-color);">
+        LocalBench Studio v1.0.2 • Local-Only Execution • No Data Leakage
+    </footer>
+
+    <script>
+        // Initialisierung der KPIs (Simulation)
+        setInterval(() => {
+            const throughput = Math.floor(Math.random() * 100) + 150;
+            const latency = (Math.random() * 20).toFixed(1);
+            const success = Math.floor(Math.random() * 5) + 95;
+            
+            document.getElementById('kpi-throughput').innerText = throughput + ' tok/s';
+            document.getElementById('kpi-latency').innerText = latency + ' ms';
+            document.getElementById('kpi-success').innerText = success + ' %';
+        }, 2000);
+
+        // Sortierlogik
+        let sortState = {
+            col: 0,
+            ascending: true
+        };
+
+        function sortTable(colIndex) {
+            const table = document.getElementById("benchmarkTable");
+            const tbody = table.querySelector("tbody");
+            const rows = Array.from(tbody.rows);
+            
+            // Richtung umkehren, wenn gleiche Spalte erneut geklickt wird
+            if (sortState.col === colIndex) {
+                sortState.ascending = !sortState.ascending;
+            } else {
+                sortState.col = colIndex;
+                sortState.ascending = true;
+            }
+
+            rows.sort((a, b) => {
+                const cellA = a.cells[colIndex].innerText.trim();
+                const cellB = b.cells[colIndex].innerText.trim();
+
+                let comparison = 0;
+                if (/^\d+(\.\d+)?$/.test(cellA) && /^\d+(\.\d+)?$/.test(cellB)) {
+                    comparison = parseFloat(cellA) - parseFloat(cellB);
+                } else {
+                    comparison = cellA.localeCompare(cellB);
+                }
+
+                return sortState.ascending ? comparison : -comparison;
+            });
+
+            // rows neu einfügen in sortierter Reihenfolge
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Filterlogik
+        function filterTable() {
+            const input = document.getElementById("searchInput").value.toLowerCase();
+            const table = document.getElementById("benchmarkTable");
+            const tbody = table.querySelector("tbody");
+            const rows = tbody.rows;
+
+            for (let i = 0; i < rows.length; i++) {
+                const cells = rows[i].cells;
+                let visible = false;
+                
+                for (let j = 0; j < cells.length; j++) {
+                    if (cells[j].innerText.toLowerCase().includes(input)) {
+                        visible = true;
+                        break;
+                    }
+                }
+                rows[i].style.display = visible ? "" : "none";
+            }
+        }
+    </script>
+</body>
+</html>

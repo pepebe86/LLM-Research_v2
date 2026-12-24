@@ -1,0 +1,150 @@
+<svg viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Gradient for Night Sky -->
+    <linearGradient id="nightSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a0a23;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1a1a4d;stop-opacity:1" />
+    </linearGradient>
+
+    <!-- Glow Effect for Hologram and Lights -->
+    <radialGradient id="glowEffect" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#00f2ff;stop-opacity:0.8" />
+      <stop offset="100%" style="stop-color:#00f2ff;stop-opacity:0" />
+    </radialGradient>
+
+    <radialGradient id="lampLight" cx="50%" cy="0%" r="100%">
+      <stop offset="0%" style="stop-color:#ffeb3b;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#ffeb3b;stop-opacity:0" />
+    </radialGradient>
+
+    <!-- Filter for soft bloom -->
+    <filter id="bloom">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- BACKGROUND LAYER -->
+  <g id="background">
+    <rect width="1200" height="750" fill="url(#nightSky)" />
+    
+    <!-- Stars -->
+    <circle cx="100" cy="150" r="1" fill="white" opacity="0.8" />
+    <circle cx="250" cy="80" r="1.5" fill="white" opacity="0.6" />
+    <circle cx="500" cy="120" r="1" fill="white" opacity="0.9" />
+    <circle cx="800" cy="60" r="1.2" fill="white" opacity="0.7" />
+    <circle cx="1100" cy="180" r="1" fill="white" opacity="0.8" />
+    <circle cx="400" cy="40" r="0.8" fill="white" opacity="0.5" />
+    <circle cx="950" cy="110" r="1.4" fill="white" opacity="0.9" />
+    
+    <!-- Moon -->
+    <circle cx="1000" cy="100" r="40" fill="#e0e0e0" opacity="0.9" />
+    <circle cx="985" cy="85" r="35" fill="url(#nightSky)" opacity="0.5" /> <!-- Crater effect -->
+    
+    <!-- Skyline Silhouette -->
+    <path d="M0,750 L0,500 L100,500 L100,420 L200,420 L200,550 L350,550 L350,380 L450,380 L450,480 L600,480 L600,400 L700,400 L700,520 L850,520 L850,350 L950,350 L950,450 L1200,450 L1200,750 Z" fill="#050510" />
+    
+    <!-- Distant Window Lights -->
+    <rect x="360" y="390" width="10" height="10" fill="#ffd700" opacity="0.6" />
+    <rect x="460" y="390" width="10" height="10" fill="#ffd700" opacity="0.4" />
+    <rect x="860" y="360" width="12" height="12" fill="#00f2ff" opacity="0.5" />
+    <rect x="960" y="360" width="10" height="10" fill="#ffd700" opacity="0.7" />
+  </g>
+
+  <!-- MIDGROUND LAYER -->
+  <g id="midground">
+    <!-- The Atelier Window Frame -->
+    <rect x="150" y="100" width="700" height="500" stroke="#2c3e50" stroke-width="15" fill="none" />
+    <line x1="500" y1="100" x2="500" y2="600" stroke="#2c3e50" stroke-width="10" />
+    <line x1="150" y1="350" x2="850" y2="350" stroke="#2c3e50" stroke-width="10" />
+    
+    <!-- Desk Surface -->
+    <rect x="100" y="550" width="900" height="40" fill="#3e2723" />
+    <rect x="100" y="590" width="900" height="10" fill="#281815" />
+    
+    <!-- AI Holographic Core -->
+    <g filter="url(#bloom)">
+      <!-- Base -->
+      <ellipse cx="600" cy="550" rx="60" ry="15" fill="#111" />
+      <rect x="570" y="520" width="60" height="30" rx="5" fill="#212121" stroke="#444" />
+      
+      <!-- The Core Sphere -->
+      <circle cx="600" cy="480" r="50" fill="url(#glowEffect)" opacity="0.6" />
+      <circle cx="600" cy="480" r="30" fill="none" stroke="#00f2ff" stroke-width="2" stroke-dasharray="10,5" opacity="0.8">
+        <animateTransform attributeName="transform" type="rotate" from="0 600 480" to="360 600 480" dur="10s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="600" cy="480" r="10" fill="#00f2ff" />
+      
+      <!-- Floating Data Rings -->
+      <ellipse cx="600" cy="480" rx="70" ry="20" fill="none" stroke="#00f2ff" stroke-width="1" opacity="0.4" />
+      <ellipse cx="600" cy="480" rx="80" ry="30" fill="none" stroke="#00f2ff" stroke-width="1" opacity="0.2" />
+    </g>
+
+    <!-- Monitors / Tablets -->
+    <g transform="translate(200, 400)">
+      <rect x="0" y="0" width="120" height="80" rx="4" fill="#111" stroke="#444" />
+      <rect x="5" y="5" width="110" height="70" fill="#00f2ff" opacity="0.1" />
+      <!-- Code lines -->
+      <rect x="15" y="20" width="40" height="4" fill="#00f2ff" opacity="0.6" />
+      <rect x="15" y="30" width="60" height="4" fill="#00f2ff" opacity="0.4" />
+      <rect x="15" y="40" width="30" height="4" fill="#00f2ff" opacity="0.7" />
+      <rect x="15" y="50" width="50" height="4" fill="#00f2ff" opacity="0.3" />
+    </g>
+
+    <g transform="translate(750, 420)">
+      <rect x="0" y="0" width="100" height="130" rx="4" fill="#111" stroke="#444" />
+      <rect x="5" y="5" width="90" height="120" fill="#00f2ff" opacity="0.1" />
+      <!-- Graph UI -->
+      <polyline points="10,100 30,80 50,90 70,40 90,60" fill="none" stroke="#00f2ff" stroke-width="2" opacity="0.7" />
+      <circle cx="10" cy="100" r="3" fill="#00f2ff" />
+    </g>
+
+    <!-- Cables -->
+    <path d="M600,520 C650,520 650,450 750,450" fill="none" stroke="#333" stroke-width="4" />
+    <path d="M600,520 C550,520 550,460 200,480" fill="none" stroke="#333" stroke-width="4" />
+    <path d="M550,520 C520,560 400,560 300,580" fill="none" stroke="#333" stroke-width="3" />
+  </g>
+
+  <!-- FOREGROUND LAYER -->
+  <g id="foreground">
+    <!-- Desk Lamp -->
+    <g transform="translate(850, 550)">
+      <rect x="0" y="0" width="10" height="100" fill="#444" />
+      <path d="M0,0 L-20,-60 L20,-60 L10,0 Z" fill="#333" />
+      <circle cx="-20" cy="-60" r="15" fill="#ffeb3b" opacity="0.3" filter="url(#bloom)" />
+      <circle cx="-20" cy="-60" r="5" fill="#fff" />
+    </g>
+
+    <!-- Coffee Mug -->
+    <g transform="translate(220, 520)">
+      <path d="M0,0 L10,0 L12,30 L-2,30 Z" fill="#f44336" />
+      <path d="M10,5 C20,5 20,20 10,20" fill="none" stroke="#f44336" stroke-width="4" />
+      <ellipse cx="5" cy="0" rx="5" ry="2" fill="#ffeb3b" />
+      <!-- Steam -->
+      <path d="M2, -10 C-5, -20 10, -30 0, -40" fill="none" stroke="#ddd" stroke-width="2" opacity="0.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Tools / Hardware -->
+    <rect x="400" y="560" width="40" height="10" rx="2" fill="#78909c" /> <!-- Ruler -->
+    <circle cx="450" cy="565" r="5" fill="#bdbdbd" /> <!-- Screw -->
+    <rect x="470" y="555" width="10" height="20" fill="#90a4ae" transform="rotate(45 475 565)" /> <!-- Nanobot -->
+    <circle cx="475" cy="565" r="2" fill="#fff" opacity="0.8" />
+  </g>
+
+  <!-- LIGHT STIMMUNG / ATMOSPHERE LAYER -->
+  <g id="lighting">
+    <!-- Warm light pool from lamp -->
+    <ellipse cx="830" cy="620" rx="200" ry="80" fill="url(#lampLight)" />
+    
+    <!-- Cool light spill from screens -->
+    <path d="M200,400 L320,400 L320,480 L200,480 Z" fill="#00f2ff" opacity="0.05" />
+    <path d="M750,420 L850,420 L850,550 L750,550 Z" fill="#00f2ff" opacity="0.05" />
+    
+    <!-- Vignette for depth -->
+    <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+      <stop offset="60%" style="stop-color:transparent" />
+      <stop offset="100%" style="stop-color:#000;stop-opacity:0.4" />
+    </radialGradient>
+    <rect width="1200" height="750" fill="url(#vignette)" />
+  </g>
+</svg>

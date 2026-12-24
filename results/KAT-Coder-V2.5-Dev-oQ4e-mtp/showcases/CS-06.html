@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNTHWAVE SEQUENCER</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a12;color:#e0e0ff;font-family:'Courier New',monospace;overflow-x:hidden;min-height:100vh}
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.container{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px}
+h1{text-align:center;font-size:2.2em;letter-spacing:8px;color:#ff00ff;text-shadow:0 0 20px #ff00ff,0 0 40px #ff00ff,0 0 80px #8800aa;margin-bottom:6px}
+.subtitle{text-align:center;font-size:.75em;letter-spacing:6px;color:#00ffff;text-shadow:0 0 10px #00ffff;margin-bottom:20px}
+.controls{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:20px;padding:15px;background:rgba(255,0,255,.05);border:1px solid rgba(255,0,255,.2);border-radius:12px}
+#playBtn{width:80px;height:80px;border-radius:50%;border:2px solid #ff00ff;background:radial-gradient(circle at 30% 30%,#ff44ff,#aa00aa);color:#fff;font-size:1.1em;font-family:inherit;cursor:pointer;letter-spacing:2px;text-shadow:0 0 10px #fff;box-shadow:0 0 20px #ff00ff,0 0 40px #ff00ff55;transition:all .15s}
+#playBtn:hover{transform:scale(1.08);box-shadow:0 0 30px #ff00ff,0 0 60px #ff00ff88}
+#playBtn.playing{background:radial-gradient(circle at 30% 30%,#ff4444,#aa0000);box-shadow:0 0 20px #ff0000,0 0 40px #ff000055;border-color:#ff4444}
+.bpm-group{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bpm-group label{font-size:.7em;letter-spacing:3px;color:#00ffff;text-shadow:0 0 8px #00ffff}
+.bpm-group input[type=range]{width:140px;accent-color:#ff00ff;cursor:pointer}
+.bpm-val{font-size:1.4em;color:#ff00ff;text-shadow:0 0 10px #ff00ff;font-weight:bold}
+.oscilloscope{width:100%;height:120px;border:1px solid #ff00ff;border-radius:10px;background:rgba(0,0,0,.6);box-shadow:0 0 15px #ff00ff33,inset 0 0 30px rgba(0,0,0,.5);margin-bottom:20px}
+.section-label{font-size:.7em;letter-spacing:4px;color:#ff00ff;text-shadow:0 0 8px #ff00ff;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.section-label::before,.section-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#ff00ff,transparent)}
+.seq-row{margin-bottom:14px;padding:12px;background:rgba(255,0,255,.03);border:1px solid rgba(255,0,255,.1);border-radius:10px}
+.steps{display:flex;gap:4px}
+.step{flex:1;aspect-ratio:1/1.3;max-height:70px;border-radius:4px;cursor:pointer;border:1px solid rgba(255,0,255,.2);transition:all .1s;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.55em;letter-spacing:1px;position:relative;overflow:hidden}
+.step::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.3);transition:all .1s}
+.step.active{border-color:#00ffff;box-shadow:0 0 10px #00ffff55,inset 0 0 10px rgba(0,255,255,.1)}
+.step.active::before{background:rgba(0,255,255,.15)}
+.step.current{box-shadow:0 0 18px #ff00ff88,inset 0 0 15px rgba(255,0,255,.2)!important;border-color:#ff00ff!important}
+.step-num{position:absolute;top:3px;font-size:.5em;color:rgba(255,0,255,.4);z-index:1}
+.step-label{position:absolute;bottom:3px;font-size:.45em;color:rgba(0,255,255,.5);z-index:1}
+.step-bass.active{border-color:#ff00ff;box-shadow:0 0 10px #ff00ff55,inset 0 0 10px rgba(255,0,255,.15)}
+.step-bass.active::before{background:rgba(255,0,255,.2)}
+.step-bass.current{box-shadow:0 0 18px #00ffff88,inset 0 0 15px rgba(0,255,255,.2)!important;border-color:#00ffff!important}
+.step-kick.active{border-color:#ff4400;box-shadow:0 0 10px #ff440055,inset 0 0 10px rgba(255,68,0,.15)}
+.step-kick.active::before{background:rgba(255,68,0,.2)}
+.step-snare.active{border-color:#ffaa00;box-shadow:0 0 10px #ffaa0055,inset 0 0 10px rgba(255,170,0,.15)}
+.step-snare.active::before{background:rgba(255,170,0,.2)}
+.step-num{color:rgba(255,255,255,.25)}
+.step.current .step-num{color:rgba(255,255,255,.7)}
+.midi-note{font-size:.5em;color:rgba(0,255,255,.6);z-index:1}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div class="container">
+<h1>SYNTHWAVE</h1>
+<div class="subtitle">16-STEP SEQUENCER</div>
+<div class="controls">
+<button id="playBtn">PLAY</button>
+<div class="bpm-group">
+<label>BPM</label>
+<input type="range" id="bpmSlider" min="90" max="140" value="120">
+<div class="bpm-val" id="bpmVal">120</div>
+</div>
+</div>
+<canvas id="oscCanvas" class="oscilloscope"></canvas>
+<div class="section-label">BASSLINE</div>
+<div class="seq-row"><div class="steps" id="bassSteps"></div></div>
+<div class="section-label">ARPEGGIO</div>
+<div class="seq-row"><div class="steps" id="arpSteps"></div></div>
+<div class="section-label">DRUMS</div>
+<div class="seq-row"><div class="steps" id="kickSteps"></div></div>
+<div class="seq-row"><div class="steps" id="snareSteps"></div></div>
+</div>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────
+const STEPS = 16;
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const BASE_OCTAVE = 2;
+
+// ─── STATE ─────────────────────────────────────────────────
+let audioCtx = null;
+let isPlaying = false;
+let currentStep = 0;
+let bpm = 120;
+let nextStepTime = 0;
+let schedulerTimer = null;
+let analyser = null;
+let masterGain = null;
+
+// Sequencer data
+const bassPattern = new Array(STEPS).fill(null);
+const arpPattern = new Array(STEPS).fill(null);
+const kickPattern = new Array(STEPS).fill(false);
+const snarePattern = new Array(STEPS).fill(false);
+
+// Default patterns
+function loadDefaults() {
+  // Bass: E minor feel
+  const bassNotes = [null, 28, null, 31, 28, null, 33, null, 28, null, 31, 28, null, 33, 36, null];
+  for (let i = 0; i < STEPS; i++) bassPattern[i] = bassNotes[i];
+
+  // Arp: Em arpeggio
+  const arpNotes = [48, null, 52, null, 55, null, 52, null, 48, null, 55, null, 52, null, 48, null];
+  for (let i = 0; i < STEPS; i++) arpPattern[i] = arpNotes[i];
+
+  // Drums
+  for (let i = 0; i < STEPS; i++) {
+    kickPattern[i] = (i === 0 || i === 4 || i === 8 || i === 12);
+    snarePattern[i] = (i === 4 || i === 12);
+  }
+}
+loadDefaults();
+
+// ─── AUDIO ENGINE ──────────────────────────────────────────
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.55;
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+  masterGain.connect(analyser);
+  analyser.connect(audioCtx.destination);
+}
+
+function midiToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+function playKick(time) {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(160, time);
+  osc.frequency.exponentialRampToValueAtTime(35, time + 0.12);
+  gain.gain.setValueAtTime(1.0, time);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + 0.4);
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start(time);
+  osc.stop(time + 0.4);
+}
+
+function playSnare(time) {
+  // Noise burst
+  const bufLen = audioCtx.sampleRate * 0.15;
+  const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1);
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buf;
+  const noiseGain = audioCtx.createGain();
+  const noiseFilter = audioCtx.createBiquadFilter();
+  noiseFilter.type = 'highpass';
+  noiseFilter.frequency.value = 1000;
+  noiseGain.gain.setValueAtTime(0.7, time);
+  noiseGain.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+  noise.connect(noiseFilter);
+  noiseFilter.connect(noiseGain);
+  noiseGain.connect(masterGain);
+  noise.start(time);
+  noise.stop(time + 0.15);
+  // Body
+  const osc = audioCtx.createOscillator();
+  const oscGain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(200, time);
+  osc.frequency.exponentialRampToValueAtTime(80, time + 0.08);
+  oscGain.gain.setValueAtTime(0.6, time);
+  oscGain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+  osc.connect(oscGain);
+  oscGain.connect(masterGain);
+  osc.start(time);
+  osc.stop(time + 0.1);
+}
+
+function playBass(time, midi) {
+  const freq = midiToFreq(midi);
+  const osc = audioCtx.createOscillator();
+  const osc2 = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+  osc.type = 'sawtooth';
+  osc2.type = 'square';
+  osc.frequency.value = freq;
+  osc2.frequency.value = freq * 1.005;
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(800, time);
+  filter.frequency.exponentialRampToValueAtTime(200, time + 0.18);
+  filter.Q.value = 6;
+  gain.gain.setValueAtTime(0.35, time);
+  gain.gain.setValueAtTime(0.35, time + 0.06);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+  osc.connect(filter);
+  osc2.connect(filter);
+  filter.connect(gain);
+  gain.connect(masterGain);
+  osc.start(time);
+  osc.stop(time + 0.25);
+  osc2.start(time);
+  osc2.stop(time + 0.25);
+}
+
+function playArp(time, midi) {
+  const freq = midiToFreq(midi);
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+  osc.type = 'triangle';
+  osc.frequency.value = freq;
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(3000, time);
+  filter.frequency.exponentialRampToValueAtTime(800, time + 0.12);
+  filter.Q.value = 2;
+  gain.gain.setValueAtTime(0.18, time);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + 0.14);
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(masterGain);
+  osc.start(time);
+  osc.stop(time + 0.15);
+}
+
+// ─── SCHEDULER ─────────────────────────────────────────────
+function scheduleStep(step, time) {
+  if (kickPattern[step]) playKick(time);
+  if (snarePattern[step]) playSnare(time);
+  if (bassPattern[step] !== null) playBass(time, bassPattern[step]);
+  if (arpPattern[step] !== null) playArp(time, arpPattern[step]);
+}
+
+function scheduler() {
+  const stepDur = 60 / bpm / 4;
+  while (nextStepTime < audioCtx.currentTime + 0.12) {
+    scheduleStep(currentStep, nextStepTime);
+    // Visual update
+    const s = currentStep;
+    setTimeout(() => highlightStep(s), Math.max(0, (nextStepTime - audioCtx.currentTime) * 1000));
+    currentStep = (currentStep + 1) % STEPS;
+    nextStepTime += stepDur;
+  }
+}
+
+function startPlayback() {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  currentStep = 0;
+  nextStepTime = audioCtx.currentTime;
+  schedulerTimer = setInterval(scheduler, 25);
+  isPlaying = true;
+  document.getElementById('playBtn').textContent = 'STOP';
+  document.getElementById('playBtn').classList.add('playing');
+}
+
+function stopPlayback() {
+  clearInterval(schedulerTimer);
+  isPlaying = false;
+  currentStep = 0;
+  document.getElementById('playBtn').textContent = 'PLAY';
+  document.getElementById('playBtn').classList.remove('playing');
+  clearHighlight();
+}
+
+function highlightStep(step) {
+  clearHighlight();
+  document.querySelectorAll('.step').forEach(el => {
+    if (parseInt(el.dataset.step) === step) el.classList.add('current');
+  });
+}
+
+function clearHighlight() {
+  document.querySelectorAll('.step.current').forEach(el => el.classList.remove('current'));
+}
+
+// ─── UI BUILD ──────────────────────────────────────────────
+function buildStepRow(containerId, pattern, cls) {
+  const container = document.getElementById(containerId);
+  for (let i = 0; i < STEPS; i++) {
+    const div = document.createElement('div');
+    div.className = 'step ' + cls;
+    div.dataset.step = i;
+    if (pattern[i] !== null && pattern[i] !== false) {
+      div.classList.add('active');
+      const noteEl = document.createElement('span');
+      noteEl.className = 'midi-note';
+      const midi = pattern[i];
+      const name = NOTE_NAMES[midi % 12] + Math.floor(midi / 12 - 1);
+      noteEl.textContent = name;
+      div.appendChild(noteEl);
+    }
+    const numEl = document.createElement('span');
+    numEl.className = 'step-num';
+    numEl.textContent = i + 1;
+    div.appendChild(numEl);
+    const lbl = document.createElement('span');
+    lbl.className = 'step-label';
+    lbl.textContent = cls === 'step-bass' ? 'B' : cls === 'step-kick' ? 'K' : 'S';
+    div.appendChild(lbl);
+    div.addEventListener('click', () => {
+      if (pattern[i] !== null && pattern[i] !== false) {
+        pattern[i] = null;
+        div.classList.remove('active');
+        const ne = div.querySelector('.midi-note');
+        if (ne) ne.remove();
+      } else {
+        if (cls === 'step-kick') { pattern[i] = true; div.classList.add('active'); }
+        else if (cls === 'step-snare') { pattern[i] = true; div.classList.add('active'); }
+        else {
+          // Cycle through a scale
+          const scale = [28,31,33,36,38,40,43,45,48];
+          const cur = pattern[i];
+          const idx = scale.indexOf(cur);
+          pattern[i] = scale[(idx + 1) % scale.length];
+          div.classList.add('active');
+          const noteEl = document.createElement('span');
+          noteEl.className = 'midi-note';
+          const name = NOTE_NAMES[pattern[i] % 12] + Math.floor(pattern[i] / 12 - 1);
+          noteEl.textContent = name;
+          div.appendChild(noteEl);
+        }
+      }
+    });
+    container.appendChild(div);
+  }
+}
+
+buildStepRow('bassSteps', bassPattern, 'step-bass');
+buildStepRow('arpSteps', arpPattern, 'step-arp');
+buildStepRow('kickSteps', kickPattern, 'step-kick');
+buildStepRow('snareSteps', snarePattern, 'step-snare');
+
+document.getElementById('playBtn').addEventListener('click', () => {
+  if (isPlaying) stopPlayback(); else startPlayback();
+});
+
+const bpmSlider = document.getElementById('bpmSlider');
+const bpmVal = document.getElementById('bpmVal');
+bpmSlider.addEventListener('input', () => {
+  bpm = parseInt(bpmSlider.value);
+  bpmVal.textContent = bpm;
+});
+
+// ─── OSCILLOSCOPE ──────────────────────────────────────────
+const oscCanvas = document.getElementById('oscCanvas');
+const oscCtx = oscCanvas.getContext('2d');
+
+function resizeOsc() {
+  oscCanvas.width = oscCanvas.offsetWidth * devicePixelRatio;
+  oscCanvas.height = oscCanvas.offsetHeight * devicePixelRatio;
+  oscCtx.scale(devicePixelRatio, devicePixelRatio);
+}
+resizeOsc();
+window.addEventListener('resize', () => {
+  oscCtx.setTransform(1,0,0,1,0,0);
+  resizeOsc();
+  resizeBg();
+});
+
+function drawOscilloscope() {
+  const w = oscCanvas.offsetWidth;
+  const h = oscCanvas.offsetHeight;
+  oscCtx.setTransform(1,0,0,1,0,0);
+  oscCtx.scale(devicePixelRatio, devicePixelRatio);
+
+  oscCtx.fillStyle = 'rgba(5,5,18,0.3)';
+  oscCtx.fillRect(0, 0, w, h);
+
+  if (!analyser) {
+    requestAnimationFrame(drawOscilloscope);
+    return;
+  }
+
+  const bufLen = analyser.frequencyBinCount;
+  const dataArray = new Uint8Array(bufLen);
+  analyser.getByteTimeDomainData(dataArray);
+
+  // Grid lines
+  oscCtx.strokeStyle = 'rgba(255,0,255,0.08)';
+  oscCtx.lineWidth = 1;
+  for (let y = 0; y < h; y += h / 4) {
+    oscCtx.beginPath();
+    oscCtx.moveTo(0, y);
+    oscCtx.lineTo(w, y);
+    oscCtx.stroke();
+  }
+  for (let x = 0; x < w; x += w / 16) {
+    oscCtx.beginPath();
+    oscCtx.moveTo(x, 0);
+    oscCtx.lineTo(x, h);
+    oscCtx.stroke();
+  }
+
+  // Center line
+  oscCtx.strokeStyle = 'rgba(0,255,255,0.15)';
+  oscCtx.beginPath();
+  oscCtx.moveTo(0, h / 2);
+  oscCtx.lineTo(w, h / 2);
+  oscCtx.stroke();
+
+  // Waveform
+  oscCtx.lineWidth = 2;
+  oscCtx.strokeStyle = '#00ffff';
+  oscCtx.shadowColor = '#00ffff';
+  oscCtx.shadowBlur = 8;
+  oscCtx.beginPath();
+  const sliceWidth = w / bufLen;
+  let x = 0;
+  for (let i = 0; i < bufLen; i++) {
+    const v = dataArray[i] / 128.0;
+    const y = (v * h) / 2;
+    if (i === 0) oscCtx.moveTo(x, y);
+    else oscCtx.lineTo(x, y);
+    x += sliceWidth;
+  }
+  oscCtx.stroke();
+  oscCtx.shadowBlur = 0;
+
+  // Second thinner pass for glow
+  oscCtx.lineWidth = 1;
+  oscCtx.strokeStyle = 'rgba(255,0,255,0.4)';
+  oscCtx.beginPath();
+  x = 0;
+  for (let i = 0; i < bufLen; i++) {
+    const v = dataArray[i] / 128.0;
+    const y = (v * h) / 2;
+    if (i === 0) oscCtx.moveTo(x, y);
+    else oscCtx.lineTo(x, y);
+    x += sliceWidth;
+  }
+  oscCtx.stroke();
+
+  requestAnimationFrame(drawOscilloscope);
+}
+drawOscilloscope();
+
+// ─── BACKGROUND GRID ───────────────────────────────────────
+const bgCanvas = document.getElementById('bgCanvas');
+const bgCtx = bgCanvas.getContext('2d');
+
+function resizeBg() {
+  bgCanvas.width = window.innerWidth * devicePixelRatio;
+  bgCanvas.height = window.innerHeight * devicePixelRatio;
+  bgCtx.scale(devicePixelRatio, devicePixelRatio);
+}
+resizeBg();
+
+function drawBackground() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  bgCtx.setTransform(1,0,0,1,0,0);
+  bgCtx.scale(devicePixelRatio, devicePixelRatio);
+
+  // Gradient sky
+  const grad = bgCtx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#0a0a1a');
+  grad.addColorStop(0.5, '#12081e');
+  grad.addColorStop(1, '#1a0a2e');
+  bgCtx.fillStyle = grad;
+  bgCtx.fillRect(0, 0, w, h);
+
+  // Stars
+  const t = Date.now() * 0.0003;
+  for (let i = 0; i < 60; i++) {
+    const sx = ((i * 137.5 + t * 20) % w);
+    const sy = ((i * 97.3) % (h * 0.5));
+    const brightness = 0.3 + 0.3 * Math.sin(t * 3 + i);
+    bgCtx.fillStyle = `rgba(255,180,255,${brightness})`;
+    bgCtx.beginPath();
+    bgCtx.arc(sx, sy, 1, 0, Math.PI * 2);
+    bgCtx.fill();
+  }
+
+  // Sun
+  const sunY = h * 0.38;
+  const sunR = Math.min(w, h) * 0.12;
+  const sunGrad = bgCtx.createRadialGradient(w / 2, sunY, 0, w / 2, sunY, sunR);
+  sunGrad.addColorStop(0, '#ffdd00');
+  sunGrad.addColorStop(0.3, '#ff6600');
+  sunGrad.addColorStop(0.6, '#ff0066');
+  sunGrad.addColorStop(1, 'rgba(255,0,100,0)');
+  bgCtx.fillStyle = sunGrad;
+  bgCtx.beginPath();
+  bgCtx.arc(w / 2, sunY, sunR, 0, Math.PI * 2);
+  bgCtx.fill();
+
+  // Sun stripes
+  bgCtx.save();
+  bgCtx.beginPath();
+  bgCtx.arc(w / 2, sunY, sunR * 0.95, 0, Math.PI * 2);
+  bgCtx.clip();
+  for (let i = 0; i < 8; i++) {
+    const stripeY = sunY + sunR * 0.1 + i * sunR * 0.11;
+    bgCtx.fillStyle = `rgba(18,8,30,${0.3 + i * 0.06})`;
+    bgCtx.fillRect(w / 2 - sunR, stripeY, sunR * 2, 3 + i);
+  }
+  bgCtx.restore();
+
+  // Horizon glow
+  const horizonGrad = bgCtx.createLinearGradient(0, h * 0.55, 0, h);
+  horizonGrad.addColorStop(0, 'rgba(255,0,100,0.15)');
+  horizonGrad.addColorStop(0.5, 'rgba(100,0,255,0.08)');
+  horizonGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  bgCtx.fillStyle = horizonGrad;
+  bgCtx.fillRect(0, h * 0.55, w, h * 0.45);
+
+  // Perspective grid
+  const horizonY = h * 0.58;
+  bgCtx.strokeStyle = 'rgba(255,0,255,0.25)';
+  bgCtx.lineWidth = 1;
+
+  // Vertical perspective lines
+  const vanishX = w / 2;
+  for (let i = -12; i <= 12; i++) {
+    const x = vanishX + i * w * 0.07;
+    bgCtx.beginPath();
+    bgCtx.moveTo(vanishX, horizonY);
+    bgCtx.lineTo(x, h);
+    bgCtx.stroke();
+  }
+
+  // Horizontal lines
+  for (let i = 0; i < 20; i++) {
+    const t = i / 20;
+    const y = horizonY + (h - horizonY) * Math.pow(t, 0.7);
+    const alpha = 0.1 + t * 0.3;
+    bgCtx.strokeStyle = `rgba(255,0,255,${alpha})`;
+    bgCtx.beginPath();
+    bgCtx.moveTo(0, y);
+    bgCtx.lineTo(w, y);
+    bgCtx.stroke();
+  }
+
+  // Ground reflection glow
+  const groundGrad = bgCtx.createLinearGradient(0, horizonY, 0, h);
+  groundGrad.addColorStop(0, 'rgba(255,0,255,0.05)');
+  groundGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  bgCtx.fillStyle = groundGrad;
+  bgCtx.fillRect(0, horizonY, w, h - horizonY);
+
+  requestAnimationFrame(drawBackground);
+}
+drawBackground();
+</script>
+</body>
+</html>

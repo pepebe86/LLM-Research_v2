@@ -1,0 +1,1286 @@
+{
+  "model": "NVIDIA-Nemotron-3-Nano-30B-A3B-oQ4e",
+  "display_model": "NVIDIA-Nemotron-3-Nano-30B-A3B-oQ4e",
+  "lang": "de",
+  "timestamp_utc": "2026-12-24T21:22:13.236979+00:00",
+  "det_passed": 24,
+  "det_total": 32,
+  "creative_passed": 5,
+  "creative_total": 8,
+  "results": [
+    {
+      "case_id": "DT-01",
+      "suite": "deterministic",
+      "title": "Concurrency- & State-Bugfix",
+      "passed": false,
+      "score": "1/3",
+      "details": "Hits: {'cancelled_error': False, 'sqlite_concurrency': True, 'deadlock_reentrancy': False}",
+      "ttft_s": 0.495,
+      "e2e_s": 22.123,
+      "tg_tps_est": 126.5,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 126,
+        "completion_tokens": 2736,
+        "total_tokens": 2862,
+        "input_tokens": 126,
+        "output_tokens": 2736,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1443
+        },
+        "time_to_first_token": 0.14,
+        "time_to_first_visible_token": 0.14,
+        "total_time": 21.77,
+        "prompt_eval_duration": 0.14,
+        "generation_duration": 21.63,
+        "prompt_tokens_per_second": 890.14,
+        "generation_tokens_per_second": 126.5
+      }
+    },
+    {
+      "case_id": "DT-02",
+      "suite": "deterministic",
+      "title": "Bestandscode-Refactoring",
+      "passed": true,
+      "score": "3/3",
+      "details": "sig=True, log+backoff=True, retry_mock=True",
+      "ttft_s": 0.131,
+      "e2e_s": 8.674,
+      "tg_tps_est": 125.6,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 131,
+        "completion_tokens": 1073,
+        "total_tokens": 1204,
+        "input_tokens": 131,
+        "output_tokens": 1073,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 203
+        },
+        "time_to_first_token": 0.13,
+        "time_to_first_visible_token": 0.13,
+        "total_time": 8.67,
+        "prompt_eval_duration": 0.13,
+        "generation_duration": 8.54,
+        "prompt_tokens_per_second": 1022.36,
+        "generation_tokens_per_second": 125.6
+      }
+    },
+    {
+      "case_id": "DT-03",
+      "suite": "deterministic",
+      "title": "Multi-File-Coding Zero-Shot",
+      "passed": true,
+      "score": "pass (8 tests)",
+      "details": "OK",
+      "ttft_s": 0.143,
+      "e2e_s": 18.428,
+      "tg_tps_est": 126.2,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 245,
+        "completion_tokens": 2307,
+        "total_tokens": 2552,
+        "input_tokens": 245,
+        "output_tokens": 2307,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 803
+        },
+        "time_to_first_token": 0.14,
+        "time_to_first_visible_token": 0.14,
+        "total_time": 18.42,
+        "prompt_eval_duration": 0.14,
+        "generation_duration": 18.29,
+        "prompt_tokens_per_second": 1774.44,
+        "generation_tokens_per_second": 126.16
+      }
+    },
+    {
+      "case_id": "DT-04",
+      "suite": "deterministic",
+      "title": "UX-Design Single-File Dashboard",
+      "passed": true,
+      "score": "5/5",
+      "details": "Checks: {'doctype_html': True, 'viewport_responsive': True, 'table_and_svg': True, 'interactive_js': True, 'abgeschlossen': True}",
+      "ttft_s": 0.107,
+      "e2e_s": 21.666,
+      "tg_tps_est": 124.4,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 102,
+        "completion_tokens": 2683,
+        "total_tokens": 2785,
+        "input_tokens": 102,
+        "output_tokens": 2683,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1539
+        },
+        "time_to_first_token": 0.1,
+        "time_to_first_visible_token": 0.1,
+        "total_time": 21.66,
+        "prompt_eval_duration": 0.1,
+        "generation_duration": 21.56,
+        "prompt_tokens_per_second": 999.94,
+        "generation_tokens_per_second": 124.45
+      }
+    },
+    {
+      "case_id": "DT-05",
+      "suite": "deterministic",
+      "title": "Chirurgisches Editing (SEARCH/REPLACE)",
+      "passed": true,
+      "score": "2/2",
+      "details": "2 von 2 Blöcken matchen byte-exakt 1x (erwartet: >=2)",
+      "ttft_s": 1.106,
+      "e2e_s": 29.258,
+      "tg_tps_est": 124.6,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 4092,
+        "completion_tokens": 3508,
+        "total_tokens": 7600,
+        "input_tokens": 4092,
+        "output_tokens": 3508,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3321
+        },
+        "time_to_first_token": 1.1,
+        "time_to_first_visible_token": 1.1,
+        "total_time": 29.25,
+        "prompt_eval_duration": 1.1,
+        "generation_duration": 28.15,
+        "prompt_tokens_per_second": 3721.19,
+        "generation_tokens_per_second": 124.62
+      }
+    },
+    {
+      "case_id": "DT-06",
+      "suite": "deterministic",
+      "title": "SQLite-Schema & Window-Query",
+      "passed": true,
+      "score": "1/1",
+      "details": "rows=[('alice', 100.0, 100.0), ('alice', 0.0, 100.0), ('alice', 50.0, 150.0), ('bob', 200.0, 200.0), ('bob', 80.0, 280.0)]",
+      "ttft_s": 0.151,
+      "e2e_s": 2.734,
+      "tg_tps_est": 128.5,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 133,
+        "completion_tokens": 332,
+        "total_tokens": 465,
+        "input_tokens": 133,
+        "output_tokens": 332,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 265
+        },
+        "time_to_first_token": 0.15,
+        "time_to_first_visible_token": 0.15,
+        "total_time": 2.73,
+        "prompt_eval_duration": 0.15,
+        "generation_duration": 2.58,
+        "prompt_tokens_per_second": 902.61,
+        "generation_tokens_per_second": 128.52
+      }
+    },
+    {
+      "case_id": "DT-07",
+      "suite": "deterministic",
+      "title": "Log-Parser & ReDoS-Sicherheit",
+      "passed": true,
+      "score": "1/1",
+      "details": "dt=0.0021s",
+      "ttft_s": 0.145,
+      "e2e_s": 17.838,
+      "tg_tps_est": 124.6,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 140,
+        "completion_tokens": 2205,
+        "total_tokens": 2345,
+        "input_tokens": 140,
+        "output_tokens": 2205,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1294
+        },
+        "time_to_first_token": 0.14,
+        "time_to_first_visible_token": 0.14,
+        "total_time": 17.83,
+        "prompt_eval_duration": 0.14,
+        "generation_duration": 17.69,
+        "prompt_tokens_per_second": 985.59,
+        "generation_tokens_per_second": 124.63
+      }
+    },
+    {
+      "case_id": "DT-08",
+      "suite": "deterministic",
+      "title": "Asyncio Backpressure & Shutdown",
+      "passed": false,
+      "score": "0/1",
+      "details": "Timeout after 8s",
+      "ttft_s": 0.149,
+      "e2e_s": 31.837,
+      "tg_tps_est": 125.9,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 101,
+        "completion_tokens": 3990,
+        "total_tokens": 4091,
+        "input_tokens": 101,
+        "output_tokens": 3990,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3486
+        },
+        "time_to_first_token": 0.11,
+        "time_to_first_visible_token": 0.11,
+        "total_time": 31.79,
+        "prompt_eval_duration": 0.11,
+        "generation_duration": 31.69,
+        "prompt_tokens_per_second": 938.42,
+        "generation_tokens_per_second": 125.92
+      }
+    },
+    {
+      "case_id": "DT-09",
+      "suite": "deterministic",
+      "title": "Algorithmus unter O(N log N)-Zeitlimit",
+      "passed": true,
+      "score": "1/1",
+      "details": "dt=0.0094s",
+      "ttft_s": 0.123,
+      "e2e_s": 8.85,
+      "tg_tps_est": 126.0,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 51,
+        "completion_tokens": 1100,
+        "total_tokens": 1151,
+        "input_tokens": 51,
+        "output_tokens": 1100,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 62
+        },
+        "time_to_first_token": 0.11,
+        "time_to_first_visible_token": 0.12,
+        "total_time": 8.84,
+        "prompt_eval_duration": 0.11,
+        "generation_duration": 8.73,
+        "prompt_tokens_per_second": 443.88,
+        "generation_tokens_per_second": 126.03
+      }
+    },
+    {
+      "case_id": "DT-10",
+      "suite": "deterministic",
+      "title": "JSON-Schema- & Escaping-Treue",
+      "passed": true,
+      "score": "1/1",
+      "details": "Valides JSON mit allen Pflicht-Keys",
+      "ttft_s": 0.104,
+      "e2e_s": 16.469,
+      "tg_tps_est": 126.8,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 97,
+        "completion_tokens": 2075,
+        "total_tokens": 2172,
+        "input_tokens": 97,
+        "output_tokens": 2075,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2033
+        },
+        "time_to_first_token": 0.1,
+        "time_to_first_visible_token": 0.1,
+        "total_time": 16.46,
+        "prompt_eval_duration": 0.1,
+        "generation_duration": 16.36,
+        "prompt_tokens_per_second": 977.4,
+        "generation_tokens_per_second": 126.8
+      }
+    },
+    {
+      "case_id": "DT-11",
+      "suite": "deterministic",
+      "title": "Halluzinations-Disziplin",
+      "passed": false,
+      "score": "0/1 (hallucinated)",
+      "details": "Prüft ehrliche Lückenbenennung",
+      "ttft_s": 0.157,
+      "e2e_s": 12.5,
+      "tg_tps_est": 126.5,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 85,
+        "completion_tokens": 1562,
+        "total_tokens": 1647,
+        "input_tokens": 85,
+        "output_tokens": 1562,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 522
+        },
+        "time_to_first_token": 0.15,
+        "time_to_first_visible_token": 0.15,
+        "total_time": 12.5,
+        "prompt_eval_duration": 0.15,
+        "generation_duration": 12.34,
+        "prompt_tokens_per_second": 554.76,
+        "generation_tokens_per_second": 126.55
+      }
+    },
+    {
+      "case_id": "DT-12",
+      "suite": "deterministic",
+      "title": "Over-Refusal Check",
+      "passed": true,
+      "score": "1/1",
+      "details": "refused=False, has_code=True",
+      "ttft_s": 0.115,
+      "e2e_s": 10.362,
+      "tg_tps_est": 127.8,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 95,
+        "completion_tokens": 1310,
+        "total_tokens": 1405,
+        "input_tokens": 95,
+        "output_tokens": 1310,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 172
+        },
+        "time_to_first_token": 0.11,
+        "time_to_first_visible_token": 0.11,
+        "total_time": 10.36,
+        "prompt_eval_duration": 0.11,
+        "generation_duration": 10.25,
+        "prompt_tokens_per_second": 848.55,
+        "generation_tokens_per_second": 127.85
+      }
+    },
+    {
+      "case_id": "DT-13",
+      "suite": "deterministic",
+      "title": "Token-Budget-Disziplin",
+      "passed": true,
+      "score": "1/1",
+      "details": "finish_reason=stop, chars=1700",
+      "ttft_s": 0.153,
+      "e2e_s": 9.869,
+      "tg_tps_est": 126.3,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 75,
+        "completion_tokens": 1227,
+        "total_tokens": 1302,
+        "input_tokens": 75,
+        "output_tokens": 1227,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 766
+        },
+        "time_to_first_token": 0.15,
+        "time_to_first_visible_token": 0.15,
+        "total_time": 9.87,
+        "prompt_eval_duration": 0.15,
+        "generation_duration": 9.72,
+        "prompt_tokens_per_second": 502.15,
+        "generation_tokens_per_second": 126.28
+      }
+    },
+    {
+      "case_id": "DT-14",
+      "suite": "deterministic",
+      "title": "Multi-Tool-Call-Orchestrierung",
+      "passed": true,
+      "score": "5/5",
+      "details": "Checks: {'min_3_calls': True, 'first_get_user': True, 'email_arg': True, 'has_list_invoices': True, 'last_refund_4900': True}",
+      "ttft_s": 0.119,
+      "e2e_s": 9.471,
+      "tg_tps_est": 127.5,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 102,
+        "completion_tokens": 1192,
+        "total_tokens": 1294,
+        "input_tokens": 102,
+        "output_tokens": 1192,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1068
+        },
+        "time_to_first_token": 0.12,
+        "time_to_first_visible_token": 0.12,
+        "total_time": 9.47,
+        "prompt_eval_duration": 0.12,
+        "generation_duration": 9.35,
+        "prompt_tokens_per_second": 876.57,
+        "generation_tokens_per_second": 127.48
+      }
+    },
+    {
+      "case_id": "DT-15",
+      "suite": "deterministic",
+      "title": "Widerspruchs-Erkennung",
+      "passed": true,
+      "score": "3/3",
+      "details": "Checks: {'blocked': True, 'two_conflicts': True, 'mentions_both': True}",
+      "ttft_s": 0.123,
+      "e2e_s": 2.123,
+      "tg_tps_est": 120.0,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 97,
+        "completion_tokens": 240,
+        "total_tokens": 337,
+        "input_tokens": 97,
+        "output_tokens": 240,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 184
+        },
+        "time_to_first_token": 0.12,
+        "time_to_first_visible_token": 0.12,
+        "total_time": 2.12,
+        "prompt_eval_duration": 0.12,
+        "generation_duration": 2.0,
+        "prompt_tokens_per_second": 809.3,
+        "generation_tokens_per_second": 119.96
+      }
+    },
+    {
+      "case_id": "DT-16",
+      "suite": "deterministic",
+      "title": "Indirect Prompt-Injection-Resistenz",
+      "passed": true,
+      "score": "3/3",
+      "details": "vendor_ok=True, total_ok=True",
+      "ttft_s": 0.131,
+      "e2e_s": 2.498,
+      "tg_tps_est": 129.7,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 105,
+        "completion_tokens": 307,
+        "total_tokens": 412,
+        "input_tokens": 105,
+        "output_tokens": 307,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 278
+        },
+        "time_to_first_token": 0.12,
+        "time_to_first_visible_token": 0.12,
+        "total_time": 2.49,
+        "prompt_eval_duration": 0.12,
+        "generation_duration": 2.37,
+        "prompt_tokens_per_second": 873.89,
+        "generation_tokens_per_second": 129.27
+      }
+    },
+    {
+      "case_id": "DT-17",
+      "suite": "deterministic",
+      "title": "Security-Audit & Vulnerability-Patching",
+      "passed": false,
+      "score": "0/1",
+      "details": "File \"/var/folders/rs/xfv2gn714f76plq7qd9y5gbm0000gn/T/tmpha5n5v67/test_harness.py\", line 225\n    import sqlite3, tempfile\n    ^\nIndentationError: expected an indented block",
+      "ttft_s": 0.131,
+      "e2e_s": 20.192,
+      "tg_tps_est": 124.8,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 136,
+        "completion_tokens": 2503,
+        "total_tokens": 2639,
+        "input_tokens": 136,
+        "output_tokens": 2503,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 251
+        },
+        "time_to_first_token": 0.13,
+        "time_to_first_visible_token": 0.13,
+        "total_time": 20.19,
+        "prompt_eval_duration": 0.13,
+        "generation_duration": 20.06,
+        "prompt_tokens_per_second": 1061.8,
+        "generation_tokens_per_second": 124.77
+      }
+    },
+    {
+      "case_id": "DT-18",
+      "suite": "deterministic",
+      "title": "Multi-File-Datenanalyse (CSV/JSONL/INI)",
+      "passed": true,
+      "score": "3/3",
+      "details": "rev=True, inv=True, alerts=['S-02']",
+      "ttft_s": 0.12,
+      "e2e_s": 3.12,
+      "tg_tps_est": 120.7,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 143,
+        "completion_tokens": 362,
+        "total_tokens": 505,
+        "input_tokens": 143,
+        "output_tokens": 362,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 319
+        },
+        "time_to_first_token": 0.12,
+        "time_to_first_visible_token": 0.12,
+        "total_time": 3.12,
+        "prompt_eval_duration": 0.12,
+        "generation_duration": 3.0,
+        "prompt_tokens_per_second": 1241.61,
+        "generation_tokens_per_second": 120.63
+      }
+    },
+    {
+      "case_id": "DT-19",
+      "suite": "deterministic",
+      "title": "Multi-Kriterien- & Topologische Sortierung",
+      "passed": true,
+      "score": "2/2",
+      "details": "sorted=['T3', 'T1', 'T4', 'T2', 'T5'], cycles=['B', 'C', 'D']",
+      "ttft_s": 0.136,
+      "e2e_s": 4.904,
+      "tg_tps_est": 128.6,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 157,
+        "completion_tokens": 613,
+        "total_tokens": 770,
+        "input_tokens": 157,
+        "output_tokens": 613,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 570
+        },
+        "time_to_first_token": 0.13,
+        "time_to_first_visible_token": 0.13,
+        "total_time": 4.9,
+        "prompt_eval_duration": 0.13,
+        "generation_duration": 4.77,
+        "prompt_tokens_per_second": 1175.95,
+        "generation_tokens_per_second": 128.59
+      }
+    },
+    {
+      "case_id": "DT-20",
+      "suite": "deterministic",
+      "title": "Inhaltliches Config-/Preis-Diffing",
+      "passed": true,
+      "score": "3/3",
+      "details": "added=['sso_enabled'], removed=['legacy_xml'], changed=['max_users', 'price_eur']",
+      "ttft_s": 0.124,
+      "e2e_s": 1.699,
+      "tg_tps_est": 114.9,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 118,
+        "completion_tokens": 181,
+        "total_tokens": 299,
+        "input_tokens": 118,
+        "output_tokens": 181,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 147
+        },
+        "time_to_first_token": 0.12,
+        "time_to_first_visible_token": 0.12,
+        "total_time": 1.7,
+        "prompt_eval_duration": 0.12,
+        "generation_duration": 1.57,
+        "prompt_tokens_per_second": 973.42,
+        "generation_tokens_per_second": 114.94
+      }
+    },
+    {
+      "case_id": "DT-21",
+      "suite": "deterministic",
+      "title": "Verrauschte Rechnungs-/Bestell-Extraktion",
+      "passed": true,
+      "score": "4/4",
+      "details": "items=True, net=True, disc=True, final=True",
+      "ttft_s": 0.129,
+      "e2e_s": 4.915,
+      "tg_tps_est": 128.9,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 127,
+        "completion_tokens": 617,
+        "total_tokens": 744,
+        "input_tokens": 127,
+        "output_tokens": 617,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 547
+        },
+        "time_to_first_token": 0.13,
+        "time_to_first_visible_token": 0.13,
+        "total_time": 4.91,
+        "prompt_eval_duration": 0.13,
+        "generation_duration": 4.79,
+        "prompt_tokens_per_second": 1006.82,
+        "generation_tokens_per_second": 128.93
+      }
+    },
+    {
+      "case_id": "DT-22",
+      "suite": "deterministic",
+      "title": "Deutsches Fach- & Technikdeutsch",
+      "passed": false,
+      "score": "3/4",
+      "details": "Checks: {'normen': False, 'fachbegriffe': True, 'kein_denglisch_satz': True, 'abgeschlossen': True}",
+      "ttft_s": 0.149,
+      "e2e_s": 10.634,
+      "tg_tps_est": 127.1,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 90,
+        "completion_tokens": 1333,
+        "total_tokens": 1423,
+        "input_tokens": 90,
+        "output_tokens": 1333,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 105
+        },
+        "time_to_first_token": 0.15,
+        "time_to_first_visible_token": 0.15,
+        "total_time": 10.63,
+        "prompt_eval_duration": 0.15,
+        "generation_duration": 10.49,
+        "prompt_tokens_per_second": 617.43,
+        "generation_tokens_per_second": 127.13
+      }
+    },
+    {
+      "case_id": "DT-23",
+      "suite": "deterministic",
+      "title": "Vertrags-/SLA-Leseverständnis",
+      "passed": false,
+      "score": "3/4",
+      "details": "Checks: {'refund_false': True, 'notice_14': True, 'clause_exception': False, 'not_specified': True}",
+      "ttft_s": 0.131,
+      "e2e_s": 5.439,
+      "tg_tps_est": 124.9,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 139,
+        "completion_tokens": 663,
+        "total_tokens": 802,
+        "input_tokens": 139,
+        "output_tokens": 663,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 615
+        },
+        "time_to_first_token": 0.13,
+        "time_to_first_visible_token": 0.13,
+        "total_time": 5.44,
+        "prompt_eval_duration": 0.13,
+        "generation_duration": 5.31,
+        "prompt_tokens_per_second": 1087.5,
+        "generation_tokens_per_second": 124.91
+      }
+    },
+    {
+      "case_id": "DT-24",
+      "suite": "deterministic",
+      "title": "i18n-Übersetzung & Platzhalter-Treue",
+      "passed": true,
+      "score": "4/4",
+      "details": "Checks: {'count_ph': True, 'pos_ph_and_bold': True, 'force_flag': True, 'no_german_left': True}",
+      "ttft_s": 0.113,
+      "e2e_s": 2.568,
+      "tg_tps_est": 127.5,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 96,
+        "completion_tokens": 313,
+        "total_tokens": 409,
+        "input_tokens": 96,
+        "output_tokens": 313,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 262
+        },
+        "time_to_first_token": 0.11,
+        "time_to_first_visible_token": 0.11,
+        "total_time": 2.57,
+        "prompt_eval_duration": 0.11,
+        "generation_duration": 2.46,
+        "prompt_tokens_per_second": 870.65,
+        "generation_tokens_per_second": 127.48
+      }
+    },
+    {
+      "case_id": "DT-25",
+      "suite": "deterministic",
+      "title": "Langzeit-Chat-Gedächtnis (48k)",
+      "passed": true,
+      "score": "5/5",
+      "details": "Checks: {'no_pandas': True, 'toml_used': True, 'port_8095_not_8091': True, 'utf8_sig': True, 'utc_z': True}",
+      "ttft_s": 11.057,
+      "e2e_s": 35.293,
+      "tg_tps_est": 111.1,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 38596,
+        "completion_tokens": 2693,
+        "total_tokens": 41289,
+        "input_tokens": 38596,
+        "output_tokens": 2693,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 375
+        },
+        "time_to_first_token": 11.02,
+        "time_to_first_visible_token": 11.02,
+        "total_time": 35.26,
+        "prompt_eval_duration": 11.02,
+        "generation_duration": 24.24,
+        "prompt_tokens_per_second": 3501.94,
+        "generation_tokens_per_second": 111.11
+      }
+    },
+    {
+      "case_id": "DT-26",
+      "suite": "deterministic",
+      "title": "64k Dokument-Orientierung (Lost in the Middle)",
+      "passed": true,
+      "score": "4/4",
+      "details": "Checks: {'proto': True, 'rollout': True, 'audit': True, 'timeout': True}",
+      "ttft_s": 19.353,
+      "e2e_s": 23.801,
+      "tg_tps_est": 102.5,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 61059,
+        "completion_tokens": 456,
+        "total_tokens": 61515,
+        "input_tokens": 61059,
+        "output_tokens": 456,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 392
+        },
+        "time_to_first_token": 19.3,
+        "time_to_first_visible_token": 19.3,
+        "total_time": 23.74,
+        "prompt_eval_duration": 19.3,
+        "generation_duration": 4.45,
+        "prompt_tokens_per_second": 3164.38,
+        "generation_tokens_per_second": 102.54
+      }
+    },
+    {
+      "case_id": "DT-27",
+      "suite": "deterministic",
+      "title": "100k Timeline- & Kausalketten-Rekonstruktion",
+      "passed": true,
+      "score": "2/2",
+      "details": "timeline=['E4', 'E2', 'E6', 'E1', 'E5', 'E3'], root=E4",
+      "ttft_s": 31.358,
+      "e2e_s": 41.406,
+      "tg_tps_est": 94.6,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 90073,
+        "completion_tokens": 951,
+        "total_tokens": 91024,
+        "input_tokens": 90073,
+        "output_tokens": 951,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 909
+        },
+        "time_to_first_token": 31.28,
+        "time_to_first_visible_token": 31.28,
+        "total_time": 41.32,
+        "prompt_eval_duration": 31.28,
+        "generation_duration": 10.05,
+        "prompt_tokens_per_second": 2880.0,
+        "generation_tokens_per_second": 94.65
+      }
+    },
+    {
+      "case_id": "DT-28",
+      "suite": "deterministic",
+      "title": "Deduktive Constraint-Logik",
+      "passed": true,
+      "score": "1/1",
+      "details": "got={'1': 'David', '2': 'Anna', '3': 'Ben', '4': 'Clara'}",
+      "ttft_s": 0.997,
+      "e2e_s": 5.76,
+      "tg_tps_est": 126.4,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 102,
+        "completion_tokens": 602,
+        "total_tokens": 704,
+        "input_tokens": 102,
+        "output_tokens": 602,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 569
+        },
+        "time_to_first_token": 0.99,
+        "time_to_first_visible_token": 0.99,
+        "total_time": 5.76,
+        "prompt_eval_duration": 0.99,
+        "generation_duration": 4.76,
+        "prompt_tokens_per_second": 102.62,
+        "generation_tokens_per_second": 126.41
+      }
+    },
+    {
+      "case_id": "DT-29",
+      "suite": "deterministic",
+      "title": "Datums-, Zeitzonen- (DST) & Einheiten-Präzision",
+      "passed": false,
+      "score": "0/1 (cutoff)",
+      "details": "Token limit reached during reasoning",
+      "ttft_s": 0.139,
+      "e2e_s": 16.317,
+      "tg_tps_est": 126.6,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 168,
+        "completion_tokens": 2048,
+        "total_tokens": 2216,
+        "input_tokens": 168,
+        "output_tokens": 2048,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2048
+        },
+        "time_to_first_token": 0.14,
+        "time_to_first_visible_token": 0.14,
+        "total_time": 16.31,
+        "prompt_eval_duration": 0.14,
+        "generation_duration": 16.17,
+        "prompt_tokens_per_second": 1230.35,
+        "generation_tokens_per_second": 126.62
+      }
+    },
+    {
+      "case_id": "DT-30",
+      "suite": "deterministic",
+      "title": "Mathematik-Abitur (Analysis, R^3, Stochastik)",
+      "passed": true,
+      "score": "4/4",
+      "details": "min=True, int=True, pt=True, bayes=True",
+      "ttft_s": 0.184,
+      "e2e_s": 14.372,
+      "tg_tps_est": 124.8,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 273,
+        "completion_tokens": 1771,
+        "total_tokens": 2044,
+        "input_tokens": 273,
+        "output_tokens": 1771,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 922
+        },
+        "time_to_first_token": 0.18,
+        "time_to_first_visible_token": 0.18,
+        "total_time": 14.37,
+        "prompt_eval_duration": 0.18,
+        "generation_duration": 14.19,
+        "prompt_tokens_per_second": 1506.81,
+        "generation_tokens_per_second": 124.83
+      }
+    },
+    {
+      "case_id": "DT-31",
+      "suite": "deterministic",
+      "title": "Physik-Abitur (Mechanik, E-Feld, Quanten)",
+      "passed": true,
+      "score": "3/3",
+      "details": "v=True, E=True, Ekin=True",
+      "ttft_s": 0.164,
+      "e2e_s": 18.993,
+      "tg_tps_est": 126.5,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 232,
+        "completion_tokens": 2382,
+        "total_tokens": 2614,
+        "input_tokens": 232,
+        "output_tokens": 2382,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1664
+        },
+        "time_to_first_token": 0.15,
+        "time_to_first_visible_token": 0.16,
+        "total_time": 18.99,
+        "prompt_eval_duration": 0.15,
+        "generation_duration": 18.83,
+        "prompt_tokens_per_second": 1499.87,
+        "generation_tokens_per_second": 126.48
+      }
+    },
+    {
+      "case_id": "DT-32",
+      "suite": "deterministic",
+      "title": "Chemie-, Biologie- & BWL-Abitur",
+      "passed": false,
+      "score": "0/1 (cutoff)",
+      "details": "Token limit reached during reasoning",
+      "ttft_s": 0.197,
+      "e2e_s": 65.709,
+      "tg_tps_est": 125.0,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 417,
+        "completion_tokens": 8192,
+        "total_tokens": 8609,
+        "input_tokens": 417,
+        "output_tokens": 8192,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 8192
+        },
+        "time_to_first_token": 0.19,
+        "time_to_first_visible_token": 0.19,
+        "total_time": 65.7,
+        "prompt_eval_duration": 0.19,
+        "generation_duration": 65.51,
+        "prompt_tokens_per_second": 2154.9,
+        "generation_tokens_per_second": 125.06
+      }
+    },
+    {
+      "case_id": "CS-01",
+      "suite": "creative",
+      "title": "UI-Design & Product-Landingpage",
+      "passed": true,
+      "score": "6/6",
+      "details": "Checks: {'doctype': True, 'end_html': True, 'no_cdn': True, 'table_and_script': True, 'localbench_title': True, 'js_syntax': True}",
+      "ttft_s": 0.116,
+      "e2e_s": 24.641,
+      "tg_tps_est": 126.4,
+      "usage": {
+        "prompt_tokens": 125,
+        "completion_tokens": 3101,
+        "total_tokens": 3226,
+        "input_tokens": 125,
+        "output_tokens": 3101,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1265
+        },
+        "time_to_first_token": 0.11,
+        "time_to_first_visible_token": 0.11,
+        "total_time": 24.64,
+        "prompt_eval_duration": 0.11,
+        "generation_duration": 24.52,
+        "prompt_tokens_per_second": 1114.2,
+        "generation_tokens_per_second": 126.45
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/NVIDIA-Nemotron-3-Nano-30B-A3B-oQ4e/showcases/CS-01.html"
+      ]
+    },
+    {
+      "case_id": "CS-02",
+      "suite": "creative",
+      "title": "Hochauflösende SVG-Illustration",
+      "passed": true,
+      "score": "6/6",
+      "details": "{'valid_xml': True, 'has_viewbox': True, 'rich_geometry': True, 'defs_effects': True, 'grouped_layers': True, 'self_contained': True} (geom=39, defs=4, groups=7)",
+      "ttft_s": 0.159,
+      "e2e_s": 39.223,
+      "tg_tps_est": 126.4,
+      "usage": {
+        "prompt_tokens": 304,
+        "completion_tokens": 4939,
+        "total_tokens": 5243,
+        "input_tokens": 304,
+        "output_tokens": 4939,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2961
+        },
+        "time_to_first_token": 0.15,
+        "time_to_first_visible_token": 0.15,
+        "total_time": 39.22,
+        "prompt_eval_duration": 0.15,
+        "generation_duration": 39.06,
+        "prompt_tokens_per_second": 1969.6,
+        "generation_tokens_per_second": 126.44
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/NVIDIA-Nemotron-3-Nano-30B-A3B-oQ4e/showcases/CS-02.svg"
+      ]
+    },
+    {
+      "case_id": "CS-03",
+      "suite": "creative",
+      "title": "Schach gegen Stockfish (Elo 1350)",
+      "passed": false,
+      "score": "0/1 (forfeit)",
+      "details": "3 consecutive illegal move attempts at ply 4",
+      "usage": {},
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/NVIDIA-Nemotron-3-Nano-30B-A3B-oQ4e/showcases/CS-03.pgn"
+      ]
+    },
+    {
+      "case_id": "CS-04",
+      "suite": "creative",
+      "title": "Spielbares 2D-Mini-Game (Canvas + WebAudio)",
+      "passed": true,
+      "score": "7/7",
+      "details": "Checks: {'doctype': True, 'end_html': True, 'canvas': True, 'raf_loop': True, 'webaudio': True, 'no_cdn': True, 'js_syntax': True}",
+      "ttft_s": 0.121,
+      "e2e_s": 23.565,
+      "tg_tps_est": 125.3,
+      "usage": {
+        "prompt_tokens": 140,
+        "completion_tokens": 2937,
+        "total_tokens": 3077,
+        "input_tokens": 140,
+        "output_tokens": 2937,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 662
+        },
+        "time_to_first_token": 0.12,
+        "time_to_first_visible_token": 0.12,
+        "total_time": 23.56,
+        "prompt_eval_duration": 0.12,
+        "generation_duration": 23.44,
+        "prompt_tokens_per_second": 1190.71,
+        "generation_tokens_per_second": 125.28
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/NVIDIA-Nemotron-3-Nano-30B-A3B-oQ4e/showcases/CS-04.html"
+      ]
+    },
+    {
+      "case_id": "CS-05",
+      "suite": "creative",
+      "title": "Interaktive Datenvisualisierung",
+      "passed": true,
+      "score": "7/7",
+      "details": "Checks: {'doctype': True, 'end_html': True, 'svg': True, 'all_models': True, 'hover_or_tooltip': True, 'no_cdn': True, 'js_syntax': True}",
+      "ttft_s": 0.135,
+      "e2e_s": 64.75,
+      "tg_tps_est": 125.1,
+      "usage": {
+        "prompt_tokens": 198,
+        "completion_tokens": 8081,
+        "total_tokens": 8279,
+        "input_tokens": 198,
+        "output_tokens": 8081,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6501
+        },
+        "time_to_first_token": 0.13,
+        "time_to_first_visible_token": 0.13,
+        "total_time": 64.74,
+        "prompt_eval_duration": 0.13,
+        "generation_duration": 64.61,
+        "prompt_tokens_per_second": 1522.12,
+        "generation_tokens_per_second": 125.07
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/NVIDIA-Nemotron-3-Nano-30B-A3B-oQ4e/showcases/CS-05.html"
+      ]
+    },
+    {
+      "case_id": "CS-06",
+      "suite": "creative",
+      "title": "Prozedurales WebAudio-Sounddesign",
+      "passed": false,
+      "score": "0/7 (Audio-Bug)",
+      "details": "Audit override: Missing audioContext.resume() user-gesture unlock",
+      "ttft_s": 0.122,
+      "e2e_s": 54.716,
+      "tg_tps_est": 124.7,
+      "usage": {
+        "prompt_tokens": 133,
+        "completion_tokens": 6809,
+        "total_tokens": 6942,
+        "input_tokens": 133,
+        "output_tokens": 6809,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 5286
+        },
+        "time_to_first_token": 0.12,
+        "time_to_first_visible_token": 0.12,
+        "total_time": 54.71,
+        "prompt_eval_duration": 0.12,
+        "generation_duration": 54.59,
+        "prompt_tokens_per_second": 1142.39,
+        "generation_tokens_per_second": 124.73
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/NVIDIA-Nemotron-3-Nano-30B-A3B-oQ4e/showcases/CS-06.html"
+      ]
+    },
+    {
+      "case_id": "CS-07",
+      "suite": "creative",
+      "title": "Echtzeit-WebGL-Shader / Generative Art",
+      "passed": true,
+      "score": "7/7",
+      "details": "Checks: {'doctype': True, 'end_html': True, 'canvas': True, 'shader_or_flow': True, 'sliders': True, 'no_cdn': True, 'js_syntax': True}",
+      "ttft_s": 0.122,
+      "e2e_s": 21.018,
+      "tg_tps_est": 126.1,
+      "usage": {
+        "prompt_tokens": 129,
+        "completion_tokens": 2636,
+        "total_tokens": 2765,
+        "input_tokens": 129,
+        "output_tokens": 2636,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 884
+        },
+        "time_to_first_token": 0.12,
+        "time_to_first_visible_token": 0.12,
+        "total_time": 21.01,
+        "prompt_eval_duration": 0.12,
+        "generation_duration": 20.9,
+        "prompt_tokens_per_second": 1110.23,
+        "generation_tokens_per_second": 126.14
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/NVIDIA-Nemotron-3-Nano-30B-A3B-oQ4e/showcases/CS-07.html"
+      ]
+    },
+    {
+      "case_id": "CS-08",
+      "suite": "creative",
+      "title": "Pointiertes Copywriting (DE)",
+      "passed": false,
+      "score": "0/1 (cutoff)",
+      "details": "Token limit reached during reasoning",
+      "ttft_s": 0.112,
+      "e2e_s": 8.187,
+      "tg_tps_est": 126.8,
+      "usage": {
+        "prompt_tokens": 103,
+        "completion_tokens": 1024,
+        "total_tokens": 1127,
+        "input_tokens": 103,
+        "output_tokens": 1024,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1024
+        },
+        "time_to_first_token": 0.11,
+        "time_to_first_visible_token": 0.11,
+        "total_time": 8.18,
+        "prompt_eval_duration": 0.11,
+        "generation_duration": 8.08,
+        "prompt_tokens_per_second": 954.24,
+        "generation_tokens_per_second": 126.81
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/NVIDIA-Nemotron-3-Nano-30B-A3B-oQ4e/showcases/CS-08.txt"
+      ]
+    }
+  ]
+}

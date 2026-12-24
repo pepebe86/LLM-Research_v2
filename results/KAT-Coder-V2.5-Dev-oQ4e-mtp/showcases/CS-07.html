@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emerald Gold Plasma Landscape</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #000; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
+canvas { display: block; width: 100vw; height: 100vh; }
+#ui {
+  position: fixed; top: 20px; right: 20px;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(80,200,140,0.25);
+  border-radius: 12px; padding: 20px 24px;
+  color: #7dcea0; z-index: 10; min-width: 220px;
+  box-shadow: 0 0 30px rgba(0,180,100,0.15);
+}
+#ui h2 { font-size: 14px; color: #f5d76e; margin-bottom: 16px; letter-spacing: 2px; text-transform: uppercase; }
+.ctrl { margin-bottom: 14px; }
+.ctrl label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; color: #a9dfbf; }
+.ctrl label span { color: #f5d76e; font-weight: bold; }
+input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 4px;
+  background: rgba(80,200,140,0.2); border-radius: 2px; outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px;
+  background: radial-gradient(circle, #f5d76e, #b7950b);
+  border-radius: 50%; cursor: pointer;
+  box-shadow: 0 0 8px rgba(245,215,110,0.6);
+}
+input[type=range]::-moz-range-thumb {
+  width: 16px; height: 16px;
+  background: radial-gradient(circle, #f5d76e, #b7950b);
+  border-radius: 50%; cursor: pointer; border: none;
+  box-shadow: 0 0 8px rgba(245,215,110,0.6);
+}
+#fps {
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid rgba(80,200,140,0.15);
+  font-size: 11px; color: #5a9e6f;
+  display: flex; justify-content: space-between;
+}
+#fps .val { color: #f5d76e; font-weight: bold; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <h2>⬡ Plasma Controls</h2>
+  <div class="ctrl">
+    <label>Geschwindigkeit <span id="speedVal">1.00</span></label>
+    <input type="range" id="speed" min="0.1" max="4" step="0.05" value="1">
+  </div>
+  <div class="ctrl">
+    <label>Komplexität <span id="complexVal">3.00</span></label>
+    <input type="range" id="complex" min="1" max="8" step="0.1" value="3">
+  </div>
+  <div class="ctrl">
+    <label>Terrain-Höhe <span id="heightVal">1.50</span></label>
+    <input type="range" id="height" min="0.2" max="5" step="0.05" value="1.5">
+  </div>
+  <div id="fps">
+    <span>FPS</span><span class="val" id="fpsVal">0</span>
+    <span>Draws</span><span class="val" id="drawVal">0</span>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2');
+if (!gl) { alert('WebGL2 required'); throw new Error(); }
+
+/* ── Shader sources ── */
+const vertSrc = `#version 300 es
+in vec2 a_pos;
+void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+
+const fragSrc = `#version 300 es
+precision highp float;
+
+uniform vec2  u_res;
+uniform float u_time;
+uniform float u_speed;
+uniform float u_complex;
+uniform float u_terrainH;
+uniform float u_fps;
+
+out vec4 fragColor;
+
+/* ── Hash & Noise ── */
+vec3 hash(vec3 p){
+    p = vec3(dot(p, vec3(127.1,311.7,74.7)),
+             dot(p, vec3(269.5,183.3,246.1)),
+             dot(p, vec3(113.5,271.9,124.6)));
+    return -1.0 + 2.0 * fract(sin(p) * 43756.5453123);
+}
+
+float noise(vec3 p){
+    vec3 i = floor(p), f = fract(p);
+    vec3 u = f*f*(3.0-2.0*f);
+    return mix(mix(mix(dot(hash(i+vec3(0,0,0)),f-vec3(0,0,0)),
+                       dot(hash(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),
+                   mix(dot(hash(i+vec3(0,1,0)),f-vec3(0,1,0)),
+                       dot(hash(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),
+               mix(mix(dot(hash(i+vec3(0,0,1)),f-vec3(0,0,1)),
+                       dot(hash(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),
+                   mix(dot(hash(i+vec3(0,1,1)),f-vec3(0,1,1)),
+                       dot(hash(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z);
+}
+
+float fbm(vec3 p, int oct){
+    float v = 0.0, a = 0.5;
+    vec3  shift = vec3(100);
+    for(int i = 0; i < 8; i++){
+        if(i >= oct) break;
+        v += a * noise(p);
+        p = p * 2.0 + shift;
+        a *= 0.5;
+    }
+    return v;
+}
+
+/* ── SDF primitives ── */
+float sdPlane(vec3 p){ return p.y; }
+
+float sdSphere(vec3 p, vec3 c, float r){
+    return length(p - c) - r;
+}
+
+/* ── Terrain SDF ── */
+float terrainSDF(vec3 p){
+    float freq = u_complex * 0.4;
+    float h = fbm(vec3(p.xz * freq + u_time * 0.08 * u_speed, 3.7), int(u_complex));
+    float h2 = fbm(vec3(p.xz * freq * 2.3 - u_time * 0.05 * u_speed, 7.1), int(min(u_complex + 2.0, 8.0)));
+    float height = (h * 0.7 + h2 * 0.3) * u_terrainH;
+    return p.y - height;
+}
+
+/* ── Plasma field ── */
+float plasma(vec2 p, float t){
+    float v = 0.0;
+    for(int i = 0; i < 5; i++){
+        float fi = float(i);
+        v += sin(p.x * (1.0 + fi * 0.5) + t * (0.8 + fi * 0.2) + sin(p.y * (0.7 + fi * 0.3)))
+           *  cos(p.y * (0.9 + fi * 0.4) - t * (0.6 + fi * 0.15) + cos(p.x * (0.5 + fi * 0.2)));
+        v /= 2.0;
+    }
+    return v;
+}
+
+/* ── Raymarch ── */
+#define MAX_STEPS 120
+#define MAX_DIST  50.0
+#define SURF_DIST 0.005
+
+float raymarch(vec3 ro, vec3 rd, out vec3 color, out float distOut){
+    float t = 0.0;
+    float glow = 0.0;
+    for(int i = 0; i < MAX_STEPS; i++){
+        vec3 p = ro + rd * t;
+        float d = terrainSDF(p);
+        if(d < SURF_DIST){
+            distOut = t;
+            // compute glow from plasma
+            glow = plasma(p.xz * 0.5 + u_time * 0.1, u_time * u_speed);
+            break;
+        }
+        if(t > MAX_DIST) { distOut = MAX_DIST; break; }
+        t += d * 0.7;
+    }
+    color = glow;
+    return t;
+}
+
+/* ── Normal ── */
+vec3 calcNormal(vec3 p){
+    float e = 0.05;
+    vec2  h = vec2(e, 0);
+    return normalize(vec3(
+        terrainSDF(p+h.xyy) - terrainSDF(p-h.xyy),
+        terrainSDF(p+h.yxy) - terrainSDF(p-h.yxy),
+        terrainSDF(p+h.yyx) - terrainSDF(p-h.yyx)
+    ));
+}
+
+/* ── Lighting ── */
+vec3 light(vec3 p, vec3 rd, float glow, vec3 ro){
+    vec3  N = calcNormal(p);
+    vec3  L = normalize(vec3(0.5, 1.0, 0.3));
+    vec3  V = -rd;
+
+    float diff = max(dot(N, L), 0.0);
+    float spec = pow(max(dot(reflect(-L, N), V), 0.0), 32.0);
+    float amb  = 0.08;
+
+    // Emerald base
+    vec3 emerald = vec3(0.0, 0.75, 0.45);
+    // Gold accent
+    vec3 gold    = vec3(0.96, 0.84, 0.43);
+    // Deep forest
+    vec3 deep    = vec3(0.0, 0.25, 0.15);
+
+    // Color based on glow/plasma
+    float t = glow * 0.5 + 0.5;
+    vec3  baseColor = mix(deep, emerald, smoothstep(0.0, 0.5, t));
+    baseColor = mix(baseColor, gold, smoothstep(0.4, 0.9, t) * 0.7);
+
+    // Subsurface-like scattering
+    float sss = pow(max(dot(V, L) + 0.5, 0.0), 3.0) * 0.3;
+
+    vec3 col = baseColor * (amb + diff * 0.8) + gold * spec * 0.6;
+    col += baseColor * sss;
+
+    // Fog
+    float fog = 1.0 - exp(-0.015 * length(ro - p));
+    vec3  fogCol = vec3(0.0, 0.08, 0.04);
+    col = mix(col, fogCol, fog);
+
+    return col;
+}
+
+/* ── Sky ── */
+vec3 sky(vec3 rd, float t){
+    float p = plasma(rd.xz * 2.0, t * 0.3);
+    vec3  col = mix(vec3(0.0, 0.03, 0.01), vec3(0.0, 0.12, 0.06), rd.y * 0.5 + 0.5);
+    col += vec3(0.96, 0.84, 0.43) * smoothstep(0.3, 0.8, p) * 0.08;
+    return col;
+}
+
+void main(){
+    vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+
+    float t = u_time * u_speed;
+
+    // Camera orbit
+    float camAngle = t * 0.08;
+    float camHeight = 3.5 + sin(t * 0.12) * 1.5;
+    vec3  ro = vec3(sin(camAngle) * 12.0, camHeight, cos(camAngle) * 12.0);
+    vec3  target = vec3(0.0, 1.0, 0.0);
+    vec3  fwd = normalize(target - ro);
+    vec3  right = normalize(cross(fwd, vec3(0.1, 1.0, 0.0)));
+    vec3  up = cross(right, fwd);
+    vec3  rd = normalize(fwd + uv.x * right + uv.y * up);
+
+    // Raymarch
+    vec3 color = vec3(0.0);
+    float dist = 0.0;
+    float glow = 0.0;
+    float tDist = raymarch(ro, rd, glow, dist);
+
+    if(dist < MAX_DIST){
+        color = light(vec3(0.0), rd, glow, ro);
+    } else {
+        color = sky(rd, t);
+    }
+
+    // Tone mapping & gamma
+    color = color / (color + 0.8);
+    color = pow(color, vec3(0.4545));
+
+    // Vignette
+    vec2  q = gl_FragCoord.xy / u_res;
+    color *= 0.5 + 0.5 * pow(16.0 * q.x * q.y * (1.0 - q.x) * (1.0 - q.y), 0.15);
+
+    fragColor = vec4(color, 1.0);
+}`;
+
+/* ── Compile ── */
+function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.error(gl.getShaderInfoLog(s));
+        throw new Error('Shader compile failed');
+    }
+    return s;
+}
+
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, vertSrc));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fragSrc));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+
+/* ── Full-screen quad ── */
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+const aPos = gl.getAttribLocation(prog, 'a_pos');
+gl.enableVertexAttribArray(aPos);
+gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+/* ── Uniforms ── */
+const uRes     = gl.getUniformLocation(prog, 'u_res');
+const uTime    = gl.getUniformLocation(prog, 'u_time');
+const uSpeed   = gl.getUniformLocation(prog, 'u_speed');
+const uComplex = gl.getUniformLocation(prog, 'u_complex');
+const uTerrainH= gl.getUniformLocation(prog, 'u_terrainH');
+const uFps     = gl.getUniformLocation(prog, 'u_fps');
+
+/* ── Controls ── */
+const speedSlider    = document.getElementById('speed');
+const complexSlider  = document.getElementById('complex');
+const heightSlider   = document.getElementById('height');
+const speedVal       = document.getElementById('speedVal');
+const complexVal     = document.getElementById('complexVal');
+const heightVal      = document.getElementById('heightVal');
+const fpsVal         = document.getElementById('fpsVal');
+const drawVal        = document.getElementById('drawVal');
+
+speedSlider.oninput  = () => speedVal.textContent  = parseFloat(speedSlider.value).toFixed(2);
+complexSlider.oninput = () => complexVal.textContent = parseFloat(complexSlider.value).toFixed(2);
+heightSlider.oninput  = () => heightVal.textContent  = parseFloat(heightSlider.value).toFixed(2);
+
+/* ── Resize ── */
+function resize() {
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    canvas.width  = window.innerWidth  * dpr;
+    canvas.height = window.innerHeight * dpr;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+/* ── FPS counter ── */
+let frames = 0, lastFpsTime = performance.now(), fps = 0;
+
+/* ── Render loop ── */
+const startTime = performance.now();
+
+function render(now) {
+    requestAnimationFrame(render);
+
+    const elapsed = (now - startTime) / 1000;
+
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime,  elapsed);
+    gl.uniform1f(uSpeed, parseFloat(speedSlider.value));
+    gl.uniform1f(uComplex, parseFloat(complexSlider.value));
+    gl.uniform1f(uTerrainH, parseFloat(heightSlider.value));
+
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    // FPS
+    frames++;
+    if (now - lastFpsTime >= 500) {
+        fps = Math.round(frames / ((now - lastFpsTime) / 1000));
+        fpsVal.textContent = fps;
+        drawVal.textContent = '1';
+        frames = 0;
+        lastFpsTime = now;
+    }
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

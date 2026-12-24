@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750">
+  <defs>
+    <!-- Night sky gradient -->
+    <linearGradient id="nightSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b0c2a"/>
+      <stop offset="100%" stop-color="#1a1a40"/>
+    </linearGradient>
+    <!-- Window glow radial gradient -->
+    <radialGradient id="windowGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffcc66" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#ff6600" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Soft glow filter for holographic light -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- Holographic core gradient -->
+    <linearGradient id="holoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00ffff"/>
+      <stop offset="100%" stop-color="#ff00ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background: night sky and stars -->
+  <g id="background">
+    <rect width="1200" height="750" fill="url(#nightSkyGrad)"/>
+    <!-- 15 stars -->
+    <circle cx="120" cy="70"  r="2" fill="#fff"/>
+    <circle cx="250" cy="130" r="1.5" fill="#fff"/>
+    <circle cx="380" cy="90"  r="2.2" fill="#fff"/>
+    <circle cx="500" cy="180" r="1.8" fill="#fff"/>
+    <circle cx="620" cy="60"  r="2"   fill="#fff"/>
+    <circle cx="750" cy="140" r="1.6" fill="#fff"/>
+    <circle cx="880" cy="200" r="2.5" fill="#fff"/>
+    <circle cx="990" cy="80"  r="1.4" fill="#fff"/>
+    <circle cx="1050" cy="150" r="2"   fill="#fff"/>
+    <circle cx="110" cy="250" r="1.7" fill="#fff"/>
+    <circle cx="300" cy="300" r="2"   fill="#fff"/>
+    <circle cx="420" cy="210" r="1.9" fill="#fff"/>
+    <circle cx="540" cy="340" r="2.1" fill="#fff"/>
+    <circle cx="660" cy="260" r="1.5" fill="#fff"/>
+    <circle cx="770" cy="320" r="2.3" fill="#fff"/>
+    <circle cx="880" cy="380" r="1.6" fill="#fff"/>
+  </g>
+
+  <!-- Skyline silhouette -->
+  <g id="skyline">
+    <polygon points="0,750 300,600 600,700 900,500 1200,750 Z" fill="#2c2c3a"/>
+    <polygon points="350,750 500,550 650,650 800,450 950,750 Z" fill="#3a3a4a"/>
+    <polygon points="700,750 850,580 1000,680 1150,480 1200,750 Z" fill="#444455"/>
+  </g>
+
+  <!-- Large atelier window -->
+  <g id="window">
+    <!-- Window frame -->
+    <rect x="400" y="150" width="400" height="400" fill="#4a4a6a" stroke="#fff" stroke-width="2"/>
+    <!-- Glowing glass pane -->
+    <rect x="420" y="170" width="360" height="360" fill="none" stroke="url(#windowGlow)" stroke-width="4" filter="url(#glow)"/>
+    <!-- Interior light source -->
+    <circle cx="600" cy="350" r="30" fill="#ffdd99" opacity="0.6"/>
+  </g>
+
+  <!-- Workstation desk and monitor -->
+  <g id="workstation">
+    <!-- Desk -->
+    <rect x="350" y="500" width="500" height="200" fill="#2e2e3a"/>
+    <!-- Monitor chassis -->
+    <rect x="380" y="520" width="120" height="140" fill="#3a3a4a"/>
+    <!-- Monitor screen -->
+    <rect x="520" y="530" width="80" height="60" fill="#000"/>
+    <!-- UI glow on screen -->
+    <circle cx="565" cy="555" r="5" fill="#0f0" opacity="0.8"/>
+  </g>
+
+  <!-- Autonomous research robot -->
+  <g id="robot">
+    <!-- Body -->
+    <circle cx="800" cy="400" r="80" fill="#555"/>
+    <!-- Torso -->
+    <rect x="770" y="340" width="60" height="120" fill="#777"/>
+    <!-- Head/neck shape -->
+    <polygon points="800,340 770,380 830,380" fill="#777"/>
+    <!-- Eye lenses -->
+    <circle cx="790" cy="380" r="12" fill="#fff"/>
+    <circle cx="810" cy="380" r="12" fill="#fff"/>
+    <!-- Sensor array -->
+    <circle cx="800" cy="460" r="20" fill="#0a0" opacity="0.7"/>
+  </g>
+
+  <!-- Data cables connecting devices -->
+  <g id="cables">
+    <path d="M500,560 C520,540 560,530 580,560" stroke="#ff6600" stroke-width="4" stroke-dasharray="5,5"/>
+    <path d="M580,560 C600,540 640,530 660,560" stroke="#ff6600" stroke-width="4" stroke-dasharray="5,5"/>
+    <path d="M660,560 C680,540 720,530 740,560" stroke="#ff6600" stroke-width="4" stroke-dasharray="5,5"/>
+    <path d="M740,560 C760,540 800,530 820,560" stroke="#ff6600" stroke-width="4" stroke-dasharray="5,5"/>
+    <path d="M820,560 C840,540 880,530 900,560" stroke="#ff6600" stroke-width="4" stroke-dasharray="5,5"/>
+  </g>
+
+  <!-- Holographic computing core -->
+  <g id="hologram">
+    <polygon points="950,200 1000,150 1050,200 1025,250 975,250" fill="url(#holoGrad)"/>
+  </g>
+</svg>

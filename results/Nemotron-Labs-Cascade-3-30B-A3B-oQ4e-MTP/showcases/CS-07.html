@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organic WebGL2 Plasma Landscape</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        #ui-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 12px;
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 260px;
+            user-select: none;
+        }
+        .control-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            color: #bbb;
+        }
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+        }
+        .stats {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.8rem;
+            text-align: right;
+            color: #0f0;
+        }
+        h1 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-panel">
+        <h1>Plasma Shader</h1>
+        
+        <div class="control-group">
+            <label>Geschwindigkeit (Speed)</label>
+            <input type="range" id="speedSlider" min="0" max="5" step="0.1" value="1.2">
+        </div>
+
+        <div class="control-group">
+            <label>Komplexität (Complexity)</label>
+            <input type="range" id="complexSlider" min="1" max="10" step="0.1" value="4.5">
+        </div>
+
+        <div class="stats">
+            FPS: <span id="fps">0</span><br>
+            Resolution: <span id="res">0x0</span>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.createElement('canvas');
+        document.getElementById('canvas-container').appendChild(canvas);
+        const gl = canvas.getContext('webgl2');
+
+        if (!gl) {
+            alert("WebGL2 not supported by your browser.");
+        }
+
+        // Shader Source
+        const vsSource = `#version 300 es
+        in vec4 aPosition;
+        void main() {
+            gl_Position = aPosition;
+        }`;
+
+        const fsSource = `#version 300 es
+        precision highp float;
+
+        out vec4 outColor;
+
+        uniform vec2 u_resolution;
+        uniform float u_time;
+        uniform float u_speed;
+        uniform float u_complexity;
+
+        // Hash function for organic detail
+        float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        // Noise function
+        float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = hash(i);
+            float b = hash(i + vec2(1.0, 0.0));
+            float c = hash(i + vec2(0.0, 1.0));
+            float d = hash(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+
+        void main() {
+            // Normalize coordinates
+            vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / u_resolution.y;
+            
+            // Setup initial coordinates
+            vec2 p = uv * 0.5;
+            vec2 q = p;
+            
+            // Time scaling based on speed slider
+            float t = u_time * u_speed * 0.2;
+
+            // Domain warping for organic flow
+            vec2 q1 = q + vec2(
+                sin(q.y + t),
+                cos(q.x + t)
+            ) * 0.2 * u_complexity;
+            
+            vec2 q2 = q1 + vec2(
+                sin(q1.y * 1.2 + t * 0.5),
+                cos(q1.x * 1.2 + t * 0.5)
+            ) * 0.2 * u_complexity;
+
+            // Raymarching / Plasma calculation
+            // We simulate a fluid/plasma field using layered sine waves and noise
+            float d = 0.0;
+            float glow = 0.0;
+            
+            // Create an organic "landscape" heightmap
+            for (int i = 0; i < 5; i++) {
+                float fi = float(i);
+                vec2 offset = vec2(
+                    sin(t * (1.0 + fi * 0.2)),
+                    cos(t * (1.0 + fi * 0.2))
+                ) * 0.5;
+                
+                float wave = sin(length(p - offset) * (3.0 + fi) - t * (2.0 + fi));
+                d += (1.0 - abs(wave)) * (0.5 / (fi + 1.0));
+            }
+            
+            // Add high frequency detail based on complexity
+            float detail = noise(q2 * (2.0 * u_complexity)) * 0.2;
+            d += detail;
+
+            // Coloring: Emerald Green to Gold
+            vec3 emerald = vec3(0.0, 0.6, 0.2);
+            vec3 gold = vec3(0.9, 0.7, 0.1);
+            vec3 color = mix(emerald, gold, smoothstep(-0.2, 0.8, d));
+            
+            // Add a soft luminous core
+            color += vec3(0.2, 0.1, 0.0) * (1.0 - abs(d - 0.5));
+
+            // Final output
+            // Darken edges for depth
+            float vignette = 1.0 - length(uv * 0.8);
+            outColor = vec4(color * (0.5 + 0.5 * d) * vignette, 1.0);
+        }`;
+
+        function createShader(gl, type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                console.error(gl.getShaderInfoLog(shader));
+                gl.deleteShader(shader);
+                return null;
+            }
+            return shader;
+        }
+
+        const vertexShader = createShader(gl, gl.VERTEX_SHADER, vsSource);
+        const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
+
+        const program = gl.createProgram();
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            console.error(gl.getProgramInfoLog(program));
+        }
+
+        const positionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+            -1, -1, 1, -1, -1, 1,
+            -1, 1, 1, -1, 1, 1,
+        ]), gl.STATIC_DRAW);
+
+        const loc = gl.getAttribLocation(program, "aPosition");
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+        gl.useProgram(program);
+
+        const uniforms = {
+            u_resolution: gl.getUniformLocation(program, "u_resolution"),
+            u_time: gl.getUniformLocation(program, "u_time"),
+            u_speed: gl.getUniformLocation(program, "u_speed"),
+            u_complexity: gl.getUniformLocation(program, "u_complexity"),
+        };
+
+        // UI Logic
+        const speedSlider = document.getElementById('speedSlider');
+        const complexSlider = document.getElementById('complexSlider');
+        const fpsDisplay = document.getElementById('fps');
+        const resDisplay = document.getElementById('res');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            resDisplay.innerText = `${canvas.width}x${canvas.height}`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let lastTime = 0;
+        let frameCount = 0;
+        let lastFpsTime = 0;
+
+        function updateFPS() {
+            frameCount++;
+            const currentTime = performance.now();
+            if (currentTime - lastFpsTime >= 1000) {
+                fpsDisplay.innerText = Math.floor((frameCount * 1000) / (currentTime - lastFpsTime));
+                frameCount = 0;
+                lastFpsTime = currentTime;
+            }
+        }
+
+        function draw(now) {
+            now *= 0.001; // Convert to seconds
+
+            gl.uniform2f(uniforms.u_resolution, canvas.width, canvas.height);
+            gl.uniform1f(uniforms.u_time, now);
+            gl.uniform1f(uniforms.u_speed, parseFloat(speedSlider.value));
+            gl.uniform1f(uniforms.u_complexity, parseFloat(complexSlider.value));
+
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            updateFPS();
+            requestAnimationFrame(draw);
+        }
+
+        requestAnimationFrame(draw);
+    </script>
+</body>
+</html>

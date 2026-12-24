@@ -1,0 +1,19 @@
+## Lokales LLM-Benchmark-Portal – Jetzt verfügbar
+
+Wir stellen heute unser Benchmark-Portal für lokale Sprachmodelle vor. Das System dient der reproduzierbaren Leistungsmessung von LLMs unter definierten Bedingungen.
+
+**Was das Portal bietet:**
+
+- Standardisierte Test-Suites für Reasoning, Code-Generierung, Mehrsprachigkeit und Safety
+- Lokale Ausführung – keine Daten verlassen Ihre Infrastruktur
+- Reproduzierbare Metriken mit konfigurierbaren Hardware-Profilen
+- Vergleichbare Ergebnisse über Modellversionen und Konfigurationen hinweg
+- Open-Source-Benchmark-Datasets, erweiterbar um eigene Testsätze
+
+**Zielgruppe:** Teams, die Modelle vor dem Deployment validieren müssen, ohne auf externe APIs oder Cloud-Dienste zurückzugreifen.
+
+**Technische Voraussetzungen:** Python 3.10+, CUDA 12.x oder CPU-Mode, 16 GB RAM für Basis-Tests.
+
+Das Portal steht unter einer MIT-Lizenz auf GitHub bereit. Dokumentation und erste Benchmark-Ergebnisse sind im Wiki dokumentiert. Contributions und Issue-Reports sind willkommen.
+
+Feedback zu Test-Suite-Design und Edge-Cases bitten wir an die Mailingliste.

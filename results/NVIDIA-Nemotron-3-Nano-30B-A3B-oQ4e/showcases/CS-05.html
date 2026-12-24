@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive Bubble Scatter</title>
+<style>
+  body {font-family:Arial,sans-serif; margin:20px;}
+  svg {border:1px solid #ccc; background:#fafafa;}
+  .tooltip {
+    position:absolute;
+    background:#333;
+    color:#fff;
+    padding:6px 10px;
+    border-radius:4px;
+    pointer-events:none;
+    font-size:12px;
+    opacity:0;
+    transition:opacity .2s;
+  }
+  .pareto {stroke:#ff6600; stroke-width:2; fill:#ff6600;}
+</style>
+</head>
+<body>
+<svg id="chart"></svg>
+<div class="tooltip" id="tooltip"></div>
+<script>
+// Data
+const data = [
+  {model:"A", tok_s:111, ram:22, score:90.7},
+  {model:"B", tok_s:118, ram:34, score:90.8},
+  {model:"C", tok_s:68, ram:74, score:93.3},
+  {model:"D", tok_s:15, ram:21, score:94.3}
+];
+
+// Compute Pareto front (maximize both tok_s and score)
+function computePareto(arr) {
+  const result = [];
+  for (const a of arr) {
+    let isPareto = true;
+    for (const b of arr) {
+      if (a===b) continue;
+      if (b.tok_s >= a.tok_s && b.score >= a.score) {
+        if (b.tok_s > a.tok_s || b.score > a.score) {
+          isPareto = false;
+          break;
+        }
+      }
+    }
+    if (isPareto) result.push(a);
+  }
+  return result;
+}
+const paretoSet = computePareto(data);
+
+// SVG dimensions and margins
+const margin = {top:40, right:30, bottom:40, left:50};
+const width = 600;
+const height = 400;
+const innerWidth = width - margin.left - margin.right;
+const innerHeight = height - margin.top - margin.bottom;
+
+// Scales
+const xMin = Math.min(...data.map(d=>d.tok_s));
+const xMax = Math.max(...data.map(d=>d.tok_s));
+const yMin = Math.min(...data.map(d=>d.score));
+const yMax = Math.max(...data.map(d=>d.score));
+
+const xScale = d => margin.left + ((d - xMin) / (xMax - xMin)) * innerWidth;
+const yScale = d => margin.top + innerHeight - ((d - yMin) / (yMax - yMin)) * innerHeight;
+
+// RAM radius scaling
+const maxRam = Math.max(...data.map(d=>d.ram));
+const minRam = Math.min(...data.map(d=>d.ram));
+const radiusScale = d => 4 + 8 * Math.sqrt((d.ram - minRam) / (maxRam - minRam));
+
+// Create SVG and a <g> for drawing
+const svg = document.getElementById("chart");
+svg.setAttribute("width", width);
+svg.setAttribute("height", height);
+svg.style.background = "#fafafa";
+
+const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+g.setAttribute("transform", `translate(${margin.left},${margin.top})`);
+svg.appendChild(g);
+
+// Draw axes
+// X axis line
+const xAxisY = innerHeight;
+const xAxisLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+xAxisLine.setAttribute("x1", 0);
+xAxisLine.setAttribute("y1", xAxisY);
+xAxisLine.setAttribute("x2", innerWidth);
+xAxisLine.setAttribute("y2", xAxisY);
+xAxisLine.setAttribute("stroke", "#000");
+g.appendChild(xAxisLine);
+
+// Y axis line
+const yAxisLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+yAxisLine.setAttribute("x1", 0);
+yAxisLine.setAttribute("y1", 0);
+yAxisLine.setAttribute("x2", 0);
+yAxisLine.setAttribute("y2", innerHeight);
+yAxisLine.setAttribute("stroke", "#000");
+g.appendChild(yAxisLine);
+
+// X axis label
+const xLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+xLabel.setAttribute("x", innerWidth/2);
+xLabel.setAttribute("y", innerHeight + 35);
+xLabel.setAttribute("text-anchor", "middle");
+xLabel.setAttribute("fill", "#000");
+xLabel.textContent = "Speed (tok_s)";
+g.appendChild(xLabel);
+
+// Y axis label
+const yLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+yLabel.setAttribute("transform", "rotate(-90)");
+yLabel.setAttribute("x", -innerHeight/2);
+yLabel.setAttribute("y", -30);
+yLabel.setAttribute("text-anchor", "middle");
+yLabel.setAttribute("fill", "#000");
+yLabel.textContent = "Score";
+g.appendChild(yLabel);
+
+// Tooltip div (already in body)
+const tooltip = document.getElementById("tooltip");
+
+// Draw bubbles
+function drawBubbles() {
+  // Remove any existing circles
+  g.querySelectorAll("circle").forEach(c=>c.remove());
+
+  data.forEach(d => {
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", xScale(d.tok_s));
+    circle.setAttribute("cy", yScale(d.score));
+    circle.setAttribute("r", radiusScale(d.ram));
+    circle.setAttribute("fill", paretoSet.includes(d) ? "#ff6600" : "#1f77b4");
+    if (paretoSet.includes(d)) circle.setAttribute("class", "pareto");
+    circle.setAttribute("stroke", "#fff");
+    circle.setAttribute("stroke-width", 1);
+
+    // Event listeners
+    circle.addEventListener("mouseover", (e)=>showTooltip(e,d));
+    circle.addEventListener("mousemove", (e)=>showTooltip(e,d));
+    circle.addEventListener("mouseout", hideTooltip);
+
+    g.appendChild(circle);
+  });
+}
+function showTooltip(event,d) {
+  tooltip.style.opacity = 1;
+  tooltip.style.left = (event.pageX+10)+"px";
+  tooltip.style.top = (event.pageY-28)+"px";
+  tooltip.innerHTML = `<strong>${d.model}</strong><br>Speed: ${d.tok_s}<br>RAM: ${d.ram} MB<br>Score: ${d.score}`;
+}
+function hideTooltip() {
+  tooltip.style.opacity = 0;
+}
+
+// Initial draw
+drawBubbles();
+</script>
+</body>
+</html>

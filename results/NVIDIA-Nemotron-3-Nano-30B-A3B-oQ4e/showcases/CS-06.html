@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>16‑Step Synthwave Sequencer</title>
+<style>
+  body{font-family:sans-serif;background:#111;color:#eee;margin:0;padding:20px;display:flex;flex-direction:column;align-items:center;}
+  #controls{margin-bottom:20px;display:flex;flex-direction:column;gap:10px;align-items:center;}
+  button{padding:8px 16px;font-size:16px;background:#ff4500;color:#fff;border:none;border-radius:4px;cursor:pointer;}
+  input[type=range]{width:200px;}
+  canvas{background:#000;display:block;border:1px solid #444;}
+</style>
+</head>
+<body>
+<div id="controls">
+  <button id="playBtn">Play</button>
+  <label>BPM: <span id="bpmDisplay">120</span></label>
+  <input type="range" id="bpmSlider" min="90" max="140" value="120">
+</div>
+<canvas id="scope" width="800" height="200"></canvas>
+<script>
+let ctx, masterGain, analyser, scheduleBarTimer;
+let isPlaying = false;
+let currentBPM = 120;
+let stepDuration;
+const bassPattern = new Array(16).fill(1);
+const arpeggioPattern = new Array(16).fill(0).map((_,i)=> i%2===1?1:0);
+const kickPattern = new Array(16).fill(0); kickPattern[0]=kickPattern[4]=kickPattern[8]=kickPattern[12]=1;
+const snarePattern = new Array(16).fill(0); snarePattern[4]=snarePattern[12]=1;
+
+const canvas = document.getElementById('scope');
+const ctx2d = canvas.getContext('2d');
+let animationId;
+
+function initAudio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = ctx.createGain();
+    masterGain.connect(ctx.destination);
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    masterGain.connect(analyser);
+    analyser.connect(ctx.destination);
+  }
+}
+function playInstrument(type, when) {
+  initAudio();
+  switch(type) {
+    case 'bass':
+      const bass = ctx.createOscillator(); bass.type='sine';
+      const bassFreq = ctx.createOscillator(); bassFreq.setValueAtTime(40+Math.random()*20, when);
+      bassFreq.connect(bass.frequency);
+      bass.start(when); bass.stop(when+0.15);
+      bass.connect(masterGain);
+      break;
+    case 'arpeggio':
+      const arp = ctx.createOscillator(); arp.type='sawtooth';
+      const arpFreq = ctx.createOscillator(); arpFreq.setValueAtTime(120+Math.random()*40, when);
+      arpFreq.connect(arp.frequency);
+      arp.start(when); arp.stop(when+0.1);
+      arp.connect(masterGain);
+      break;
+    case 'kick':
+      const kick = ctx.createOscillator(); kick.type='sine';
+      kick.frequency.setValueAtTime(50, when);
+      kick.start(when); kick.stop(when+0.08);
+      kick.connect(masterGain);
+      break;
+    case 'snare':
+      const snare = ctx.createOscillator(); snare.type='noise';
+      snare.start(when);
+      const snGain = ctx.createGain(); snGain.gain.setValueAtTime(0.2, when);
+      snGain.gain.exponentialRampToValueAtTime(0.001, when+0.15);
+      snare.connect(snGain); snGain.connect(masterGain);
+      snare.stop(when+0.15);
+      return;
+  }
+}
+function scheduleBar() {
+  const now = ctx.currentTime;
+  const steps = 16;
+  const stepDur = stepDuration;
+  for (let i=0;i<steps;i++) {
+    const start = now + i*stepDur;
+    if (bassPattern[i]) playInstrument('bass', start);
+    if (arpeggioPattern[i]) playInstrument('arpeggio', start);
+    if (kickPattern[i]) playInstrument('kick', start);
+    if (snarePattern[i]) playInstrument('snare', start);
+  }
+  const barDur = steps*stepDur;
+  scheduleBarTimer = setTimeout(scheduleBar, barDur*1000);
+}
+function startSequencer() {
+  if (isPlaying) return;
+  isPlaying = true;
+  document.getElementById('playBtn').textContent = 'Stop';
+  stepDuration = (60/currentBPM)/4;
+  scheduleBar();
+  function draw() {
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteTimeDomainData(data);
+    ctx2d.clearRect(0,0,canvas.width,canvas.height);
+    ctx2d.fillStyle = '#0f0';
+    ctx2d.fillRect(0,0,canvas.width,canvas.height);
+    ctx2d.fillStyle = '#0f0';
+    ctx2d.beginPath();
+    ctx2d.moveTo(0, canvas.height/2);
+    for (let i=0;i<data.length;i++) {
+      const x = i * (canvas.width / data.length);
+      const y = canvas.height/2 * (1 - data[i]/128);
+      ctx2d.lineTo(x, y);
+    }
+    ctx2d.closePath();
+    ctx2d.fill();
+    ctx2d.stroke();
+    ctx2d.lineWidth = 2;
+    ctx2d.strokeStyle = '#0f0';
+    ctx2d.stroke();
+    animationId = requestAnimationFrame(draw);
+  }
+  draw();
+}
+function stopSequencer() {
+  if (!isPlaying) return;
+  isPlaying = false;
+  document.getElementById('playBtn').textContent = 'Play';
+  clearTimeout(scheduleBarTimer);
+  if (ctx && ctx.state === 'running') ctx.suspend();
+  cancelAnimationFrame(animationId);
+}
+document.getElementById('playBtn').addEventListener('click', ()=>{
+  isPlaying ? stopSequencer() : startSequencer();
+});
+document.getElementById('bpmSlider').addEventListener('input', (e)=>{
+  currentBPM = parseInt(e.target.value);
+  document.getElementById('bpmDisplay').textContent = currentBPM;
+});
+</script>
+</body>
+</html>

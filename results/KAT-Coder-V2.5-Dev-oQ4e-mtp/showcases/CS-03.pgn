@@ -1,0 +1,9 @@
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "LLM"]
+[Black "Stockfish-1350"]
+[Result "0-1"]
+
+1. e4 Nc6 2. Nf3 d6 3. d4 g6 4. Nc3 Bd7 5. Ne5 dxe5 6. Nd5 exd4 7. Nxe7 Qxe7 8. Bb5 Qd8 9. Bxc6 Bg7 10. Bxd7+ Qxd7 11. O-O Rd8 12. Qh5 gxh5 13. Bh6 f6 14. Bxg7 h6 15. Bf8 Kxf8 16. e5 Qh7 17. exf6 Nxf6 18. Rfd1 Rg8 19. Rxd4 Rd7 20. Rxd7 Qxd7 21. Rf1 Rg7 0-1

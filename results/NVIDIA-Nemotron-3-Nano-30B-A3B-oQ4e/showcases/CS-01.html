@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>LocalBench Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --bg: #1a1a1a;
+    --text: #e0e0e0;
+    --accent-amber: #ffb300;
+    --accent-emerald: #00c853;
+    --card-bg: rgba(255,255,255,0.05);
+    --card-border: rgba(255,255,255,0.1);
+    --filter-bg: rgba(255,255,255,0.1);
+    --filter-border: rgba(255,255,255,0.2);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height:1.6;
+  }
+  .container {
+    max-width:1200px;
+    margin:0 auto;
+    padding:1rem;
+  }
+  .hero {
+    background: linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-emerald) 100%);
+    color:#1a1a1a;
+    text-align:center;
+    padding:2rem 1rem;
+    border-radius:8px;
+    margin-bottom:2rem;
+  }
+  .hero h1 {
+    margin:0;
+    font-size:2.5rem;
+  }
+  .kpi-section {
+    display:flex;
+    flex-wrap:wrap;
+    gap:1rem;
+    justify-content:center;
+    margin-bottom:2rem;
+  }
+  .kpi-card {
+    background: var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:8px;
+    padding:1.5rem;
+    flex:1 1 250px;
+    text-align:center;
+  }
+  .kpi-card h2 {
+    margin:0.5rem 0;
+    font-size:1.5rem;
+  }
+  .kpi-card .value {
+    font-size:2.5rem;
+    font-weight:bold;
+  }
+  .filter-section {
+    margin-bottom:2rem;
+  }
+  .filter-input {
+    width:100%;
+    max-width:400px;
+    padding:0.75rem;
+    margin-bottom:1rem;
+    background: var(--filter-bg);
+    border:1px solid var(--filter-border);
+    color:var(--text);
+    border-radius:4px;
+  }
+  .filter-table {
+    width:100%;
+    border-collapse:collapse;
+    background: var(--filter-bg);
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .filter-table th,
+  .filter-table td {
+    padding:0.75rem;
+    text-align:left;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+  }
+  .filter-table th {
+    cursor:pointer;
+    background: rgba(255,255,255,0.08);
+  }
+  .filter-table th:hover {
+    background: rgba(255,255,255,0.12);
+  }
+  .filter-table tr:nth-child(even) {
+    background: rgba(255,255,255,0.03);
+  }
+  .filter-table tr:hover {
+    background: rgba(255,255,255,0.07);
+  }
+  @media (max-width:768px) {
+    .kpi-section { flex-direction:column; align-items:center; }
+    .hero h1 { font-size:2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <h1>LocalBench Studio</h1>
+    <p>KI‑Benchmark‑Cockpit für lokale Modelle</p>
+  </header>
+
+  <section class="kpi-section">
+    <div class="kpi-card">
+      <h2>Durchschnittliche Latenz</h2>
+      <div class="value">42 ms</div>
+    </div>
+    <div class="kpi-card">
+      <h2>Durchsatz</h2>
+      <div class="value">1 845 req/s</div>
+    </div>
+    <div class="kpi-card">
+      <h2>Modell‑Genauigkeit</h2>
+      <div class="value">92.7 %</div>
+    </div>
+  </section>
+
+  <section class="filter-section">
+    <input type="text" class="filter-input" placeholder="Filter…">
+    <table class="filter-table">
+      <thead>
+        <tr>
+          <th class="sortable" data-col="model" data-type="string">Modell</th>
+          <th class="sortable" data-col="latency" data-type="number">Latenz (ms)</th>
+          <th class="sortable" data-col="throughput" data-type="number">Durchsatz (req/s)</th>
+          <th class="sortable" data-col="accuracy" data-type="number">Genauigkeit (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Phi‑2</td>
+          <td>38</td>
+          <td>1520</td>
+          <td>91.4</td>
+        </tr>
+        <tr>
+          <td>Llama‑2‑7B</td>
+          <td>45</td>
+          <td>1240</td>
+          <td>88.9</td>
+        </tr>
+        <tr>
+          <td>GPT‑Neo‑2.7B</td>
+          <td>41</td>
+          <td>1380</td>
+          <td>90.1</td>
+        </tr>
+        <tr>
+          <td>Falcon‑7B</td>
+          <td>44</td>
+          <td>1210</td>
+          <td>89.3</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer style="text-align:center; padding:1rem; font-size:0.9rem; color:#777;">
+    © 2025 LocalBench Studio – Alle Rechte vorbehalten
+  </footer>
+</div>
+
+<script>
+  // Sortierlogik für die Filtertabelle
+  document.querySelectorAll('.filter-table th.sortable').forEach(function(th) {
+    th.addEventListener('click', function() {
+      const table = th.closest('table');
+      const tbody = table.querySelector('tbody');
+      const index = Array.from(th.parentNode.children).indexOf(th);
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      const type = th.dataset.type;
+      const asc = th.dataset.asc === 'true' ? false : true;
+      th.dataset.asc = asc;
+
+      rows.sort((a, b) => {
+        const aText = a.cells[index].textContent.trim();
+        const bText = b.cells[index].textContent.trim();
+        let aVal, bVal;
+
+        if (type === 'number') {
+          aVal = parseFloat(aText);
+          bVal = parseFloat(bText);
+        } else {
+          aVal = aText.toLowerCase();
+          bVal = bText.toLowerCase();
+        }
+
+        if (aVal < bVal) return asc ? 1 : -1;
+        if (aVal > bVal) return asc ? -1 : 1;
+        return 0;
+      });
+
+      // Entferne alte Reihenfolge und füge sortierte Reihenfolge ein
+      tbody.innerHTML = '';
+      rows.forEach(row => tbody.appendChild(row));
+    });
+  });
+</script>
+</body>
+</html>

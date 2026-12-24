@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synthwave Sequencer</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #111;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+        button {
+            background: #444;
+            border: 1px solid #666;
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button:hover {
+            background: #555;
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+        input[type="range"] {
+            width: 200px;
+        }
+        canvas {
+            background: #000;
+            border: 1px solid #333;
+            margin-top: 20px;
+        }
+        .oscilloscope {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Synthwave Sequencer</h1>
+    
+    <div class="controls">
+        <div>
+            <label for="bpm">BPM: </label>
+            <input type="range" id="bpm" min="90" max="140" value="110">
+            <span id="bpm-value">110</span>
+        </div>
+        
+        <button id="play-stop">Play</button>
+    </div>
+    
+    <canvas id="oscilloscope" width="400" height="100"></canvas>
+    
+    <script>
+        // Audio context setup
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        
+        // Canvas setup
+        const canvas = document.getElementById('oscilloscope');
+        const ctx = canvas.getContext('2d');
+        
+        // Sequencer state
+        const sequence = {
+            steps: 16,
+            activeSteps: new Array(16).fill(false),
+            currentStep: 0,
+            isPlaying: false,
+            audioBuffer: null,
+            oscillator: null,
+            gainNode: null,
+            analyserNode: analyser
+        };
+        
+        // DOM elements
+        const playStopBtn = document.getElementById('play-stop');
+        const bpmSlider = document.getElementById('bpm');
+        const bpmValue = document.getElementById('bpm-value');
+        
+        // Update BPM display
+        bpmSlider.addEventListener('input', () => {
+            bpmValue.textContent = bpmSlider.value;
+        });
+        
+        // Play/Stop toggle
+        playStopBtn.addEventListener('click', () => {
+            sequence.isPlaying = !sequence.isPlaying;
+            playStopBtn.textContent = sequence.isPlaying ? 'Stop' : 'Play';
+            
+            if (sequence.isPlaying) {
+                startSequence();
+            } else {
+                stopSequence();
+            }
+        });
+        
+        // Generate a simple synthwave-style sound
+        function generateSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.value = 220; // Bassline frequency
+            gainNode.gain.value = 0.3;
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(analyser);
+            
+            return { oscillator, gainNode };
+        }
+        
+        // Start the sequence
+        function startSequence() {
+            // Create audio sources
+            sequence.oscillator = generateSound();
+            sequence.gainNode = sequence.oscillator.gainNode;
+            
+            // Set up BPM timing
+            const bpm = parseInt(bpmSlider.value);
+            const sampleRate = audioContext.sampleRate;
+            const stepDuration = (60 / bpm) * 1000;
+            const stepSamples = Math.round(stepDuration * sampleRate / 1000);
+            
+            // Reset sequence
+            resetSequence();
+            
+            // Start playback
+            let stepCounter = 0;
+            
+            function playNextStep() {
+                if (stepCounter >= sequence.steps) {
+                    stopSequence();
+                    return;
+                }
+                
+                // Set active step
+                sequence.activeSteps[sequence.currentStep] = true;
+                
+                // Update oscilloscope
+                updateOscilloscope();
+                
+                // Play sound for this step
+                if (sequence.activeSteps[sequence.currentStep]) {
+                    sequence.gainNode.gain.exponentialRampToValueAtTime(
+                        0.001, 
+                        audioContext.currentTime + stepDuration / 1000
+                    );
+                }
+                
+                // Move to next step
+                sequence.currentStep = (sequence.currentStep + 1) % sequence.steps;
+                stepCounter++;
+                
+                // Schedule next step
+                setTimeout(playNextStep, stepDuration);
+            }
+            
+            // Start playback loop
+            setTimeout(playNextStep, 0);
+        }
+        
+        // Stop the sequence
+        function stopSequence() {
+            // Reset active steps
+            sequence.activeSteps = new Array(sequence.steps).fill(false);
+            
+            // Reset current step
+            sequence.currentStep = 0;
+            
+            // Reset gain node
+            if (sequence.gainNode) {
+                sequence.gainNode.gain.exponentialRampToValueAtTime(
+                    0.001, 
+                    audioContext.currentTime + 0.1
+                );
+            }
+            
+            // Stop oscilloscope updates
+            cancelAnimationFrame(sequence.oscilloscopeUpdateId);
+        }
+        
+        // Reset sequence state
+        function resetSequence() {
+            sequence.activeSteps = new Array(sequence.steps).fill(false);
+            sequence.currentStep = 0;
+            sequence.isPlaying = false;
+            
+            // Clear oscilloscope
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // Update oscilloscope visualization
+        function updateOscilloscope() {
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            
+            analyser.getByteFrequencyData(dataArray);
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const barWidth = (canvas.width / bufferLength) * 2.5;
+            let x = 0;
+            
+            for (let i = 0; i < bufferLength; i++) {
+                const barHeight = dataArray[i] / 2;
+                
+                ctx.fillStyle = `rgb(${barHeight + 100}, 50, 50)`;
+                ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+                
+                x += barWidth + 1;
+            }
+        }
+        
+        // Initialize
+        resetSequence();
+    </script>
+</body>
+</html>

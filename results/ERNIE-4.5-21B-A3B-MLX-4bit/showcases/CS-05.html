@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktiver Bubble-Chart mit Pareto-Highlight</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .chart-container {
+            width: 800px;
+            height: 500px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .chart-title {
+            text-align: center;
+            padding: 15px;
+            background-color: #4CAF50;
+            color: white;
+            font-size: 1.2em;
+        }
+        .tooltip {
+            position: absolute;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border-radius: 4px;
+            pointer-events: none;
+            font-size: 0.9em;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .axis-label {
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 0.85em;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .pareto-highlight {
+            stroke: #FF5722;
+            stroke-width: 2px;
+            fill: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="chart-container">
+        <div class="chart-title">
+            Interaktiver Bubble-Chart mit Pareto-Optimierung
+        </div>
+        <svg id="bubbleChart" width="800" height="500"></svg>
+        <div class="tooltip" id="tooltip"></div>
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #4CAF50;"></span>
+                <span>Model A (Score: 90.7)</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #2196F3;"></span>
+                <span>Model B (Score: 90.8)</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #FFC107;"></span>
+                <span>Model C (Score: 93.3)</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #9C27B0;"></span>
+                <span>Model D (Score: 94.3)</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Daten
+        const data = [
+            {model: "A", tok_s: 111, ram: 22, score: 90.7},
+            {model: "B", tok_s: 118, ram: 34, score: 90.8},
+            {model: "C", tok_s: 68, ram: 74, score: 93.3},
+            {model: "D", tok_s: 15, ram: 21, score: 94.3}
+        ];
+
+        // Pareto-Front berechnen
+        function calculateParetoFront(data) {
+            const paretoFront = [];
+            
+            for (let i = 0; i < data.length; i++) {
+                let isPareto = true;
+                
+                for (let j = 0; j < data.length; j++) {
+                    if (i === j) continue;
+                    
+                    // Wenn Model i schlechter ist als Model j in mindestens einem Kriterium
+                    if (data[i].score <= data[j].score && 
+                        data[i].ram >= data[j].ram && 
+                        data[i].tok_s >= data[j].tok_s) {
+                        isPareto = false;
+                        break;
+                    }
+                }
+                
+                if (isPareto) {
+                    paretoFront.push(data[i]);
+                }
+            }
+            
+            return paretoFront;
+        }
+
+        const paretoFront = calculateParetoFront(data);
+
+        // SVG-Größen berechnen
+        const svgWidth = 800;
+        const svgHeight = 500;
+        const margin = {top: 40, right: 60, bottom: 60, left: 60};
+        const width = svgWidth - margin.left - margin.right;
+        const height = svgHeight - margin.top - margin.bottom;
+
+        // Skalierungen
+        const xScale = d3.scaleLinear()
+            .domain([0, d3.max(data, d => d.tok_s)])
+            .range([0, width]);
+
+        const yScale = d3.scaleLinear()
+            .domain([0, d3.max(data, d => d.score)])
+            .range([height, 0]);
+
+        const sizeScale = d3.scaleLinear()
+            .domain([0, d3.max(data, d => d.ram)])
+            .range([10, 60]);
+
+        // Pareto-Front-Skalierung
+        const paretoSizeScale = d3.scaleLinear()
+            .domain([0, paretoFront.length])
+            .range([10, 40]);
+
+        // Create SVG
+        const svg = d3.select("#bubbleChart")
+            .append("svg")
+            .attr("width", svgWidth)
+            .attr("height", svgHeight);
+
+        // Pareto-Front-Linie
+        const paretoLine = d3.line()
+            .x(d => xScale(d.tok_s))
+            .y(d => yScale(d.score))
+            .curve(d3.curveMonotoneX);
+
+        svg.append("path")
+            .datum(paretoFront)
+            .attr("d", paretoLine)
+            .attr("stroke", "#FF5722")
+            .attr("stroke-width", 2)
+            .attr("fill", "none")
+            .attr("class", "pareto-highlight");
+
+        // Bubbles
+        svg.selectAll(".bubble")
+            .data(data)
+            .enter()
+            .append("circle")
+            .attr("class", "bubble")
+            .attr("cx", d => xScale(d.tok_s))
+            .attr("cy", d => yScale(d.score))
+            .attr("r", d => sizeScale(d.ram))
+            .attr("fill", d => {
+                const colors = {
+                    "A": "#4CAF50",
+                    "B": "#2196F3",
+                    "C": "#FFC107",
+                    "D": "#9C27B0"
+                };
+                return colors[d.model];
+            })
+            .attr("stroke", "#333")
+            .attr("stroke-width", 1)
+            .on("mouseover", function(event, d) {
+                const tooltip = d3.select("#tooltip");
+                tooltip.style("opacity", 1);
+                tooltip.html(`
+                    <strong>${d.model}</strong><br/>
+                    Speed (tok_s): ${d.tok_s}<br/>
+                    RAM: ${d.ram}<br/>
+                    Score: ${d.score.toFixed(1)}
+                `)
+                .style("left", (event.pageX + 10) + "px")
+                .style("top", (event.pageY - 28) + "px");
+            })
+            .on("mouseout", function() {
+                d3.select("#tooltip").style("opacity", 0);
+            })
+            .on("mousemove", function(event) {
+                d3.select("#tooltip")
+                    .style("left", (event.pageX + 10) + "px")
+                    .style("top", (event.pageY - 28) + "px");
+            });
+
+        // Achsen
+        svg.append("g")
+            .attr("transform", `translate(0, ${height})`)
+            .call(d3.axisBottom(xScale).tickFormat(d => d.toFixed(0)));
+
+        svg.append("g")
+            .call(d3.axisLeft(yScale).tickFormat(d => d.toFixed(1)));
+
+        // Achsenbeschriftungen
+        svg.append("text")
+            .attr("transform", `translate(${width/2}, ${height + margin.top + 20})`)
+            .style("text-anchor", "middle")
+            .text("Speed (tokens per second)");
+
+        svg.append("text")
+            .attr("transform", "rotate(-90)")
+            .attr("y", 0 - margin.left)
+            .attr("x", 0 - (height / 2))
+            .attr("dy", "1em")
+            .style("text-anchor", "middle")
+            .text("Score");
+
+        // Pareto-Optimum-Beschriftung
+        const paretoX = xScale(paretoFront[0].tok_s);
+        const paretoY = yScale(paretoFront[0].score);
+        
+        svg.append("text")
+            .attr("x", paretoX - 30)
+            .attr("y", paretoY - 10)
+            .attr("fill", "#FF5722")
+            .attr("font-weight", "bold")
+            .text("Pareto-Optimum")
+            .style("font-size", "0.9em");
+    </script>
+</body>
+</html>

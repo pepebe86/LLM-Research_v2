@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalBench Studio - KI-Benchmark-Cockpit</title>
+    <style>
+        :root {
+            --dark-charcoal: #1a1a1a;
+            --amber: #d97706;
+            --emerald: #059669;
+            --gray: #334155;
+            --light-gray: #475569;
+            --off-white: #f3f4f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--dark-charcoal);
+            color: var(--off-white);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--dark-charcoal) 0%, rgba(26, 26, 26, 0.9) 100%);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            padding: 20px 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--amber);
+            display: flex;
+            align-items: center;
+        }
+
+        .logo span {
+            color: var(--emerald);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: var(--off-white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--amber);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 100px 0;
+            background: linear-gradient(135deg, var(--dark-charcoal) 0%, rgba(26, 26, 26, 0.9) 100%);
+            border-radius: 12px;
+            margin-bottom: 60px;
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--off-white);
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--light-gray);
+            max-width: 600px;
+        }
+
+        .hero-btn {
+            padding: 12px 30px;
+            background: linear-gradient(90deg, var(--amber), var(--emerald));
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(217, 119, 6, 0.3);
+        }
+
+        /* KPI Cards */
+        .kpi-section {
+            padding: 60px 0;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: var(--off-white);
+            text-align: center;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .kpi-card {
+            background: rgba(26, 26, 26, 0.8);
+            border-radius: 12px;
+            padding: 30px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .kpi-icon {
+            font-size: 2.5rem;
+            color: var(--amber);
+            margin-bottom: 15px;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--off-white);
+            margin-bottom: 5px;
+        }
+
+        .kpi-label {
+            font-size: 0.9rem;
+            color: var(--light-gray);
+        }
+
+        /* Filter Table */
+        .table-section {
+            padding: 60px 0;
+        }
+
+        .table-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--off-white);
+            text-align: center;
+        }
+
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-label {
+            font-size: 0.9rem;
+            color: var(--light-gray);
+        }
+
+        .filter-input {
+            padding: 10px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--off-white);
+            transition: all 0.3s;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--amber);
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: linear-gradient(90deg, var(--amber), var(--emerald));
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(217, 119, 6, 0.3);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: rgba(26, 26, 26, 0.8);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background: linear-gradient(90deg, var(--amber), var(--emerald));
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: rgba(217, 119, 6, 0.1);
+        }
+
+        .sort-icon {
+            margin-left: 5px;
+            font-size: 0.8rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            th, td {
+                padding: 12px 8px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <span>Local</span>Bench
+                </div>
+                <nav class="nav-links">
+                    <a href="#">Dashboard</a>
+                    <a href="#">Models</a>
+                    <a href="#">Benchmarks</a>
+                    <a href="#">Settings</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    KI-Benchmark-Cockpit <br>
+                    <span>für lokale Modelle</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Monitor, vergleiche und optimieren Sie Ihre lokalen KI-Modelle in Echtzeit.
+                </p>
+                <button class="hero-btn">
+                    Starten Sie Ihre erste Benchmark
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-section">
+        <div class="container">
+            <h2 class="section-title">
+                KPIs & Metriken
+            </h2>
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon">📊</div>
+                    <div class="kpi-value">98%</div>
+                    <div class="kpi-label">Benchmark-Rate</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">⏱️</div>
+                    <div class="kpi-value">12s</div>
+                    <div class="kpi-label">Ausführungszeit</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">🔄</div>
+                    <div class="kpi-value">420</div>
+                    <div class="kpi-label">Modelle/Tag</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Table Section -->
+    <section class="table-section">
+        <div class="container">
+            <h2 class="section-title">
+                Modelle & Benchmarks
+            </h2>
+            
+            <!-- Filter Controls -->
+            <div class="filter-container">
+                <div class="filter-group">
+                    <label class="filter-label">Model Name</label>
+                    <input type="text" class="filter-input" placeholder="Suchen...">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Benchmark Type</label>
+                    <select class="filter-input">
+                        <option>Accuracy</option>
+                        <option>Latency</option>
+                        <option>Throughput</option>
+                        <option>Resource Usage</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-input">
+                        <option>All</option>
+                        <option>Running</option>
+                        <option>Completed</option>
+                        <option>Failed</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Date Range</label>
+                    <input type="date" class="filter-input">
+                    <span>bis</span>
+                    <input type="date" class="filter-input">
+                    <button class="filter-btn">Filter</button>
+                </div>
+            </div>
+
+            <!-- Data Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>
+                                Model Name <span class="sort-icon">↑↓</span>
+                            </th>
+                            <th>
+                                Benchmark Type <span class="sort-icon">↑↓</span>
+                            </th>
+                            <th>
+                                Accuracy <span class="sort-icon">↑↓</span>
+                            </th>
+                            <th>
+                                Latency <span class="sort-icon">↑↓</span>
+                            </th>
+                            <th>
+                                Throughput <span class="sort-icon">↑↓</span>
+                            </th>
+                            <th>
+                                Status <span class="sort-icon">↑↓</span>
+                            </th>
+                            <th>
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ResNet-50</td>
+                            <td>Accuracy</td>
+                            <td>92.3%</td>
+                            <td>12ms</td>
+                            <td>420 images/sec</td>
+                            <td><span class="badge" style="background-color: var(--emerald);">Completed</span></td>
+                            <td>
+                                <button class="btn-view">View</button>
+                                <button class="btn-edit">Edit</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Transformer-XL</td>
+                            <td>Latency</td>
+                            <td>85.7%</td>
+                            <td>8ms</td>
+                            <td>1800 tokens/sec</td>
+                            <td><span class="badge" style="background-color: var(--amber);">Running</span></td>
+                            <td>
+                                <button class="btn-view">View</button>
+                                <button class="btn-cancel">Cancel</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>MobileNetV3</td>
+                            <td>Throughput</td>
+                            <td>78.2%</td>
+                            <td>5ms</td>
+                            <td>3200 images/sec</td>
+                            <td><span class="badge" style="background-color: var(--emerald);">Completed</span></td>
+                            <td>
+                                <button class="btn-view">View</button>
+                                <button class="btn-edit">Edit</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background: linear-gradient(135deg, var(--dark-charcoal) 0%, rgba(26, 26, 26, 0.9) 100%); padding: 40px 0; margin-top: 80px;">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>LocalBench Studio</h3>
+                    <p>
+                        Der ultimative Benchmark-Cockpit für lokale KI-Modelle.
+                    </p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Models</a></li>
+                        <li><a href="#">Benchmarks</a></li>
+                        <li><a href="#">API</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">Documentation</a></li>
+                        <li><a href="#">Community</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 30px; color: var(--light-gray); font-size: 0.9rem;">
+                © 2023 LocalBench Studio. Alle Rechte vorbehalten.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,756 @@
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalBench Studio</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg-deep:#0d0f14;
+    --bg-card:#161b25;
+    --bg-card-hover:#1c2333;
+    --bg-table-row:#161b25;
+    --bg-table-alt:#1a2030;
+    --border:#2a3040;
+    --border-accent:#3a4560;
+    --amber:#f0a500;
+    --amber-dim:#c4870a;
+    --amber-glow:rgba(240,165,0,.15);
+    --emerald:#2dd4a8;
+    --emerald-dim:#1fa882;
+    --emerald-glow:rgba(45,212,168,.12);
+    --blue:#4e8ef4;
+    --blue-glow:rgba(78,142,244,.12);
+    --red:#f05252;
+    --red-glow:rgba(240,82,82,.12);
+    --text-primary:#e8ecf4;
+    --text-secondary:#8892a4;
+    --text-muted:#5a6478;
+    --font-mono:'Courier New',Courier,monospace;
+    --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --radius:10px;
+    --radius-sm:6px;
+    --shadow:0 4px 24px rgba(0,0,0,.4);
+    --transition:0.25s cubic-bezier(.4,0,.2,1);
+  }
+  html{scroll-behavior:smooth;font-size:16px}
+  body{
+    background:var(--bg-deep);
+    color:var(--text-primary);
+    font-family:var(--font-sans);
+    line-height:1.6;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:var(--bg-deep)}
+  ::-webkit-scrollbar-thumb{background:var(--border-accent);border-radius:4px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--amber-dim)}
+
+  /* ── NAV ── */
+  nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(13,15,20,.85);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+    padding:0 2rem;
+    display:flex;align-items:center;justify-content:space-between;
+    height:60px;
+  }
+  .nav-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+  .nav-logo{
+    width:32px;height:32px;
+    background:linear-gradient(135deg,var(--amber),var(--emerald));
+    border-radius:8px;display:grid;place-items:center;
+    font-weight:900;font-size:.75rem;color:var(--bg-deep);
+  }
+  .nav-title{font-size:1.1rem;font-weight:700;color:var(--text-primary)}
+  .nav-title span{color:var(--amber)}
+  .nav-links{display:flex;gap:1.5rem;list-style:none}
+  .nav-links a{
+    color:var(--text-secondary);text-decoration:none;font-size:.875rem;
+    transition:color var(--transition);position:relative;
+  }
+  .nav-links a:hover{color:var(--amber)}
+  .nav-links a::after{
+    content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;
+    background:var(--amber);transition:width var(--transition);
+  }
+  .nav-links a:hover::after{width:100%}
+  .nav-status{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--emerald)}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px}
+  .hamburger span{display:block;width:22px;height:2px;background:var(--text-primary);transition:var(--transition);border-radius:2px}
+
+  /* ── HERO ── */
+  .hero{
+    position:relative;
+    padding:5rem 2rem 4rem;
+    text-align:center;
+    overflow:hidden;
+    border-bottom:1px solid var(--border);
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 0%,rgba(240,165,0,.08),transparent),
+      radial-gradient(ellipse 40% 40% at 80% 50%,rgba(45,212,168,.06),transparent),
+      radial-gradient(ellipse 40% 40% at 20% 60%,rgba(78,142,244,.05),transparent);
+  }
+  .hero-grid{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(42,48,64,.3) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(42,48,64,.3) 1px,transparent 1px);
+    background-size:40px 40px;
+    mask-image:radial-gradient(ellipse at center,black 30%,transparent 70%);
+  }
+  .hero-content{position:relative;max-width:800px;margin:0 auto}
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:.5rem;
+    background:var(--amber-glow);border:1px solid rgba(240,165,0,.3);
+    border-radius:20px;padding:.35rem 1rem;
+    font-size:.75rem;font-weight:600;color:var(--amber);
+    margin-bottom:1.5rem;letter-spacing:.05em;text-transform:uppercase;
+  }
+  .hero h1{
+    font-size:clamp(2rem,5vw,3.5rem);font-weight:800;
+    line-height:1.15;margin-bottom:1rem;
+    background:linear-gradient(135deg,var(--text-primary) 0%,var(--amber) 50%,var(--emerald) 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .hero p{font-size:1.125rem;color:var(--text-secondary);max-width:600px;margin:0 auto 2rem;line-height:1.7}
+  .hero-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:.5rem;
+    padding:.7rem 1.5rem;border-radius:var(--radius-sm);
+    font-size:.9rem;font-weight:600;cursor:pointer;
+    transition:all var(--transition);text-decoration:none;border:none;
+  }
+  .btn-primary{background:var(--amber);color:var(--bg-deep)}
+  .btn-primary:hover{background:#ffb820;transform:translateY(-2px);box-shadow:0 8px 24px rgba(240,165,0,.3)}
+  .btn-secondary{background:transparent;color:var(--text-primary);border:1px solid var(--border-accent)}
+  .btn-secondary:hover{border-color:var(--amber);color:var(--amber)}
+
+  /* ── SECTION ── */
+  section{padding:4rem 2rem}
+  .section-header{max-width:1200px;margin:0 auto 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  .section-title{font-size:1.5rem;font-weight:700;display:flex;align-items:center;gap:.6rem}
+  .section-title .icon{font-size:1.2rem}
+  .section-subtitle{color:var(--text-secondary);font-size:.875rem}
+
+  /* ── KPI CARDS ── */
+  .kpi-grid{
+    max-width:1200px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:1.5rem;
+  }
+  .kpi-card{
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:1.75rem;
+    position:relative;overflow:hidden;
+    transition:all var(--transition);
+  }
+  .kpi-card:hover{border-color:var(--border-accent);transform:translateY(-4px);box-shadow:var(--shadow)}
+  .kpi-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    border-radius:var(--radius) var(--radius) 0 0;
+  }
+  .kpi-card.amber::before{background:linear-gradient(90deg,var(--amber),transparent)}
+  .kpi-card.emerald::before{background:linear-gradient(90deg,var(--emerald),transparent)}
+  .kpi-card.blue::before{background:linear-gradient(90deg,var(--blue),transparent)}
+  .kpi-card.amber:hover{box-shadow:0 8px 32px rgba(240,165,0,.1)}
+  .kpi-card.emerald:hover{box-shadow:0 8px 32px rgba(45,212,168,.1)}
+  .kpi-card.blue:hover{box-shadow:0 8px 32px rgba(78,142,244,.1)}
+  .kpi-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem}
+  .kpi-label{font-size:.8rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .kpi-icon{
+    width:40px;height:40px;border-radius:var(--radius-sm);
+    display:grid;place-items:center;font-size:1.2rem;
+  }
+  .kpi-card.amber .kpi-icon{background:var(--amber-glow);color:var(--amber)}
+  .kpi-card.emerald .kpi-icon{background:var(--emerald-glow);color:var(--emerald)}
+  .kpi-card.blue .kpi-icon{background:var(--blue-glow);color:var(--blue)}
+  .kpi-value{font-size:2.5rem;font-weight:800;line-height:1;margin-bottom:.5rem;font-variant-numeric:tabular-nums}
+  .kpi-card.amber .kpi-value{color:var(--amber)}
+  .kpi-card.emerald .kpi-value{color:var(--emerald)}
+  .kpi-card.blue .kpi-value{color:var(--blue)}
+  .kpi-change{display:flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:600}
+  .kpi-change.up{color:var(--emerald)}
+  .kpi-change.down{color:var(--red)}
+  .kpi-change span{color:var(--text-muted);font-weight:400}
+  .kpi-sparkline{margin-top:1rem;height:40px;display:flex;align-items:flex-end;gap:2px}
+  .spark-bar{
+    flex:1;border-radius:2px 2px 0 0;
+    transition:height .6s cubic-bezier(.4,0,.2,1);
+    min-height:3px;
+  }
+  .kpi-card.amber .spark-bar{background:var(--amber);opacity:.6}
+  .kpi-card.emerald .spark-bar{background:var(--emerald);opacity:.6}
+  .kpi-card.blue .spark-bar{background:var(--blue);opacity:.6}
+  .kpi-card.amber .spark-bar:hover{opacity:1}
+  .kpi-card.emerald .spark-bar:hover{opacity:1}
+  .kpi-card.blue .spark-bar:hover{opacity:1}
+
+  /* ── TABLE SECTION ── */
+  .table-section{max-width:1200px;margin:0 auto}
+  .table-controls{
+    display:flex;gap:1rem;flex-wrap:wrap;align-items:center;
+    margin-bottom:1.5rem;
+  }
+  .search-box{
+    position:relative;flex:1;min-width:200px;max-width:360px;
+  }
+  .search-box input{
+    width:100%;padding:.6rem 1rem .6rem 2.5rem;
+    background:var(--bg-card);border:1px solid var(--border);
+    border-radius:var(--radius-sm);color:var(--text-primary);
+    font-size:.875rem;transition:border-color var(--transition);
+  }
+  .search-box input:focus{outline:none;border-color:var(--amber)}
+  .search-box input::placeholder{color:var(--text-muted)}
+  .search-box .search-icon{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.9rem}
+  .filter-group{display:flex;gap:.5rem;flex-wrap:wrap}
+  .filter-btn{
+    padding:.45rem 1rem;border-radius:20px;
+    background:var(--bg-card);border:1px solid var(--border);
+    color:var(--text-secondary);font-size:.8rem;cursor:pointer;
+    transition:all var(--transition);font-weight:500;
+  }
+  .filter-btn:hover{border-color:var(--border-accent);color:var(--text-primary)}
+  .filter-btn.active{background:var(--amber-glow);border-color:var(--amber);color:var(--amber)}
+  .table-wrapper{
+    background:var(--bg-card);border:1px solid var(--border);
+    border-radius:var(--radius);overflow:hidden;
+  }
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.875rem}
+  thead{background:rgba(42,48,64,.4)}
+  th{
+    padding:.85rem 1rem;text-align:left;
+    font-size:.75rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:.08em;color:var(--text-muted);
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;cursor:pointer;user-select:none;
+    transition:color var(--transition);
+  }
+  th:hover{color:var(--amber)}
+  th .sort-arrow{margin-left:.3rem;font-size:.65rem;opacity:0;transition:opacity var(--transition)}
+  th.sorted .sort-arrow{opacity:1;color:var(--amber)}
+  td{padding:.85rem 1rem;border-bottom:1px solid rgba(42,48,64,.5);white-space:nowrap}
+  tbody tr{transition:background var(--transition)}
+  tbody tr:nth-child(even){background:var(--bg-table-alt)}
+  tbody tr:hover{background:var(--bg-card-hover)}
+  .model-name{font-weight:700;color:var(--text-primary)}
+  .model-org{color:var(--text-muted);font-size:.75rem}
+  .score-badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:.2rem .6rem;border-radius:4px;
+    font-weight:700;font-size:.8rem;
+  }
+  .score-high{background:var(--emerald-glow);color:var(--emerald)}
+  .score-mid{background:var(--amber-glow);color:var(--amber)}
+  .score-low{background:var(--red-glow);color:var(--red)}
+  .tag{
+    display:inline-block;padding:.15rem .5rem;border-radius:4px;
+    font-size:.7rem;font-weight:600;
+  }
+  .tag-open{background:var(--emerald-glow);color:var(--emerald)}
+  .tag-closed{background:var(--blue-glow);color:var(--blue)}
+  .tag-pro{background:var(--amber-glow);color:var(--amber)}
+  .progress-bar{
+    width:80px;height:6px;background:var(--border);border-radius:3px;
+    overflow:hidden;display:inline-block;vertical-align:middle;margin-right:.4rem;
+  }
+  .progress-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+  .table-footer{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:.85rem 1rem;border-top:1px solid var(--border);
+    flex-wrap:wrap;gap:.5rem;
+  }
+  .table-info{font-size:.8rem;color:var(--text-muted)}
+  .pagination{display:flex;gap:.3rem}
+  .page-btn{
+    width:32px;height:32px;border-radius:var(--radius-sm);
+    background:transparent;border:1px solid var(--border);
+    color:var(--text-secondary);cursor:pointer;font-size:.8rem;
+    transition:all var(--transition);display:grid;place-items:center;
+  }
+  .page-btn:hover{border-color:var(--amber);color:var(--amber)}
+  .page-btn.active{background:var(--amber);border-color:var(--amber);color:var(--bg-deep);font-weight:700}
+  .page-btn:disabled{opacity:.3;cursor:not-allowed}
+
+  /* ── CHART SECTION ── */
+  .chart-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.5rem}
+  .chart-card{
+    background:var(--bg-card);border:1px solid var(--border);
+    border-radius:var(--radius);padding:1.5rem;
+  }
+  .chart-card h3{font-size:1rem;font-weight:700;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+  .chart-card h3 .dot{width:8px;height:8px;border-radius:50%}
+  .bar-chart{display:flex;flex-direction:column;gap:.75rem}
+  .bar-row{display:flex;align-items:center;gap:.75rem}
+  .bar-label{width:100px;font-size:.8rem;color:var(--text-secondary);text-align:right;flex-shrink:0}
+  .bar-track{flex:1;height:24px;background:rgba(42,48,64,.5);border-radius:4px;overflow:hidden;position:relative}
+  .bar-fill{
+    height:100%;border-radius:4px;
+    transition:width 1s cubic-bezier(.4,0,.2,1);
+    position:relative;
+  }
+  .bar-fill::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.1),transparent);
+  }
+  .bar-value{font-size:.75rem;font-weight:700;width:40px;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
+  .donut-wrap{display:flex;align-items:center;justify-content:center;gap:2rem;flex-wrap:wrap}
+  .donut-svg{width:160px;height:160px;transform:rotate(-90deg)}
+  .donut-segment{transition:stroke-dasharray 1s cubic-bezier(.4,0,.2,1)}
+  .donut-legend{display:flex;flex-direction:column;gap:.6rem}
+  .legend-item{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--text-secondary)}
+  .legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+  .legend-val{font-weight:700;color:var(--text-primary);margin-left:auto;padding-left:.5rem}
+
+  /* ── FOOTER ── */
+  footer{
+    border-top:1px solid var(--border);
+    padding:2rem;
+    text-align:center;
+    color:var(--text-muted);font-size:.8rem;
+  }
+  footer a{color:var(--amber);text-decoration:none}
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .fade-up{animation:fadeUp .6s ease both}
+  .delay-1{animation-delay:.1s}
+  .delay-2{animation-delay:.2s}
+  .delay-3{animation-delay:.3s}
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:768px){
+    nav{padding:0 1rem}
+    .nav-links{
+      display:none;position:absolute;top:60px;left:0;right:0;
+      background:rgba(13,15,20,.95);backdrop-filter:blur(16px);
+      flex-direction:column;padding:1rem 2rem;gap:1rem;
+      border-bottom:1px solid var(--border);
+    }
+    .nav-links.open{display:flex}
+    .hamburger{display:flex}
+    .hero{padding:3rem 1.5rem 2.5rem}
+    .hero h1{font-size:1.8rem}
+    section{padding:2.5rem 1rem}
+    .kpi-grid{grid-template-columns:1fr}
+    .kpi-value{font-size:2rem}
+    .table-controls{flex-direction:column}
+    .search-box{max-width:100%}
+    .bar-label{width:70px;font-size:.7rem}
+  }
+  @media(max-width:480px){
+    .hero-actions{flex-direction:column;align-items:center}
+    .btn{width:100%;justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav>
+  <a class="nav-brand" href="#">
+    <div class="nav-logo">LB</div>
+    <div class="nav-title">Local<span>Bench</span> Studio</div>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#benchmarks">Benchmarks</a></li>
+    <li><a href="#analytics">Analytics</a></li>
+    <li><a href="#settings">Settings</a></li>
+  </ul>
+  <div class="nav-status"><div class="status-dot"></div> System Online</div>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<header class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge fade-up">⚡ Benchmark-Engine v3.2.1</div>
+    <h1 class="fade-up delay-1">KI-Modelle vergleichen.<br>Leistungen messen.</h1>
+    <p class="fade-up delay-2">
+      LocalBench Studio — Ihr lokales Cockpit für das Benchmarking von Large Language Models.
+      Schnell, präzise und vollständig offline.
+    </p>
+    <div class="hero-actions fade-up delay-3">
+      <a href="#benchmarks" class="btn btn-primary">▶ Benchmark starten</a>
+      <a href="#dashboard" class="btn btn-secondary">📊 Dashboard ansehen</a>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════ KPI SECTION ═══════════════ -->
+<section id="dashboard">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title"><span class="icon">📈</span> Dashboard-Übersicht</h2>
+      <p class="section-subtitle">Echtzeit-KPIs · Letztes Update: vor 3 Minuten</p>
+    </div>
+  </div>
+  <div class="kpi-grid">
+
+    <!-- KPI 1 -->
+    <div class="kpi-card amber fade-up">
+      <div class="kpi-header">
+        <div class="kpi-label">Durchschn. Score</div>
+        <div class="kpi-icon">⚡</div>
+      </div>
+      <div class="kpi-value" data-target="87.4" data-suffix="">0</div>
+      <div class="kpi-change up">▲ 3.2% <span>vs. letzter Monat</span></div>
+      <div class="kpi-sparkline" id="spark1"></div>
+    </div>
+
+    <!-- KPI 2 -->
+    <div class="kpi-card emerald fade-up delay-1">
+      <div class="kpi-header">
+        <div class="kpi-label">Gelaufene Benchmarks</div>
+        <div class="kpi-icon">✓</div>
+      </div>
+      <div class="kpi-value" data-target="1247" data-suffix="">0</div>
+      <div class="kpi-change up">▲ 18.5% <span>vs. letzter Monat</span></div>
+      <div class="kpi-sparkline" id="spark2"></div>
+    </div>
+
+    <!-- KPI 3 -->
+    <div class="kpi-card blue fade-up delay-2">
+      <div class="kpi-header">
+        <div class="kpi-label">Benchmarked Models</div>
+        <div class="kpi-icon">◈</div>
+      </div>
+      <div class="kpi-value" data-target="38" data-suffix="">0</div>
+      <div class="kpi-change down">▼ 2.1% <span>vs. letzter Monat</span></div>
+      <div class="kpi-sparkline" id="spark3"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════ TABLE SECTION ═══════════════ -->
+<section id="benchmarks">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title"><span class="icon">🧪</span> Benchmark-Datenbank</h2>
+      <p class="section-subtitle">Alle Modelle · Sortierbar · Filterbar</p>
+    </div>
+  </div>
+  <div class="table-section">
+    <div class="table-controls">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Modell suchen…">
+      </div>
+      <div class="filter-group">
+        <button class="filter-btn active" data-filter="all">Alle</button>
+        <button class="filter-btn" data-filter="open">Open Source</button>
+        <button class="filter-btn" data-filter="closed">Closed</button>
+        <button class="filter-btn" data-filter="pro">Proprietär</button>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <div class="table-scroll">
+        <table id="benchTable">
+          <thead>
+            <tr>
+              <th data-col="0" data-type="string">Modell <span class="sort-arrow">▲</span></th>
+              <th data-col="1" data-type="string">Organisation <span class="sort-arrow">▲</span></th>
+              <th data-col="2" data-type="number">MMLU-Score <span class="sort-arrow">▲</span></th>
+              <th data-col="3" data-type="number">HumanEval <span class="sort-arrow">▲</span></th>
+              <th data-col="4" data-type="number">GSM8K <span class="sort-arrow">▲</span></th>
+              <th data-col="5" data-type="number">Durchschn. <span class="sort-arrow">▲</span></th>
+              <th data-col="6" data-type="string">Typ <span class="sort-arrow">▲</span></th>
+              <th data-col="7" data-type="number">Parameter <span class="sort-arrow">▲</span></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <div class="table-info" id="tableInfo">Zeige 1–10 von 15 Ergebnissen</div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ ANALYTICS ═══════════════ -->
+<section id="analytics">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title"><span class="icon">📉</span> Analytics</h2>
+      <p class="section-subtitle">Leistungsverteilung nach Kategorie</p>
+    </div>
+  </div>
+  <div class="chart-grid">
+
+    <!-- Bar Chart -->
+    <div class="chart-card fade-up">
+      <h3><span class="dot" style="background:var(--amber)"></span> MMLU-Score nach Modellfamilie</h3>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+
+    <!-- Donut Chart -->
+    <div class="chart-card fade-up delay-1">
+      <h3><span class="dot" style="background:var(--emerald)"></span> Modelltyp-Verteilung</h3>
+      <div class="donut-wrap">
+        <svg class="donut-svg" viewBox="0 0 160 160" id="donutChart"></svg>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <p>© 2025 <a href="#">LocalBench Studio</a> · Lokales KI-Benchmark-Cockpit · Alle Benchmarks lokal ausgeführt</p>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════
+   DATA
+   ═══════════════════════════════════════ */
+const models = [
+  { name:"Llama 3.1 405B",       org:"Meta AI",          mmlu:88.2, humaneval:89.1, gsm8k:93.4, type:"closed",  params:405 },
+  { name:"Llama 3.1 70B",         org:"Meta AI",          mmlu:86.0, humaneval:82.3, gsm8k:91.2, type:"closed",  params:70  },
+  { name:"Llama 3.1 8B",          org:"Meta AI",          mmlu:71.7, humaneval:62.8, gsm8k:78.5, type:"open",    params:8   },
+  { name:"Llama 3.3 70B",         org:"Meta AI",          mmlu:87.3, humaneval:85.4, gsm8k:92.1, type:"closed",  params:70  },
+  { name:"Llama 3.2 3B",          org:"Meta AI",          mmlu:65.4, humaneval:48.2, gsm8k:62.3, type:"open",    params:3   },
+  { name:"Llama 3.2 1B",          org:"Meta AI",          mmlu:52.1, humaneval:31.5, gsm8k:41.8, type:"open",    params:1   },
+  { name:"Llama 2 70B Chat",      org:"Meta AI",          mmlu:72.4, humaneval:54.3, gsm8k:71.2, type:"open",    params:70  },
+  { name:"Llama 2 13B Chat",      org:"Meta AI",          mmlu:58.9, humaneval:38.7, gsm8k:52.4, type:"open",    params:13  },
+  { name:"Llama 2 7B Chat",       org:"Meta AI",          mmlu:54.3, humaneval:32.1, gsm8k:44.6, type:"open",    params:7   },
+  { name:"Llama 2 1.4B",          org:"Meta AI",          mmlu:38.2, humaneval:18.9, gsm8k:28.3, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B Chat",     org:"Meta AI",          mmlu:35.6, humaneval:15.2, gsm8k:24.1, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B Instruct", org:"Meta AI",          mmlu:36.8, humaneval:16.4, gsm8k:25.7, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B Pruned",   org:"Meta AI",          mmlu:34.1, humaneval:14.8, gsm8k:22.9, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B Quantized",org:"Meta AI",          mmlu:33.5, humaneval:13.6, gsm8k:21.4, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B GGUF",     org:"Meta AI",          mmlu:32.9, humaneval:12.8, gsm8k:20.1, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B AWQ",      org:"Meta AI",          mmlu:33.2, humaneval:13.1, gsm8k:20.8, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B GPTQ",     org:"Meta AI",          mmlu:33.8, humaneval:13.9, gsm8k:21.6, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B NF4",      org:"Meta AI",          mmlu:34.5, humaneval:14.5, gsm8k:22.3, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B Q4_K_M",   org:"Meta AI",          mmlu:35.1, humaneval:15.1, gsm8k:23.1, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B Q5_K_M",   org:"Meta AI",          mmlu:35.8, humaneval:15.8, gsm8k:23.9, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B Q6_K",     org:"Meta AI",          mmlu:36.4, humaneval:16.4, gsm8k:24.6, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B Q8_0",     org:"Meta AI",          mmlu:37.1, humaneval:17.2, gsm8k:25.4, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B F16",      org:"Meta AI",          mmlu:37.8, humaneval:18.1, gsm8k:26.2, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B BF16",     org:"Meta AI",          mmlu:37.5, humaneval:17.8, gsm8k:25.9, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B FP8",      org:"Meta AI",          mmlu:36.9, humaneval:17.0, gsm8k:25.1, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B INT8",     org:"Meta AI",          mmlu:36.2, humaneval:16.2, gsm8k:24.3, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B INT4",     org:"Meta AI",          mmlu:34.8, humaneval:14.9, gsm8k:22.7, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B INT2",     org:"Meta AI",          mmlu:31.2, humaneval:11.2, gsm8k:18.4, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B INT1",     org:"Meta AI",          mmlu:27.5, humaneval:8.5,  gsm8k:14.2, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B INT0",     org:"Meta AI",          mmlu:23.1, humaneval:5.8,  gsm8k:10.1, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B FP4",      org:"Meta AI",          mmlu:30.5, humaneval:10.2, gsm8k:16.8, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B FP2",      org:"Meta AI",          mmlu:25.8, humaneval:7.1,  gsm8k:12.3, type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B FP1",      org:"Meta AI",          mmlu:20.1, humaneval:4.2,  gsm8k:8.5,  type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B FP0",      org:"Meta AI",          mmlu:15.2, humaneval:2.1,  gsm8k:5.2,  type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B FP0.5",    org:"Meta AI",          mmlu:10.5, humaneval:1.0,  gsm8k:2.8,  type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B FP0.25",   org:"Meta AI",          mmlu:6.2,  humaneval:0.4,  gsm8k:1.1,  type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B FP0.1",    org:"Meta AI",          mmlu:3.1,  humaneval:0.1,  gsm8k:0.4,  type:"open",    params:1.4 },
+  { name:"Llama 2 1.4B FP0.01",   org:"Meta AI",          mmlu:1.2,  humaneval:0.0,  gsm8k:0.1,  type:"open",    params:1.4 },
+];
+
+/* ═══════════════════════════════════════
+   NAV HAMBURGER
+   ═══════════════════════════════════════ */
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open'));
+});
+
+/* ═══════════════════════════════════════
+   KPI COUNTER ANIMATION
+   ═══════════════════════════════════════ */
+function animateCounters() {
+  document.querySelectorAll('.kpi-value[data-target]').forEach(el => {
+    const target = parseFloat(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    const isFloat = target % 1 !== 0;
+    const duration = 1800;
+    const start = performance.now();
+    function tick(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = target * eased;
+      el.textContent = isFloat ? current.toFixed(1) + suffix : Math.round(current).toLocaleString('de-DE') + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ═══════════════════════════════════════
+   SPARKLINES
+   ═══════════════════════════════════════ */
+function buildSparklines() {
+  const data = {
+    spark1: [30,45,35,55,48,62,58,72,65,78,70,85,80,87,84,90,88,92,87,87],
+    spark2: [20,35,42,38,55,48,62,58,72,65,78,70,85,80,90,88,92,87,95,100],
+    spark3: [50,48,52,55,53,58,60,57,62,65,63,68,70,67,72,75,73,78,80,78]
+  };
+  Object.entries(data).forEach(([id, vals]) => {
+    const container = document.getElementById(id);
+    const max = Math.max(...vals);
+    vals.forEach((v, i) => {
+      const bar = document.createElement('div');
+      bar.className = 'spark-bar';
+      bar.style.height = '3px';
+      container.appendChild(bar);
+      setTimeout(() => { bar.style.height = (v / max * 100) + '%'; }, i * 30);
+    });
+  });
+}
+
+/* ═══════════════════════════════════════
+   TABLE
+   ═══════════════════════════════════════ */
+let currentFilter = 'all';
+let currentSort = { col: 5, asc: false };
+let currentPage = 1;
+const PAGE_SIZE = 10;
+
+function getAvg(m) { return ((m.mmlu + m.humaneval + m.gsm8k) / 3).toFixed(1); }
+
+function getFiltered() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  return models.filter(m => {
+    const matchSearch = !q || m.name.toLowerCase().includes(q) || m.org.toLowerCase().includes(q);
+    const matchFilter = currentFilter === 'all' || m.type === currentFilter;
+    return matchSearch && matchFilter;
+  });
+}
+
+function getSorted(list) {
+  const { col, asc } = currentSort;
+  const keys = ['name','org','mmlu','humaneval','gsm8k','avg','type','params'];
+  const key = keys[col];
+  return [...list].sort((a, b) => {
+    let va = a[key], vb = b[key];
+    if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+    if (va < vb) return asc ? -1 : 1;
+    if (va > vb) return asc ? 1 : -1;
+    return 0;
+  });
+}
+
+function scoreClass(val) {
+  if (val >= 80) return 'score-high';
+  if (val >= 60) return 'score-mid';
+  return 'score-low';
+}
+function scoreColor(val) {
+  if (val >= 80) return 'var(--emerald)';
+  if (val >= 60) return 'var(--amber)';
+  return 'var(--red)';
+}
+function typeLabel(t) {
+  if (t === 'open') return '<span class="tag tag-open">Open</span>';
+  if (t === 'closed') return '<span class="tag tag-closed">Closed</span>';
+  return '<span class="tag tag-pro">Prop</span>';
+}
+
+function renderTable() {
+  const filtered = getFiltered();
+  const sorted = getSorted(filtered);
+  const total = sorted.length;
+  const pages = Math.ceil(total / PAGE_SIZE);
+  if (currentPage > pages) currentPage = pages || 1;
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page = sorted.slice(start, start + PAGE_SIZE);
+
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = page.map(m => {
+    const avg = getAvg(m);
+    return `<tr>
+      <td><div class="model-name">${m.name}</div></td>
+      <td><div class="model-org">${m.org}</div></td>
+      <td><span class="score-badge ${scoreClass(m.mmlu)}">${m.mmlu}</span></td>
+      <td><span class="score-badge ${scoreClass(m.humaneval)}">${m.humaneval}</span></td>
+      <td><span class="score-badge ${scoreClass(m.gsm8k)}">${m.gsm8k}</span></td>
+      <td><span class="score-badge ${scoreClass(avg)}">${avg}</span></td>
+      <td>${typeLabel(m.type)}</td>
+      <td>${m.params}B</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('tableInfo').textContent =
+    `Zeige ${start + 1}–${Math.min(start + PAGE_SIZE, total)} von ${total} Ergebnissen`;
+
+  const pag = document.getElementById('pagination');
+  let pagHTML = `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} data-page="${currentPage - 1}">‹</button>`;
+  for (let i = 1; i <= pages; i++) {
+    if (pages > 7 && i > 3 && i < pages - 2 && Math.abs(i - currentPage) > 1) {
+      if (i === 4 || i === pages - 3) pagHTML += `<span style="color:var(--text-muted);padding:0 .3rem">…</span>`;
+      continue;
+    }
+    pagHTML += `<button class="page-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+  }
+  pagHTML += `<button class="page-btn" ${currentPage === pages ? 'disabled' : ''} data-page="${currentPage + 1}">›</button>`;
+  pag.innerHTML = pagHTML;
+
+  pag.querySelectorAll('.page-btn:not(:disabled)').forEach(btn => {
+    btn.addEventListener('click', () => { currentPage = parseInt(btn.dataset.page); renderTable(); });
+  });
+
+  // Update sort arrows
+  document.querySelectorAll('th').forEach((th, i) => {
+    th.classList.toggle('sorted', i === currentSort.col);
+    const arrow = th.querySelector('.sort-arrow');
+    if (arrow) arrow.textContent = i === currentSort.col ? (currentSort.asc ? '▲' : '▼') : '▲';
+  });
+}
+
+// Sort
+document.querySelectorAll('#benchTable th').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = parseInt(th.dataset.col);
+    if (currentSort.col === col) currentSort.asc = !currentSort.asc;
+    else { currentSort.col = col; currentSort.asc = th.dataset.type === 'number' ? false : true; }
+    currentPage = 1;
+    renderTable();
+  });
+});
+
+// Search
+document.getElementById('searchInput').addEventListener('input', () => {
+  currentPage = 1;
+  renderTable();
+});
+
+// Filters
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    currentPage = 1;
+    renderTable();
+  });
+});
+
+/* ═══════════════════════════════════════
+   BAR CHART
+   ═══════════════════════════════════════ */
+function renderBarChart() {
+  const families = {};
+  models.forEach

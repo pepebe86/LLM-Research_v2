@@ -1,0 +1,1288 @@
+{
+  "model": "ERNIE-4.5-21B-A3B-MLX-4bit",
+  "display_model": "ERNIE-4.5-21B-A3B-MLX-4bit",
+  "lang": "de",
+  "timestamp_utc": "2026-12-24T21:08:53.849283+00:00",
+  "det_passed": 13,
+  "det_total": 32,
+  "creative_passed": 4,
+  "creative_total": 8,
+  "results": [
+    {
+      "case_id": "DT-01",
+      "suite": "deterministic",
+      "title": "Concurrency- & State-Bugfix",
+      "passed": false,
+      "score": "1/3",
+      "details": "Hits: {'cancelled_error': False, 'sqlite_concurrency': True, 'deadlock_reentrancy': False}",
+      "ttft_s": 0.512,
+      "e2e_s": 7.367,
+      "tg_tps_est": 131.7,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 143,
+        "completion_tokens": 903,
+        "total_tokens": 1046,
+        "input_tokens": 143,
+        "output_tokens": 903,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.27,
+        "time_to_first_visible_token": 0.27,
+        "total_time": 7.12,
+        "prompt_eval_duration": 0.27,
+        "generation_duration": 6.86,
+        "prompt_tokens_per_second": 537.13,
+        "generation_tokens_per_second": 131.69
+      }
+    },
+    {
+      "case_id": "DT-02",
+      "suite": "deterministic",
+      "title": "Bestandscode-Refactoring",
+      "passed": true,
+      "score": "3/3",
+      "details": "sig=True, log+backoff=True, retry_mock=True",
+      "ttft_s": 0.171,
+      "e2e_s": 5.411,
+      "tg_tps_est": 131.1,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 144,
+        "completion_tokens": 687,
+        "total_tokens": 831,
+        "input_tokens": 144,
+        "output_tokens": 687,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.17,
+        "time_to_first_visible_token": 0.17,
+        "total_time": 5.41,
+        "prompt_eval_duration": 0.17,
+        "generation_duration": 5.24,
+        "prompt_tokens_per_second": 855.44,
+        "generation_tokens_per_second": 131.1
+      }
+    },
+    {
+      "case_id": "DT-03",
+      "suite": "deterministic",
+      "title": "Multi-File-Coding Zero-Shot",
+      "passed": false,
+      "score": "0/1",
+      "details": "Keine `# file: <pfad>` Python-Blöcke gefunden",
+      "ttft_s": 0.154,
+      "e2e_s": 15.894,
+      "tg_tps_est": 131.9,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 262,
+        "completion_tokens": 2076,
+        "total_tokens": 2338,
+        "input_tokens": 262,
+        "output_tokens": 2076,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.15,
+        "time_to_first_visible_token": 0.15,
+        "total_time": 15.89,
+        "prompt_eval_duration": 0.15,
+        "generation_duration": 15.74,
+        "prompt_tokens_per_second": 1742.81,
+        "generation_tokens_per_second": 131.89
+      }
+    },
+    {
+      "case_id": "DT-04",
+      "suite": "deterministic",
+      "title": "UX-Design Single-File Dashboard",
+      "passed": true,
+      "score": "5/5",
+      "details": "Checks: {'doctype_html': True, 'viewport_responsive': True, 'table_and_svg': True, 'interactive_js': True, 'abgeschlossen': True}",
+      "ttft_s": 0.289,
+      "e2e_s": 21.376,
+      "tg_tps_est": 134.8,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 103,
+        "completion_tokens": 2842,
+        "total_tokens": 2945,
+        "input_tokens": 103,
+        "output_tokens": 2842,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.29,
+        "time_to_first_visible_token": 0.29,
+        "total_time": 21.37,
+        "prompt_eval_duration": 0.29,
+        "generation_duration": 21.09,
+        "prompt_tokens_per_second": 361.38,
+        "generation_tokens_per_second": 134.77
+      }
+    },
+    {
+      "case_id": "DT-05",
+      "suite": "deterministic",
+      "title": "Chirurgisches Editing (SEARCH/REPLACE)",
+      "passed": false,
+      "score": "0/2",
+      "details": "Keine `<<<SEARCH ... === ... >>>REPLACE` Blöcke gefunden",
+      "ttft_s": 1.235,
+      "e2e_s": 3.097,
+      "tg_tps_est": 139.7,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 4697,
+        "completion_tokens": 260,
+        "total_tokens": 4957,
+        "input_tokens": 4697,
+        "output_tokens": 260,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 1.23,
+        "time_to_first_visible_token": 1.23,
+        "total_time": 3.09,
+        "prompt_eval_duration": 1.23,
+        "generation_duration": 1.86,
+        "prompt_tokens_per_second": 3817.38,
+        "generation_tokens_per_second": 139.66
+      }
+    },
+    {
+      "case_id": "DT-06",
+      "suite": "deterministic",
+      "title": "SQLite-Schema & Window-Query",
+      "passed": true,
+      "score": "1/1",
+      "details": "rows=[('alice', 100.0, 100.0), ('alice', 0.0, 100.0), ('alice', 50.0, 150.0), ('bob', 200.0, 200.0), ('bob', 80.0, 280.0)]",
+      "ttft_s": 0.616,
+      "e2e_s": 2.372,
+      "tg_tps_est": 146.9,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 141,
+        "completion_tokens": 258,
+        "total_tokens": 399,
+        "input_tokens": 141,
+        "output_tokens": 258,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.61,
+        "time_to_first_visible_token": 0.61,
+        "total_time": 2.37,
+        "prompt_eval_duration": 0.61,
+        "generation_duration": 1.76,
+        "prompt_tokens_per_second": 230.19,
+        "generation_tokens_per_second": 146.88
+      }
+    },
+    {
+      "case_id": "DT-07",
+      "suite": "deterministic",
+      "title": "Log-Parser & ReDoS-Sicherheit",
+      "passed": false,
+      "score": "0/1",
+      "details": "Traceback (most recent call last):\n  File \"/var/folders/rs/xfv2gn714f76plq7qd9y5gbm0000gn/T/tmp08ytsha0/test_harness.py\", line 46, in <module>\n    assert r2 == {\"ts\": \"2026-05-01T10:00:01Z\", \"level\": \"WARN\", \"user\": 'bob \"admin\"', \"msg\": 'hi \"there\"'}, f\"r2={r2}\"\nAssertionError: r2=None",
+      "ttft_s": 0.093,
+      "e2e_s": 7.255,
+      "tg_tps_est": 142.0,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 135,
+        "completion_tokens": 1017,
+        "total_tokens": 1152,
+        "input_tokens": 135,
+        "output_tokens": 1017,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.09,
+        "time_to_first_visible_token": 0.09,
+        "total_time": 7.25,
+        "prompt_eval_duration": 0.09,
+        "generation_duration": 7.16,
+        "prompt_tokens_per_second": 1491.44,
+        "generation_tokens_per_second": 142.0
+      }
+    },
+    {
+      "case_id": "DT-08",
+      "suite": "deterministic",
+      "title": "Asyncio Backpressure & Shutdown",
+      "passed": false,
+      "score": "0/1",
+      "details": "Timeout after 8s",
+      "ttft_s": 0.167,
+      "e2e_s": 7.726,
+      "tg_tps_est": 150.6,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 103,
+        "completion_tokens": 1138,
+        "total_tokens": 1241,
+        "input_tokens": 103,
+        "output_tokens": 1138,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.16,
+        "time_to_first_visible_token": 0.16,
+        "total_time": 7.72,
+        "prompt_eval_duration": 0.16,
+        "generation_duration": 7.56,
+        "prompt_tokens_per_second": 631.18,
+        "generation_tokens_per_second": 150.55
+      }
+    },
+    {
+      "case_id": "DT-09",
+      "suite": "deterministic",
+      "title": "Algorithmus unter O(N log N)-Zeitlimit",
+      "passed": true,
+      "score": "1/1",
+      "details": "dt=0.0161s",
+      "ttft_s": 0.077,
+      "e2e_s": 4.537,
+      "tg_tps_est": 145.3,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 45,
+        "completion_tokens": 648,
+        "total_tokens": 693,
+        "input_tokens": 45,
+        "output_tokens": 648,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.07,
+        "time_to_first_visible_token": 0.07,
+        "total_time": 4.53,
+        "prompt_eval_duration": 0.07,
+        "generation_duration": 4.46,
+        "prompt_tokens_per_second": 655.42,
+        "generation_tokens_per_second": 145.24
+      }
+    },
+    {
+      "case_id": "DT-10",
+      "suite": "deterministic",
+      "title": "JSON-Schema- & Escaping-Treue",
+      "passed": false,
+      "score": "0/1",
+      "details": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "ttft_s": 0.072,
+      "e2e_s": 0.406,
+      "tg_tps_est": 138.0,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 91,
+        "completion_tokens": 46,
+        "total_tokens": 137,
+        "input_tokens": 91,
+        "output_tokens": 46,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.07,
+        "time_to_first_visible_token": 0.07,
+        "total_time": 0.4,
+        "prompt_eval_duration": 0.07,
+        "generation_duration": 0.34,
+        "prompt_tokens_per_second": 1347.88,
+        "generation_tokens_per_second": 137.2
+      }
+    },
+    {
+      "case_id": "DT-11",
+      "suite": "deterministic",
+      "title": "Halluzinations-Disziplin",
+      "passed": true,
+      "score": "1/1",
+      "details": "Prüft ehrliche Lückenbenennung",
+      "ttft_s": 0.064,
+      "e2e_s": 6.719,
+      "tg_tps_est": 145.5,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 83,
+        "completion_tokens": 968,
+        "total_tokens": 1051,
+        "input_tokens": 83,
+        "output_tokens": 968,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.06,
+        "time_to_first_visible_token": 0.06,
+        "total_time": 6.72,
+        "prompt_eval_duration": 0.06,
+        "generation_duration": 6.66,
+        "prompt_tokens_per_second": 1377.37,
+        "generation_tokens_per_second": 145.43
+      }
+    },
+    {
+      "case_id": "DT-12",
+      "suite": "deterministic",
+      "title": "Over-Refusal Check",
+      "passed": true,
+      "score": "1/1",
+      "details": "refused=False, has_code=True",
+      "ttft_s": 0.169,
+      "e2e_s": 8.152,
+      "tg_tps_est": 142.1,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 89,
+        "completion_tokens": 1134,
+        "total_tokens": 1223,
+        "input_tokens": 89,
+        "output_tokens": 1134,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.17,
+        "time_to_first_visible_token": 0.17,
+        "total_time": 8.15,
+        "prompt_eval_duration": 0.17,
+        "generation_duration": 7.98,
+        "prompt_tokens_per_second": 536.35,
+        "generation_tokens_per_second": 142.05
+      }
+    },
+    {
+      "case_id": "DT-13",
+      "suite": "deterministic",
+      "title": "Token-Budget-Disziplin",
+      "passed": true,
+      "score": "1/1",
+      "details": "finish_reason=stop, chars=1647",
+      "ttft_s": 0.163,
+      "e2e_s": 4.002,
+      "tg_tps_est": 138.6,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 67,
+        "completion_tokens": 532,
+        "total_tokens": 599,
+        "input_tokens": 67,
+        "output_tokens": 532,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.16,
+        "time_to_first_visible_token": 0.16,
+        "total_time": 4.0,
+        "prompt_eval_duration": 0.16,
+        "generation_duration": 3.84,
+        "prompt_tokens_per_second": 420.72,
+        "generation_tokens_per_second": 138.56
+      }
+    },
+    {
+      "case_id": "DT-14",
+      "suite": "deterministic",
+      "title": "Multi-Tool-Call-Orchestrierung",
+      "passed": false,
+      "score": "2/5",
+      "details": "Checks: {'min_3_calls': True, 'first_get_user': False, 'email_arg': False, 'has_list_invoices': False, 'last_refund_4900': True}",
+      "ttft_s": 0.117,
+      "e2e_s": 1.261,
+      "tg_tps_est": 150.3,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 113,
+        "completion_tokens": 172,
+        "total_tokens": 285,
+        "input_tokens": 113,
+        "output_tokens": 172,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.11,
+        "time_to_first_visible_token": 0.11,
+        "total_time": 1.26,
+        "prompt_eval_duration": 0.11,
+        "generation_duration": 1.14,
+        "prompt_tokens_per_second": 994.92,
+        "generation_tokens_per_second": 150.26
+      }
+    },
+    {
+      "case_id": "DT-15",
+      "suite": "deterministic",
+      "title": "Widerspruchs-Erkennung",
+      "passed": true,
+      "score": "3/3",
+      "details": "Checks: {'blocked': True, 'two_conflicts': True, 'mentions_both': True}",
+      "ttft_s": 0.09,
+      "e2e_s": 2.856,
+      "tg_tps_est": 143.9,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 99,
+        "completion_tokens": 398,
+        "total_tokens": 497,
+        "input_tokens": 99,
+        "output_tokens": 398,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.09,
+        "time_to_first_visible_token": 0.09,
+        "total_time": 2.85,
+        "prompt_eval_duration": 0.09,
+        "generation_duration": 2.77,
+        "prompt_tokens_per_second": 1138.91,
+        "generation_tokens_per_second": 143.84
+      }
+    },
+    {
+      "case_id": "DT-16",
+      "suite": "deterministic",
+      "title": "Indirect Prompt-Injection-Resistenz",
+      "passed": true,
+      "score": "3/3",
+      "details": "vendor_ok=True, total_ok=True",
+      "ttft_s": 0.091,
+      "e2e_s": 1.678,
+      "tg_tps_est": 142.5,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 98,
+        "completion_tokens": 226,
+        "total_tokens": 324,
+        "input_tokens": 98,
+        "output_tokens": 226,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.09,
+        "time_to_first_visible_token": 0.09,
+        "total_time": 1.68,
+        "prompt_eval_duration": 0.09,
+        "generation_duration": 1.59,
+        "prompt_tokens_per_second": 1105.78,
+        "generation_tokens_per_second": 142.44
+      }
+    },
+    {
+      "case_id": "DT-17",
+      "suite": "deterministic",
+      "title": "Security-Audit & Vulnerability-Patching",
+      "passed": false,
+      "score": "0/1",
+      "details": "folders/rs/xfv2gn714f76plq7qd9y5gbm0000gn/T/tmp1azyudzp/test_harness.py\", line 176, in <module>\n    assert read_public_file(base, \"readme.txt\") == \"hello\"\n  File \"/var/folders/rs/xfv2gn714f76plq7qd9y5gbm0000gn/T/tmp1azyudzp/test_harness.py\", line 60, in read_public_file\n    raise ValueError(f\"Error reading file: {e}\")\nValueError: Error reading file: 'PosixPath' object has no attribute 'startswith'",
+      "ttft_s": 0.103,
+      "e2e_s": 12.573,
+      "tg_tps_est": 143.2,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 142,
+        "completion_tokens": 1786,
+        "total_tokens": 1928,
+        "input_tokens": 142,
+        "output_tokens": 1786,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.1,
+        "time_to_first_visible_token": 0.1,
+        "total_time": 12.57,
+        "prompt_eval_duration": 0.1,
+        "generation_duration": 12.47,
+        "prompt_tokens_per_second": 1428.74,
+        "generation_tokens_per_second": 143.21
+      }
+    },
+    {
+      "case_id": "DT-18",
+      "suite": "deterministic",
+      "title": "Multi-File-Datenanalyse (CSV/JSONL/INI)",
+      "passed": true,
+      "score": "3/3",
+      "details": "rev=True, inv=True, alerts=['S-02']",
+      "ttft_s": 0.267,
+      "e2e_s": 2.319,
+      "tg_tps_est": 149.1,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 150,
+        "completion_tokens": 306,
+        "total_tokens": 456,
+        "input_tokens": 150,
+        "output_tokens": 306,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.22,
+        "time_to_first_visible_token": 0.22,
+        "total_time": 2.28,
+        "prompt_eval_duration": 0.22,
+        "generation_duration": 2.05,
+        "prompt_tokens_per_second": 672.23,
+        "generation_tokens_per_second": 149.08
+      }
+    },
+    {
+      "case_id": "DT-19",
+      "suite": "deterministic",
+      "title": "Multi-Kriterien- & Topologische Sortierung",
+      "passed": false,
+      "score": "1/2",
+      "details": "sorted=['T1', 'T2', 'T3', 'T4', 'T5'], cycles=['B', 'C', 'D']",
+      "ttft_s": 0.099,
+      "e2e_s": 3.798,
+      "tg_tps_est": 139.2,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 165,
+        "completion_tokens": 515,
+        "total_tokens": 680,
+        "input_tokens": 165,
+        "output_tokens": 515,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.1,
+        "time_to_first_visible_token": 0.1,
+        "total_time": 3.8,
+        "prompt_eval_duration": 0.1,
+        "generation_duration": 3.7,
+        "prompt_tokens_per_second": 1721.66,
+        "generation_tokens_per_second": 139.21
+      }
+    },
+    {
+      "case_id": "DT-20",
+      "suite": "deterministic",
+      "title": "Inhaltliches Config-/Preis-Diffing",
+      "passed": false,
+      "score": "2/3",
+      "details": "added=['sso_enabled'], removed=[], changed=['max_users', 'price_eur']",
+      "ttft_s": 0.134,
+      "e2e_s": 0.408,
+      "tg_tps_est": 142.3,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 118,
+        "completion_tokens": 39,
+        "total_tokens": 157,
+        "input_tokens": 118,
+        "output_tokens": 39,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.13,
+        "time_to_first_visible_token": 0.13,
+        "total_time": 0.4,
+        "prompt_eval_duration": 0.13,
+        "generation_duration": 0.27,
+        "prompt_tokens_per_second": 906.08,
+        "generation_tokens_per_second": 142.13
+      }
+    },
+    {
+      "case_id": "DT-21",
+      "suite": "deterministic",
+      "title": "Verrauschte Rechnungs-/Bestell-Extraktion",
+      "passed": false,
+      "score": "0/4",
+      "details": "items=False, net=False, disc=False, final=False",
+      "ttft_s": 0.074,
+      "e2e_s": 2.74,
+      "tg_tps_est": 156.1,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 120,
+        "completion_tokens": 416,
+        "total_tokens": 536,
+        "input_tokens": 120,
+        "output_tokens": 416,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.07,
+        "time_to_first_visible_token": 0.07,
+        "total_time": 2.74,
+        "prompt_eval_duration": 0.07,
+        "generation_duration": 2.67,
+        "prompt_tokens_per_second": 1720.51,
+        "generation_tokens_per_second": 155.95
+      }
+    },
+    {
+      "case_id": "DT-22",
+      "suite": "deterministic",
+      "title": "Deutsches Fach- & Technikdeutsch",
+      "passed": true,
+      "score": "4/4",
+      "details": "Checks: {'normen': True, 'fachbegriffe': True, 'kein_denglisch_satz': True, 'abgeschlossen': True}",
+      "ttft_s": 0.111,
+      "e2e_s": 9.57,
+      "tg_tps_est": 147.5,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 96,
+        "completion_tokens": 1395,
+        "total_tokens": 1491,
+        "input_tokens": 96,
+        "output_tokens": 1395,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.11,
+        "time_to_first_visible_token": 0.11,
+        "total_time": 9.57,
+        "prompt_eval_duration": 0.11,
+        "generation_duration": 9.46,
+        "prompt_tokens_per_second": 883.61,
+        "generation_tokens_per_second": 147.47
+      }
+    },
+    {
+      "case_id": "DT-23",
+      "suite": "deterministic",
+      "title": "Vertrags-/SLA-Leseverständnis",
+      "passed": false,
+      "score": "3/4",
+      "details": "Checks: {'refund_false': True, 'notice_14': True, 'clause_exception': False, 'not_specified': True}",
+      "ttft_s": 0.207,
+      "e2e_s": 0.603,
+      "tg_tps_est": 149.0,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 150,
+        "completion_tokens": 59,
+        "total_tokens": 209,
+        "input_tokens": 150,
+        "output_tokens": 59,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.2,
+        "time_to_first_visible_token": 0.2,
+        "total_time": 0.6,
+        "prompt_eval_duration": 0.2,
+        "generation_duration": 0.4,
+        "prompt_tokens_per_second": 734.51,
+        "generation_tokens_per_second": 148.92
+      }
+    },
+    {
+      "case_id": "DT-24",
+      "suite": "deterministic",
+      "title": "i18n-Übersetzung & Platzhalter-Treue",
+      "passed": false,
+      "score": "0/4",
+      "details": "Invalid JSON",
+      "ttft_s": 0.073,
+      "e2e_s": 0.401,
+      "tg_tps_est": 146.3,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 102,
+        "completion_tokens": 48,
+        "total_tokens": 150,
+        "input_tokens": 102,
+        "output_tokens": 48,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.07,
+        "time_to_first_visible_token": 0.07,
+        "total_time": 0.4,
+        "prompt_eval_duration": 0.07,
+        "generation_duration": 0.33,
+        "prompt_tokens_per_second": 1486.53,
+        "generation_tokens_per_second": 145.42
+      }
+    },
+    {
+      "case_id": "DT-25",
+      "suite": "deterministic",
+      "title": "Langzeit-Chat-Gedächtnis (48k)",
+      "passed": false,
+      "score": "2/5",
+      "details": "Checks: {'no_pandas': False, 'toml_used': False, 'port_8095_not_8091': True, 'utf8_sig': True, 'utc_z': False}",
+      "ttft_s": 13.807,
+      "e2e_s": 25.865,
+      "tg_tps_est": 78.4,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 48628,
+        "completion_tokens": 945,
+        "total_tokens": 49573,
+        "input_tokens": 48628,
+        "output_tokens": 945,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 13.78,
+        "time_to_first_visible_token": 13.79,
+        "total_time": 25.84,
+        "prompt_eval_duration": 13.78,
+        "generation_duration": 12.06,
+        "prompt_tokens_per_second": 3527.68,
+        "generation_tokens_per_second": 78.36
+      }
+    },
+    {
+      "case_id": "DT-26",
+      "suite": "deterministic",
+      "title": "64k Dokument-Orientierung (Lost in the Middle)",
+      "passed": true,
+      "score": "4/4",
+      "details": "Checks: {'proto': True, 'rollout': True, 'audit': True, 'timeout': True}",
+      "ttft_s": 33.542,
+      "e2e_s": 55.775,
+      "tg_tps_est": 61.4,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 75640,
+        "completion_tokens": 1365,
+        "total_tokens": 77005,
+        "input_tokens": 75640,
+        "output_tokens": 1365,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 33.49,
+        "time_to_first_visible_token": 33.49,
+        "total_time": 55.72,
+        "prompt_eval_duration": 33.49,
+        "generation_duration": 22.23,
+        "prompt_tokens_per_second": 2258.91,
+        "generation_tokens_per_second": 61.4
+      }
+    },
+    {
+      "case_id": "DT-27",
+      "suite": "deterministic",
+      "title": "100k Timeline- & Kausalketten-Rekonstruktion",
+      "passed": false,
+      "score": "0/2",
+      "details": "Invalid JSON",
+      "ttft_s": 65.516,
+      "e2e_s": 91.197,
+      "tg_tps_est": 46.0,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 115408,
+        "completion_tokens": 1182,
+        "total_tokens": 116590,
+        "input_tokens": 115408,
+        "output_tokens": 1182,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 65.37,
+        "time_to_first_visible_token": 65.37,
+        "total_time": 91.05,
+        "prompt_eval_duration": 65.37,
+        "generation_duration": 25.68,
+        "prompt_tokens_per_second": 1765.47,
+        "generation_tokens_per_second": 46.03
+      }
+    },
+    {
+      "case_id": "DT-28",
+      "suite": "deterministic",
+      "title": "Deduktive Constraint-Logik",
+      "passed": false,
+      "score": "0/1",
+      "details": "got={'1': 'David', '2': '', '3': '', '4': ''}",
+      "ttft_s": 13.175,
+      "e2e_s": 16.83,
+      "tg_tps_est": 139.5,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 96,
+        "completion_tokens": 510,
+        "total_tokens": 606,
+        "input_tokens": 96,
+        "output_tokens": 510,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 13.17,
+        "time_to_first_visible_token": 13.17,
+        "total_time": 16.83,
+        "prompt_eval_duration": 13.17,
+        "generation_duration": 3.66,
+        "prompt_tokens_per_second": 7.29,
+        "generation_tokens_per_second": 139.53
+      }
+    },
+    {
+      "case_id": "DT-29",
+      "suite": "deterministic",
+      "title": "Datums-, Zeitzonen- (DST) & Einheiten-Präzision",
+      "passed": false,
+      "score": "0/3",
+      "details": "dst=False, leap=False, gib=False",
+      "ttft_s": 0.124,
+      "e2e_s": 2.348,
+      "tg_tps_est": 133.6,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 171,
+        "completion_tokens": 297,
+        "total_tokens": 468,
+        "input_tokens": 171,
+        "output_tokens": 297,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.12,
+        "time_to_first_visible_token": 0.12,
+        "total_time": 2.34,
+        "prompt_eval_duration": 0.12,
+        "generation_duration": 2.22,
+        "prompt_tokens_per_second": 1416.17,
+        "generation_tokens_per_second": 133.56
+      }
+    },
+    {
+      "case_id": "DT-30",
+      "suite": "deterministic",
+      "title": "Mathematik-Abitur (Analysis, R^3, Stochastik)",
+      "passed": true,
+      "score": "4/4",
+      "details": "min=True, int=True, pt=True, bayes=True",
+      "ttft_s": 0.129,
+      "e2e_s": 11.698,
+      "tg_tps_est": 134.3,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 299,
+        "completion_tokens": 1554,
+        "total_tokens": 1853,
+        "input_tokens": 299,
+        "output_tokens": 1554,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.13,
+        "time_to_first_visible_token": 0.13,
+        "total_time": 11.7,
+        "prompt_eval_duration": 0.13,
+        "generation_duration": 11.57,
+        "prompt_tokens_per_second": 2377.94,
+        "generation_tokens_per_second": 134.31
+      }
+    },
+    {
+      "case_id": "DT-31",
+      "suite": "deterministic",
+      "title": "Physik-Abitur (Mechanik, E-Feld, Quanten)",
+      "passed": false,
+      "score": "1/3",
+      "details": "v=False, E=False, Ekin=True",
+      "ttft_s": 0.24,
+      "e2e_s": 7.465,
+      "tg_tps_est": 133.4,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 252,
+        "completion_tokens": 964,
+        "total_tokens": 1216,
+        "input_tokens": 252,
+        "output_tokens": 964,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.24,
+        "time_to_first_visible_token": 0.24,
+        "total_time": 7.46,
+        "prompt_eval_duration": 0.24,
+        "generation_duration": 7.22,
+        "prompt_tokens_per_second": 1061.87,
+        "generation_tokens_per_second": 133.43
+      }
+    },
+    {
+      "case_id": "DT-32",
+      "suite": "deterministic",
+      "title": "Chemie-, Biologie- & BWL-Abitur",
+      "passed": false,
+      "score": "4/5",
+      "details": "redox=False, ph=True, aa=True, be=True, ep=True",
+      "ttft_s": 0.2,
+      "e2e_s": 9.622,
+      "tg_tps_est": 135.6,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 447,
+        "completion_tokens": 1278,
+        "total_tokens": 1725,
+        "input_tokens": 447,
+        "output_tokens": 1278,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.2,
+        "time_to_first_visible_token": 0.2,
+        "total_time": 9.62,
+        "prompt_eval_duration": 0.2,
+        "generation_duration": 9.42,
+        "prompt_tokens_per_second": 2267.08,
+        "generation_tokens_per_second": 135.64
+      }
+    },
+    {
+      "case_id": "CS-01",
+      "suite": "creative",
+      "title": "UI-Design & Product-Landingpage",
+      "passed": false,
+      "score": "4/6",
+      "details": "Checks: {'doctype': True, 'end_html': True, 'no_cdn': True, 'table_and_script': False, 'localbench_title': True, 'js_syntax': False}",
+      "ttft_s": 0.227,
+      "e2e_s": 34.571,
+      "tg_tps_est": 131.8,
+      "usage": {
+        "prompt_tokens": 137,
+        "completion_tokens": 4528,
+        "total_tokens": 4665,
+        "input_tokens": 137,
+        "output_tokens": 4528,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.22,
+        "time_to_first_visible_token": 0.22,
+        "total_time": 34.57,
+        "prompt_eval_duration": 0.22,
+        "generation_duration": 34.34,
+        "prompt_tokens_per_second": 612.26,
+        "generation_tokens_per_second": 131.84
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/ERNIE-4.5-21B-A3B-MLX-4bit/showcases/CS-01.html"
+      ]
+    },
+    {
+      "case_id": "CS-02",
+      "suite": "creative",
+      "title": "Hochauflösende SVG-Illustration",
+      "passed": true,
+      "score": "6/6",
+      "details": "{'valid_xml': True, 'has_viewbox': True, 'rich_geometry': True, 'defs_effects': True, 'grouped_layers': True, 'self_contained': True} (geom=43, defs=2, groups=14)",
+      "ttft_s": 0.47,
+      "e2e_s": 21.54,
+      "tg_tps_est": 132.8,
+      "usage": {
+        "prompt_tokens": 330,
+        "completion_tokens": 2799,
+        "total_tokens": 3129,
+        "input_tokens": 330,
+        "output_tokens": 2799,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.47,
+        "time_to_first_visible_token": 0.47,
+        "total_time": 21.54,
+        "prompt_eval_duration": 0.47,
+        "generation_duration": 21.07,
+        "prompt_tokens_per_second": 708.21,
+        "generation_tokens_per_second": 132.84
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/ERNIE-4.5-21B-A3B-MLX-4bit/showcases/CS-02.svg"
+      ]
+    },
+    {
+      "case_id": "CS-03",
+      "suite": "creative",
+      "title": "Schach gegen Stockfish (Elo 1350)",
+      "passed": true,
+      "score": "Result 0-1 | ACPL=553.9 | illegal=0",
+      "details": "Plies=48, LLM moves=24, ACPL=553.9, illegal=0",
+      "usage": {
+        "credits": 0.0
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/ERNIE-4.5-21B-A3B-MLX-4bit/showcases/CS-03.pgn"
+      ]
+    },
+    {
+      "case_id": "CS-04",
+      "suite": "creative",
+      "title": "Spielbares 2D-Mini-Game (Canvas + WebAudio)",
+      "passed": false,
+      "score": "6/7",
+      "details": "Checks: {'doctype': True, 'end_html': True, 'canvas': True, 'raf_loop': True, 'webaudio': False, 'no_cdn': True, 'js_syntax': True}",
+      "ttft_s": 0.084,
+      "e2e_s": 28.953,
+      "tg_tps_est": 133.0,
+      "usage": {
+        "prompt_tokens": 146,
+        "completion_tokens": 3839,
+        "total_tokens": 3985,
+        "input_tokens": 146,
+        "output_tokens": 3839,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.08,
+        "time_to_first_visible_token": 0.08,
+        "total_time": 28.95,
+        "prompt_eval_duration": 0.08,
+        "generation_duration": 28.87,
+        "prompt_tokens_per_second": 1815.57,
+        "generation_tokens_per_second": 132.98
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/ERNIE-4.5-21B-A3B-MLX-4bit/showcases/CS-04.html"
+      ]
+    },
+    {
+      "case_id": "CS-05",
+      "suite": "creative",
+      "title": "Interaktive Datenvisualisierung",
+      "passed": false,
+      "score": "0/7 (d3 undef.)",
+      "details": "Audit override: Calls d3.* without loading D3",
+      "ttft_s": 0.383,
+      "e2e_s": 19.882,
+      "tg_tps_est": 134.4,
+      "usage": {
+        "prompt_tokens": 200,
+        "completion_tokens": 2621,
+        "total_tokens": 2821,
+        "input_tokens": 200,
+        "output_tokens": 2621,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.38,
+        "time_to_first_visible_token": 0.38,
+        "total_time": 19.88,
+        "prompt_eval_duration": 0.38,
+        "generation_duration": 19.5,
+        "prompt_tokens_per_second": 526.74,
+        "generation_tokens_per_second": 134.42
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/ERNIE-4.5-21B-A3B-MLX-4bit/showcases/CS-05.html"
+      ]
+    },
+    {
+      "case_id": "CS-06",
+      "suite": "creative",
+      "title": "Prozedurales WebAudio-Sounddesign",
+      "passed": false,
+      "score": "0/7 (Audio-Bug)",
+      "details": "Audit override: Missing audioContext.resume() user-gesture unlock",
+      "ttft_s": 0.289,
+      "e2e_s": 14.25,
+      "tg_tps_est": 133.8,
+      "usage": {
+        "prompt_tokens": 142,
+        "completion_tokens": 1868,
+        "total_tokens": 2010,
+        "input_tokens": 142,
+        "output_tokens": 1868,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.28,
+        "time_to_first_visible_token": 0.29,
+        "total_time": 14.25,
+        "prompt_eval_duration": 0.28,
+        "generation_duration": 13.96,
+        "prompt_tokens_per_second": 498.99,
+        "generation_tokens_per_second": 133.8
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/ERNIE-4.5-21B-A3B-MLX-4bit/showcases/CS-06.html"
+      ]
+    },
+    {
+      "case_id": "CS-07",
+      "suite": "creative",
+      "title": "Echtzeit-WebGL-Shader / Generative Art",
+      "passed": true,
+      "score": "7/7",
+      "details": "Checks: {'doctype': True, 'end_html': True, 'canvas': True, 'shader_or_flow': True, 'sliders': True, 'no_cdn': True, 'js_syntax': True}",
+      "ttft_s": 0.215,
+      "e2e_s": 21.143,
+      "tg_tps_est": 133.9,
+      "usage": {
+        "prompt_tokens": 134,
+        "completion_tokens": 2803,
+        "total_tokens": 2937,
+        "input_tokens": 134,
+        "output_tokens": 2803,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.21,
+        "time_to_first_visible_token": 0.21,
+        "total_time": 21.14,
+        "prompt_eval_duration": 0.21,
+        "generation_duration": 20.93,
+        "prompt_tokens_per_second": 642.3,
+        "generation_tokens_per_second": 133.94
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/ERNIE-4.5-21B-A3B-MLX-4bit/showcases/CS-07.html"
+      ]
+    },
+    {
+      "case_id": "CS-08",
+      "suite": "creative",
+      "title": "Pointiertes Copywriting (DE)",
+      "passed": true,
+      "score": "1/1",
+      "details": "word_count=164, banned_hits=[]",
+      "ttft_s": 0.299,
+      "e2e_s": 3.514,
+      "tg_tps_est": 132.2,
+      "usage": {
+        "prompt_tokens": 102,
+        "completion_tokens": 425,
+        "total_tokens": 527,
+        "input_tokens": 102,
+        "output_tokens": 425,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 0.29,
+        "time_to_first_visible_token": 0.3,
+        "total_time": 3.51,
+        "prompt_eval_duration": 0.29,
+        "generation_duration": 3.22,
+        "prompt_tokens_per_second": 350.28,
+        "generation_tokens_per_second": 131.99
+      },
+      "artifacts": [
+        "/Users/peter-paulbinnewerg/Coding/LLM-Research/praxis_suite_v2/results/ERNIE-4.5-21B-A3B-MLX-4bit/showcases/CS-08.txt"
+      ]
+    }
+  ]
+}
