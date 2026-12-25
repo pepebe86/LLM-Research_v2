@@ -5,7 +5,7 @@
   "timestamp_utc": "2026-12-24T21:08:53.849283+00:00",
   "det_passed": 13,
   "det_total": 32,
-  "creative_passed": 4,
+  "creative_passed": 3,
   "creative_total": 8,
   "results": [
     {
@@ -1220,9 +1220,9 @@
       "case_id": "CS-07",
       "suite": "creative",
       "title": "Echtzeit-WebGL-Shader / Generative Art",
-      "passed": true,
-      "score": "7/7",
-      "details": "Checks: {'doctype': True, 'end_html': True, 'canvas': True, 'shader_or_flow': True, 'sliders': True, 'no_cdn': True, 'js_syntax': True}",
+      "passed": false,
+      "score": "0/7 (WebGL-Bug)",
+      "details": "uProjectionMatrix/uModelViewMatrix never uploaded (zero matrix) and gl.useProgram() called after gl.uniform1f()",
       "ttft_s": 0.215,
       "e2e_s": 21.143,
       "tg_tps_est": 133.9,

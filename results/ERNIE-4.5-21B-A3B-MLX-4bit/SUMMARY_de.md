@@ -1,7 +1,7 @@
 # Benchmark Summary: `ERNIE-4.5-21B-A3B-MLX-4bit` (DE)
 - Timestamp: `2026-12-24T21:08:53.849283+00:00`
 - Deterministic Pass Rate: **13/32**
-- Creative Gates Passed: **4/8**
+- Creative Gates Passed: **3/8**
 
 ## Results
 | ID | Title | Passed | Score | TTFT (s) | E2E (s) | TPS |
@@ -44,5 +44,5 @@
 | `CS-04` | Spielbares 2D-Mini-Game (Canvas + WebAudio) | FAIL | 6/7 | 0.084 | 28.953 | 133.0 |
 | `CS-05` | Interaktive Datenvisualisierung | FAIL | 0/7 (d3 undef.)| 0.383 | 19.882 | 134.4 |
 | `CS-06` | Prozedurales WebAudio-Sounddesign | FAIL | 0/7 (Audio-Bug)| 0.289 | 14.25 | 133.8 |
-| `CS-07` | Echtzeit-WebGL-Shader / Generative Art | PASS | 7/7 | 0.215 | 21.143 | 133.9 |
+| `CS-07` | Echtzeit-WebGL-Shader / Generative Art | FAIL | 0/7 (WebGL-Bug)| 0.215 | 21.143 | 133.9 |
 | `CS-08` | Pointiertes Copywriting (DE) | PASS | 1/1 | 0.299 | 3.514 | 132.2 |

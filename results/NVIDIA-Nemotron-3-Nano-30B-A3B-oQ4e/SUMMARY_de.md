@@ -1,7 +1,7 @@
 # Benchmark Summary: `NVIDIA-Nemotron-3-Nano-30B-A3B-oQ4e` (DE)
 - Timestamp: `2026-12-24T21:22:13.236979+00:00`
 - Deterministic Pass Rate: **24/32**
-- Creative Gates Passed: **5/8**
+- Creative Gates Passed: **3/8**
 
 ## Results
 | ID | Title | Passed | Score | TTFT (s) | E2E (s) | TPS |
@@ -42,7 +42,7 @@
 | `CS-02` | Hochauflösende SVG-Illustration | PASS | 6/6 | 0.159 | 39.223 | 126.4 |
 | `CS-03` | Schach gegen Stockfish (Elo 1350) | FAIL | 0/1 (forfeit) | - | - | - |
 | `CS-04` | Spielbares 2D-Mini-Game (Canvas + WebAudio) | PASS | 7/7 | 0.121 | 23.565 | 125.3 |
-| `CS-05` | Interaktive Datenvisualisierung | PASS | 7/7 | 0.135 | 64.75 | 125.1 |
+| `CS-05` | Interaktive Datenvisualisierung | FAIL | 0/7 (NaN-Radius)| 0.135 | 64.75 | 125.1 |
 | `CS-06` | Prozedurales WebAudio-Sounddesign | FAIL | 0/7 (Audio-Bug)| 0.122 | 54.716 | 124.7 |
-| `CS-07` | Echtzeit-WebGL-Shader / Generative Art | PASS | 7/7 | 0.122 | 21.018 | 126.1 |
+| `CS-07` | Echtzeit-WebGL-Shader / Generative Art | FAIL | 0/7 (GLSL-Err)| 0.122 | 21.018 | 126.1 |
 | `CS-08` | Pointiertes Copywriting (DE) | FAIL | 0/1 (cutoff) | 0.112 | 8.187 | 126.8 |

@@ -1,7 +1,7 @@
 # Benchmark Summary: `KAT-Coder-V2.5-Dev-oQ4e-mtp` (DE)
 - Timestamp: `2026-12-24T20:59:47.328263+00:00`
 - Deterministic Pass Rate: **26/32**
-- Creative Gates Passed: **4/8**
+- Creative Gates Passed: **3/8**
 
 ## Results
 | ID | Title | Passed | Score | TTFT (s) | E2E (s) | TPS |
@@ -44,5 +44,5 @@
 | `CS-04` | Spielbares 2D-Mini-Game (Canvas + WebAudio) | PASS | 7/7 | 0.154 | 82.172 | 104.2 |
 | `CS-05` | Interaktive Datenvisualisierung | PASS | 7/7 | 0.152 | 37.033 | 104.5 |
 | `CS-06` | Prozedurales WebAudio-Sounddesign | PASS | 7/7 | 0.146 | 69.454 | 104.7 |
-| `CS-07` | Echtzeit-WebGL-Shader / Generative Art | PASS | 7/7 | 0.148 | 45.865 | 100.7 |
+| `CS-07` | Echtzeit-WebGL-Shader / Generative Art | FAIL | 0/7 (GLSL-Err)| 0.148 | 45.865 | 100.7 |
 | `CS-08` | Pointiertes Copywriting (DE) | FAIL | 0/1 | 0.125 | 3.582 | 101.3 |

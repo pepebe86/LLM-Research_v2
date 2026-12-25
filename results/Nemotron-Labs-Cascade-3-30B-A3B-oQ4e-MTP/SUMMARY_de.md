@@ -1,7 +1,7 @@
 # Benchmark Summary: `Nemotron-Labs-Cascade-3-30B-A3B-oQ4e-MTP` (DE)
 - Timestamp: `2026-12-24T21:35:10.219007+00:00`
 - Deterministic Pass Rate: **24/32**
-- Creative Gates Passed: **4/8**
+- Creative Gates Passed: **3/8**
 
 ## Results
 | ID | Title | Passed | Score | TTFT (s) | E2E (s) | TPS |
@@ -43,6 +43,6 @@
 | `CS-03` | Schach gegen Stockfish (Elo 1350) | FAIL | 0/1 (forfeit) | - | - | - |
 | `CS-04` | Spielbares 2D-Mini-Game (Canvas + WebAudio) | PASS | 7/7 | 0.121 | 40.644 | 109.5 |
 | `CS-05` | Interaktive Datenvisualisierung | FAIL | 6/7 | 0.157 | 29.725 | 113.4 |
-| `CS-06` | Prozedurales WebAudio-Sounddesign | PASS | 7/7 | 0.109 | 35.9 | 113.4 |
+| `CS-06` | Prozedurales WebAudio-Sounddesign | FAIL | 0/7 (Audio-Bug)| 0.109 | 35.9 | 113.4 |
 | `CS-07` | Echtzeit-WebGL-Shader / Generative Art | FAIL | 6/7 | 0.112 | 28.698 | 106.4 |
 | `CS-08` | Pointiertes Copywriting (DE) | FAIL | 0/1 (cutoff) | 0.123 | 10.592 | 97.8 |

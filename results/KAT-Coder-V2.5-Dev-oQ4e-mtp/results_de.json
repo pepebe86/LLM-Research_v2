@@ -5,7 +5,7 @@
   "timestamp_utc": "2026-12-24T20:59:47.328263+00:00",
   "det_passed": 26,
   "det_total": 32,
-  "creative_passed": 4,
+  "creative_passed": 3,
   "creative_total": 8,
   "results": [
     {
@@ -1216,9 +1216,9 @@
       "case_id": "CS-07",
       "suite": "creative",
       "title": "Echtzeit-WebGL-Shader / Generative Art",
-      "passed": true,
-      "score": "7/7",
-      "details": "Checks: {'doctype': True, 'end_html': True, 'canvas': True, 'shader_or_flow': True, 'sliders': True, 'no_cdn': True, 'js_syntax': True}",
+      "passed": false,
+      "score": "0/7 (GLSL-Err)",
+      "details": "Fragment shader compile error: assigns float 'glow' to out vec3 'color' (line 174)",
       "ttft_s": 0.148,
       "e2e_s": 45.865,
       "tg_tps_est": 100.7,
