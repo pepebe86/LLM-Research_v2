@@ -1,0 +1,37 @@
+{
+  "estimated_cost_usd": 0.0,
+  "cost_status": "unknown",
+  "cost_source": "none",
+  "input_tokens": 259233,
+  "output_tokens": 5555,
+  "cache_read_tokens": 244555,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 2517,
+  "total_tokens": 264788,
+  "api_calls": 13,
+  "model": "Ornith-1.5-122B-oQ4e-mtp",
+  "provider": "custom",
+  "session_id": "local-4756b4b35147ba69b4ec44d868fe01a11c634e81e317d66cdcf7585f5abbd29a",
+  "completed": true,
+  "partial": false,
+  "interrupted": false,
+  "turn_exit_reason": "text_response(finish_reason=stop)",
+  "failed": false,
+  "service_tier": null,
+  "auxiliary": {
+    "api_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "reasoning_tokens": 0,
+    "estimated_cost_usd": 0,
+    "total_tokens": 0,
+    "by_task": {}
+  },
+  "total_including_auxiliary": {
+    "estimated_cost_usd": 0.0,
+    "total_tokens": 264788,
+    "api_calls": 13
+  }
+}

@@ -1,0 +1,5 @@
+Fix the bugs in the `pricing` package in this repository so that:
+1. `total_order(order)` applies `discount_pct` BEFORE subtracting `coupon_amount`, clamps net total at `Decimal("0.00")` (no negative net/tax/gross), and returns rounded `net`, `tax`, `gross`.
+2. `round_money` uses `ROUND_HALF_UP` to 2 decimal places (`0.01`).
+3. `refund_gross(original_gross, ratio, tax_rate)` returns the proportional gross refund rounded with `ROUND_HALF_UP` (clamped at `Decimal("0.00")` for negative/zero ratio, max `original_gross` if ratio >= 1).
+Run `pytest -q` to verify your changes. Do not modify files outside this repository.

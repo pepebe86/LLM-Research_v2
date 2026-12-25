@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalBench Studio | AI Benchmark Cockpit</title>
+    <style>
+        :root {
+            /* Palette */
+            --bg-deep: #0f1115;
+            --bg-card: #181b21;
+            --bg-card-hover: #22262e;
+            --text-main: #e0e0e0;
+            --text-muted: #9ca3af;
+            
+            /* Accents */
+            --accent-amber: #f59e0b;
+            --accent-amber-glow: rgba(245, 158, 11, 0.2);
+            --accent-emerald: #10b981;
+            --accent-emerald-glow: rgba(16, 185, 129, 0.2);
+            --accent-red: #ef4444;
+            
+            /* Borders & UI */
+            --border-color: #2d333b;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Layout Utilities --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .flex {
+            display: flex;
+            align-items: center;
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+
+        /* --- Header --- */
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 0;
+            background: rgba(15, 17, 21, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+        }
+
+        .logo span { color: var(--accent-amber); }
+
+        /* --- Hero Section --- */
+        .hero {
+            padding: 60px 0 40px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #fff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- KPI Cards --- */
+        .kpi-grid {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: var(--text-muted);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+
+        .card-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-trend {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trend-up { color: var(--accent-emerald); }
+        .trend-down { color: var(--accent-red); }
+
+        /* Specific Card Accents */
+        .card.amber .card-value { color: var(--accent-amber); text-shadow: 0 0 20px var(--accent-amber-glow); }
+        .card.emerald .card-value { color: var(--accent-emerald); text-shadow: 0 0 20px var(--accent-emerald-glow); }
+
+        /* --- Table Section --- */
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 60px;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-box {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 15px;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 300px;
+            outline: none;
+        }
+
+        .search-box:focus { border-color: var(--accent-amber); }
+
+        .filter-group select {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: var(--radius);
+            cursor: pointer;
+        }
+
+        /* Table Styling */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        th:hover { color: var(--accent-amber); }
+        th::after { content: ' ↕'; font-size: 0.7em; opacity: 0.5; }
+
+        tr:hover td { background: var(--bg-card-hover); }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-llm { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+        .badge-cv { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+        .badge-nlp { background: rgba(236, 72, 153, 0.15); color: #f472b6; }
+
+        .score-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: var(--accent-emerald);
+            border-radius: 3px;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .search-box { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="container flex justify-between">
+            <div class="logo">LocalBench <span>Studio</span></div>
+            <div class="flex gap-2">
+                <button class="badge badge-llm" style="cursor: pointer;">System Status: Online</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <!-- Hero -->
+        <section class="hero">
+            <h1>AI Benchmark Cockpit</h1>
+            <p>Überwachen, vergleichen und optimieren Sie lokale KI-Modelle in Echtzeit. Ihr zentrales Labor für Performance-Analyse.</p>
+        </section>
+
+        <!-- KPI Cards -->
+        <section class="grid kpi-grid">
+            <!-- Card 1 -->
+            <div class="card amber">
+                <div class="card-label">Avg. Inference Speed</div>
+                <div class="card-value" id="kpi-speed">--</div>
+                <div class="card-trend trend-up">
+                    <span>▲ 12%</span> vs. letzte Woche
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="card emerald">
+                <div class="card-label">Active Benchmarks</div>
+                <div class="card-value" id="kpi-benchmarks">--</div>
+                <div class="card-trend">
+                    <span>●</span> 3 Running, 1 Queued
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="card">
+                <div class="card-label">VRAM Utilization</div>
+                <div class="card-value" id="kpi-vram">--</div>
+                <div class="card-trend trend-down">
+                    <span>▼ 4%</span> Optimized
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Table -->
+        <section class="table-container">
+            <div class="controls">
+                <input type="text" id="searchInput" class="search-box" placeholder="Search models, tags...">
+                <div class="filter-group">
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="LLM">LLM (Text)</option>
+                        <option value="CV">Computer Vision</option>
+                        <option value="NLP">NLP</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="benchmarkTable">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)">Model Name</th>
+                            <th onclick="sortTable(1)">Category</th>
+                            <th onclick="sortTable(2)">MMLU Score</th>
+                            <th onclick="sortTable(3)">Latency (ms)</th>
+                            <th onclick="sortTable(4)">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Rows generated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 LocalBench Studio. Local Processing Only. No Data Leaves the Device.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Mock Data ---
+        const models = [
+            { name: "Llama-3-70B-Instruct", category: "LLM", score: 86.4, latency: 120, status: "Active" },
+            { name: "ResNet-50-v2", category: "CV", score: 78.2, latency: 45, status: "Idle" },
+            { name: "BERT-Large-MNLI", category: "NLP", score: 91.0, latency: 85, status: "Active" },
+            { name: "Mixtral-8x7B", category: "LLM", score: 82.1, latency: 140, status: "Queued" },
+            { name: "YOLOv8-X", category: "CV", score: 53.5, latency: 12, status: "Active" },
+            { name: "Phi-3-Mini", category: "LLM", score: 74.8, latency: 60, status: "Idle" },
+            { name: "Whisper-Large-v3", category: "NLP", score: 95.2, latency: 200, status: "Active" },
+            { name: "StableDiffusion-XL", category: "CV", score: 68.9, latency: 800, status: "Error" },
+            { name: "Gemma-7B", category: "LLM", score: 65.4, latency: 95, status: "Idle" },
+            { name: "DeBERTa-v3", category: "NLP", score: 88.1, latency: 70, status: "Active" }
+        ];
+
+        // --- DOM Elements ---
+        const tableBody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const kpiSpeed = document.getElementById('kpi-speed');
+        const kpiBench = document.getElementById('kpi-benchmarks');
+        const kpiVram = document.getElementById('kpi-vram');
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTable(models);
+            animateKPIs();
+        });
+
+        // --- Render Table ---
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            
+            if(data.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No models found.</td></tr>';
+                return;
+            }
+
+            data.forEach(model => {
+                const row = document.createElement('tr');
+                
+                // Badge Class Logic
+                let badgeClass = 'badge-llm';
+                if(model.category === 'CV') badgeClass = 'badge-cv';
+                if(model.category === 'NLP') badgeClass = 'badge-nlp';
+
+                // Status Color Logic
+                let statusColor = 'var(--text-muted)';
+                if(model.status === 'Active') statusColor = 'var(--accent-emerald)';
+                if(model.status === 'Error') statusColor = 'var(--accent-red)';
+
+                row.innerHTML = `
+                    <td style="font-weight: 500;">${model.name}</td>
+                    <td><span class="badge ${badgeClass}">${model.category}</span></td>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span>${model.score}</span>
+                            <div class="score-bar-bg" style="width: 60px;">
+                                <div class="score-bar-fill" style="width: ${model.score}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${model.latency} ms</td>
+                    <td style="color: ${statusColor}; font-weight: 600;">${model.status}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // --- Filtering & Sorting Logic ---
+        let currentSort = { col: -1, asc: true };
+
+        function filterAndRender() {
+            const term = searchInput.value.toLowerCase();
+            const cat = categoryFilter.value;
+
+            const filtered = models.filter(m => {
+                const matchesSearch = m.name.toLowerCase().includes(term);
+                const matchesCat = cat === 'all' || m.category === cat;
+                return matchesSearch && matchesCat;
+            });
+
+            renderTable(filtered);
+        }
+
+        searchInput.addEventListener('input', filterAndRender);
+        categoryFilter.addEventListener('change', filterAndRender);
+
+        function sortTable(colIndex) {
+            // Toggle direction if same column
+            if (currentSort.col === colIndex) {
+                currentSort.asc = !currentSort.asc;
+            } else {
+                currentSort.col = colIndex;
+                currentSort.asc = true;
+            }
+
+            const keys = ['name', 'category', 'score', 'latency', 'status'];
+            const key = keys[colIndex];
+
+            const sorted = [...models].sort((a, b) => {
+                let valA = a[key];
+                let valB = b[key];
+
+                if (typeof valA === 'string') valA = valA.toLowerCase();
+                if (typeof valB === 'string') valB = valB.toLowerCase();
+
+                if (valA < valB) return currentSort.asc ? -1 : 1;
+                if (valA > valB) return currentSort.asc ? 1 : -1;
+                return 0;
+            });
+
+            renderTable(sorted);
+        }
+
+        // --- KPI Animation ---
+        function animateKPIs() {
+            // Simulate loading data
+            setTimeout(() => {
+                kpiSpeed.innerText = "42.5";
+                kpiBench.innerText = "12";
+                kpiVram.innerText = "84%";
+            }, 500);
+        }
+
+    </script>
+</body>
+</html>

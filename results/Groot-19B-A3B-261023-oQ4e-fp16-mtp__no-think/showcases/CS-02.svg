@@ -1,0 +1,243 @@
+<svg viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Sky gradient: night sky from deep blue to black -->
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a0f2e"/>
+      <stop offset="40%" stop-color="#141e3a"/>
+      <stop offset="75%" stop-color="#1f2b4a"/>
+      <stop offset="100%" stop-color="#2a3658"/>
+    </linearGradient>
+
+    <!-- City glow radial gradient -->
+    <radialGradient id="cityGlow" cx="50%" cy="85%" r="60%">
+      <stop offset="0%" stop-color="#ff8844" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#ff6622" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#ff4400" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Filter for soft glow effects -->
+    <filter id="glowFilter" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4"/>
+    </filter>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="3" dy="5" stdDeviation="3" flood-opacity="0.4"/>
+    </filter>
+
+    <!-- Data line glow gradient -->
+    <linearGradient id="dataLineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00ffcc" stop-opacity="0.2"/>
+      <stop offset="50%" stop-color="#00ffcc" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#00ffcc" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ================= BACKGROUND LAYER ================= -->
+  <g id="background">
+    <!-- Sky -->
+    <rect x="0" y="0" width="1200" height="750" fill="url(#skyGrad)"/>
+
+    <!-- Stars -->
+    <g id="stars">
+      <circle cx="120" cy="80" r="1.5" fill="#ffffff" opacity="0.9"/>
+      <circle cx="230" cy="140" r="1" fill="#a0c0ff" opacity="0.8"/>
+      <circle cx="340" cy="60" r="2" fill="#ffffff" opacity="0.95"/>
+      <circle cx="480" cy="110" r="1.2" fill="#c0d0ff" opacity="0.7"/>
+      <circle cx="620" cy="50" r="1.8" fill="#ffffff" opacity="0.85"/>
+      <circle cx="750" cy="130" r="1" fill="#b0c8ff" opacity="0.8"/>
+      <circle cx="880" cy="70" r="2.2" fill="#ffffff" opacity="0.9"/>
+      <circle cx="980" cy="150" r="1.3" fill="#a8c4ff" opacity="0.75"/>
+      <circle cx="1080" cy="90" r="1.6" fill="#ffffff" opacity="0.88"/>
+      <circle cx="50" cy="200" r="1.1" fill="#ffffff" opacity="0.7"/>
+      <circle cx="300" cy="220" r="1.4" fill="#b8ccff" opacity="0.82"/>
+      <circle cx="560" cy="190" r="0.9" fill="#ffffff" opacity="0.65"/>
+      <circle cx="700" cy="230" r="1.7" fill="#ffffff" opacity="0.9"/>
+      <circle cx="830" cy="180" r="1" fill="#a4c2ff" opacity="0.72"/>
+      <circle cx="1120" cy="210" r="1.5" fill="#ffffff" opacity="0.86"/>
+      <circle cx="150" cy="300" r="1.2" fill="#ffffff" opacity="0.68"/>
+      <circle cx="420" cy="280" r="0.8" fill="#c4d4ff" opacity="0.6"/>
+      <circle cx="660" cy="320" r="1.9" fill="#ffffff" opacity="0.92"/>
+      <circle cx="920" cy="260" r="1.1" fill="#ffffff" opacity="0.74"/>
+      <circle cx="1050" cy="310" r="1.3" fill="#b0c8ff" opacity="0.78"/>
+    </g>
+
+    <!-- City skyline -->
+    <g id="skyline">
+      <rect x="0" y="420" width="1200" height="330" fill="#1a2438"/>
+      <!-- Buildings -->
+      <polygon points="40,420 40,340 60,340 60,380 80,380 80,310 100,310 100,420" fill="#22304a"/>
+      <polygon points="100,420 100,360 120,360 120,330 140,330 140,420" fill="#283852"/>
+      <polygon points="140,420 140,300 170,300 170,350 200,350 200,280 230,280 230,420" fill="#202e46"/>
+      <polygon points="230,420 230,370 260,370 260,320 290,320 290,420" fill="#2a3a56"/>
+      <polygon points="290,420 290,290 320,290 320,340 350,340 350,260 380,260 380,420" fill="#24324e"/>
+      <polygon points="380,420 380,350 410,350 410,300 440,300 440,420" fill="#2c3c58"/>
+      <polygon points="440,420 440,310 470,310 470,380 500,380 500,270 530,270 530,420" fill="#22304a"/>
+      <polygon points="530,420 530,360 560,360 560,320 590,320 590,420" fill="#283852"/>
+      <polygon points="590,420 590,280 630,280 630,340 670,340 670,250 710,250 710,420" fill="#202e46"/>
+      <polygon points="710,420 710,350 740,350 740,300 770,300 770,420" fill="#2a3a56"/>
+      <polygon points="770,420 770,310 810,310 810,370 850,370 850,260 890,260 890,420" fill="#24324e"/>
+      <polygon points="890,420 890,340 920,340 920,290 950,290 950,420" fill="#2c3c58"/>
+      <polygon points="950,420 950,300 990,300 990,360 1030,360 1030,270 1070,270 1070,420" fill="#22304a"/>
+      <polygon points="1070,420 1070,350 1110,350 1110,310 1150,310 1150,420" fill="#283852"/>
+    </g>
+
+    <!-- City glow overlay -->
+    <rect x="0" y="380" width="1200" height="370" fill="url(#cityGlow)"/>
+
+    <!-- Ground plane -->
+    <rect x="0" y="560" width="1200" height="190" fill="#0d1320"/>
+    <rect x="0" y="560" width="1200" height="190" fill="#141e30" opacity="0.5"/>
+  </g>
+
+  <!-- ================= MIDDLE GROUND LAYER ================= -->
+  <g id="middleGround">
+    <!-- Studio frame / window container -->
+    <g id="studioFrame" transform="translate(150,380)">
+      <rect x="0" y="0" width="900" height="180" rx="8" ry="8" fill="#0f1628" stroke="#2a4060" stroke-width="2"/>
+      <!-- Frame border glow -->
+      <rect x="-3" y="-3" width="906" height="186" rx="10" ry="10" fill="none" stroke="#3a6090" stroke-width="1.5" opacity="0.6" filter="url(#glowFilter)"/>
+    </g>
+
+    <!-- Autonomous lab robot body -->
+    <g id="robot" transform="translate(320,430)">
+      <!-- Robot base -->
+      <rect x="0" y="60" width="180" height="70" rx="12" ry="12" fill="#1a2840" filter="url(#softShadow)"/>
+      <rect x="10" y="70" width="160" height="50" rx="8" ry="8" fill="#223858"/>
+      <!-- Robot top panel -->
+      <polygon points="20,60 40,30 140,30 160,60" fill="#284068"/>
+      <polygon points="40,30 60,15 120,15 140,30" fill="#304a78"/>
+      <!-- Robot eyes / sensors -->
+      <circle cx="50" cy="95" r="10" fill="#0a1424" stroke="#00ffcc" stroke-width="2"/>
+      <circle cx="130" cy="95" r="10" fill="#0a1424" stroke="#00ffcc" stroke-width="2"/>
+      <circle cx="50" cy="95" r="4" fill="#00ffcc"/>
+      <circle cx="130" cy="95" r="4" fill="#00ffcc"/>
+      <!-- Robot label -->
+      <rect x="65" y="88" width="50" height="14" rx="3" fill="#0d182e"/>
+      <text x="90" y="99" font-family="monospace" font-size="8" fill="#00ffcc" text-anchor="middle">LAB</text>
+    </g>
+
+    <!-- Holographic calculation kernel (hologram) -->
+    <g id="hologram" transform="translate(680,410)">
+      <!-- Central hologram core -->
+      <circle cx="80" cy="70" r="35" fill="#142038" stroke="#4488cc" stroke-width="1.5" opacity="0.9"/>
+      <ellipse cx="80" cy="70" rx="55" ry="22" fill="none" stroke="#4488cc" stroke-width="1" opacity="0.7" transform="rotate(-20 80 70)"/>
+      <ellipse cx="80" cy="70" rx="55" ry="22" fill="none" stroke="#4488cc" stroke-width="1" opacity="0.7" transform="rotate(20 80 70)"/>
+      <ellipse cx="80" cy="70" rx="55" ry="22" fill="none" stroke="#4488cc" stroke-width="1" opacity="0.7" transform="rotate(60 80 70)"/>
+      <!-- Hologram data nodes -->
+      <circle cx="80" cy="35" r="4" fill="#44aaff"/>
+      <circle cx="120" cy="60" r="4" fill="#44aaff"/>
+      <circle cx="95" cy="105" r="4" fill="#44aaff"/>
+      <circle cx="45" cy="60" r="4" fill="#44aaff"/>
+      <circle cx="105" cy="95" r="3" fill="#3388dd"/>
+      <circle cx="60" cy="90" r="3" fill="#3388dd"/>
+      <!-- Hologram glow -->
+      <circle cx="80" cy="70" r="45" fill="#4488cc" opacity="0.12" filter="url(#glowFilter)"/>
+    </g>
+
+    <!-- Data connection lines -->
+    <g id="dataConnections" opacity="0.7">
+      <path d="M 500 500 C 540 470 580 480" stroke="url(#dataLineGrad)" stroke-width="1.5" fill="none"/>
+      <path d="M 520 510 C 600 490 660 500" stroke="url(#dataLineGrad)" stroke-width="1.5" fill="none"/>
+      <path d="M 540 490 C 620 520 700 510" stroke="url(#dataLineGrad)" stroke-width="1.5" fill="none"/>
+      <line x1="410" y1="460" x2="500" y2="500" stroke="url(#dataLineGrad)" stroke-width="1" opacity="0.5"/>
+      <line x1="760" y1="460" x2="700" y2="510" stroke="url(#dataLineGrad)" stroke-width="1" opacity="0.5"/>
+      <!-- Connection nodes -->
+      <circle cx="500" cy="500" r="3" fill="#00ffcc" opacity="0.8"/>
+      <circle cx="580" cy="480" r="3" fill="#00ffcc" opacity="0.8"/>
+      <circle cx="660" cy="500" r="3" fill="#00ffcc" opacity="0.8"/>
+      <circle cx="700" cy="510" r="3" fill="#00ffcc" opacity="0.8"/>
+    </g>
+  </g>
+
+  <!-- ================= FOREGROUND LAYER ================= -->
+  <g id="foreground">
+    <!-- Workstation / desk -->
+    <g id="desk" transform="translate(200,560)">
+      <!-- Desk base -->
+      <polygon points="0,120 200,60 1000,60 1200,120" fill="#162030"/>
+      <polygon points="0,120 200,60 1000,60 1200,120 1200,190 0,190" fill="#0f1828"/>
+      <!-- Desk top surface -->
+      <polygon points="200,60 1000,60 1000,90 200,90" fill="#1e2c42"/>
+      <polygon points="200,60 1000,60 1200,120 0,120" fill="#172438"/>
+
+      <!-- Workstation components on desk -->
+      <!-- Screen / display -->
+      <g transform="translate(260,10)">
+        <rect x="0" y="0" width="220" height="140" rx="6" fill="#0a1220" stroke="#3a5a7a" stroke-width="2"/>
+        <rect x="8" y="8" width="204" height="124" rx="3" fill="#0d1a2e"/>
+        <!-- Screen content: data visualization -->
+        <polyline points="15,110 40,90 65,100 90,70 115,80 140,50 165,65 190,40 205,55" fill="none" stroke="#00ffcc" stroke-width="2"/>
+        <polyline points="15,100 40,85 65,92 90,75 115,82 140,62 165,72 190,55 205,68" fill="none" stroke="#4488ff" stroke-width="1.5" opacity="0.7"/>
+        <!-- Grid lines on screen -->
+        <line x1="15" y1="90" x2="205" y2="90" stroke="#1a3050" stroke-width="0.8"/>
+        <line x1="15" y1="70" x2="205" y2="70" stroke="#1a3050" stroke-width="0.8"/>
+        <line x1="15" y1="50" x2="205" y2="50" stroke="#1a3050" stroke-width="0.8"/>
+        <line x1="50" y1="10" x2="50" y2="125" stroke="#1a3050" stroke-width="0.8"/>
+        <line x1="100" y1="10" x2="100" y2="125" stroke="#1a3050" stroke-width="0.8"/>
+        <line x1="150" y1="10" x2="150" y2="125" stroke="#1a3050" stroke-width="0.8"/>
+        <!-- Screen title -->
+        <rect x="15" y="15" width="120" height="12" rx="2" fill="#142844"/>
+        <text x="25" y="24" font-family="monospace" font-size="7" fill="#66aacc">KI-RESEARCH.DAT</text>
+      </g>
+
+      <!-- Secondary panel / data stream -->
+      <g transform="translate(520,25)">
+        <rect x="0" y="0" width="160" height="110" rx="5" fill="#0a1220" stroke="#3a5a7a" stroke-width="1.5"/>
+        <rect x="6" y="6" width="148" height="98" rx="2" fill="#0d1a2e"/>
+        <!-- Data stream lines -->
+        <line x1="12" y1="20" x2="148" y2="20" stroke="#00ffcc" stroke-width="1" opacity="0.6"/>
+        <line x1="12" y1="32" x2="148" y2="32" stroke="#00ffcc" stroke-width="1" opacity="0.5"/>
+        <line x1="12" y1="44" x2="130" y2="44" stroke="#00ffcc" stroke-width="1" opacity="0.7"/>
+        <line x1="12" y1="56" x2="142" y2="56" stroke="#00ffcc" stroke-width="1" opacity="0.4"/>
+        <line x1="12" y1="68" x2="136" y2="68" stroke="#00ffcc" stroke-width="1" opacity="0.65"/>
+        <line x1="12" y1="80" x2="145" y2="80" stroke="#00ffcc" stroke-width="1" opacity="0.55"/>
+        <line x1="12" y1="92" x2="125" y2="92" stroke="#00ffcc" stroke-width="1" opacity="0.45"/>
+      </g>
+
+      <!-- Control knobs / buttons -->
+      <g transform="translate(720,55)">
+        <circle cx="20" cy="20" r="12" fill="#1a2840" stroke="#4488cc" stroke-width="1.5"/>
+        <circle cx="20" cy="20" r="5" fill="#4488cc"/>
+        <circle cx="55" cy="20" r="12" fill="#1a2840" stroke="#00ffcc" stroke-width="1.5"/>
+        <circle cx="55" cy="20" r="5" fill="#00ffcc"/>
+        <circle cx="90" cy="20" r="12" fill="#1a2840" stroke="#ff8844" stroke-width="1.5"/>
+        <circle cx="90" cy="20" r="5" fill="#ff8844"/>
+      </g>
+
+      <!-- Cable connectors on desk -->
+      <path d="M 370 150 C 420 130 470 145" fill="none" stroke="#2a5070" stroke-width="1.2" opacity="0.6"/>
+      <path d="M 600 150 C 650 135 700 148" fill="none" stroke="#2a5070" stroke-width="1.2" opacity="0.6"/>
+      <circle cx="470" cy="145" r="2.5" fill="#4488cc"/>
+      <circle cx="700" cy="148" r="2.5" fill="#4488cc"/>
+    </g>
+
+    <!-- Ambient light beams from hologram -->
+    <g id="lightBeams" opacity="0.25">
+      <polygon points="760,410 700,560 820,560" fill="#4488cc" filter="url(#glowFilter)"/>
+      <polygon points="760,410 650,580 880,580" fill="#4488cc" filter="url(#glowFilter)"/>
+    </g>
+  </g>
+
+  <!-- ================= LIGHT & ATMOSPHERE LAYER ================= -->
+  <g id="lightAtmosphere">
+    <!-- Overall night glow overlay -->
+    <rect x="0" y="0" width="1200" height="750" fill="#050a18" opacity="0.18"/>
+
+    <!-- Studio frame inner glow -->
+    <rect x="153" y="383" width="894" height="174" rx="6" ry="6" fill="#3366aa" opacity="0.06" filter="url(#glowFilter)"/>
+
+    <!-- Robot sensor glow -->
+    <circle cx="570" cy="525" r="25" fill="#00ffcc" opacity="0.08" filter="url(#glowFilter)"/>
+    <circle cx="650" cy="505" r="25" fill="#00ffcc" opacity="0.08" filter="url(#glowFilter)"/>
+
+    <!-- Hologram core glow (stronger) -->
+    <circle cx="760" cy="480" r="60" fill="#4488cc" opacity="0.1" filter="url(#glowFilter)"/>
+
+    <!-- Vignette for depth -->
+    <radialGradient id="vignette" cx="50%" cy="55%" r="70%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="70%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.5"/>
+    </radialGradient>
+    <rect x="0" y="0" width="1200" height="750" fill="url(#vignette)"/>
+  </g>
+</svg>

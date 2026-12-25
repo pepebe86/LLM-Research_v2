@@ -1,0 +1,9 @@
+Wir starten heute das lokale Benchmark-Portal für Large Language Models. Das Ziel ist die Schaffung einer transparenten, reproduzierbaren Messgrundlage für die Leistungsfähigkeit von LLMs unter definierten Randbedingungen.
+
+Der aktuelle Markt ist geprägt von intransparenten, oft nicht vergleichbaren Benchmarks. Hersteller veröffentlichen selektive Metriken, die reale Einsatzszenarien nur unzureichend abbilden. Unser Ansatz setzt auf offene Methodik und lokale Ausführung. Alle Tests laufen auf definierter Hardware-Konfiguration, ohne Cloud-Abhängigkeiten oder API-Latenzen. Das gewährleistet, dass die gemessenen Werte tatsächlich die Modellkapazität widerspiegeln und nicht nur die Infrastruktur-Leistung.
+
+Das Portal bietet standardisierte Test-Suites für Code-Generierung, logisches Reasoning, mehrsprachige Verarbeitung und Sicherheits-Robustheit. Die Ergebnisse werden als strukturierte Daten bereitgestellt, vergleichbar und nachvollziehbar. Wir verzichten auf Rankings, die auf subjektiven Gewichtungsfaktoren basieren. Stattdessen stellen wir Rohdaten und Methodik-Dokumentation zur Verfügung, damit Nutzer eigene Vergleiche anstellen können.
+
+Die Plattform ist als Open-Source-Projekt angelegt. Jeder kann eigene Benchmarks beisteuern oder lokale Tests durchführen. Wir erwarten, dass dies zu einer sachlicheren Diskussion über die tatsächlichen Stärken und Schwächen verschiedener Modelle führt. Die Technologie reift; wir benötigen präzise Werkzeuge, um ihren Stand korrekt einzuschätzen.
+
+Wir laden Entwickler, Architekten und Forscher ein, das Portal zu nutzen und zur Validierung beizutragen.

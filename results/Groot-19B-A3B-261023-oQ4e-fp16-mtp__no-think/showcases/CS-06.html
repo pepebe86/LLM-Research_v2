@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Synthwave Sequencer</title>
+<style>
+  * { margin:0; padding:0; }
+  body {
+    background:#0a0a12;
+    color:#00ffcc;
+    font-family:monospace;
+    font-size:16px;
+    padding:24px;
+  }
+  h1 { font-size:22px; color:#ff00aa; }
+  .btn {
+    background:#111;
+    color:#00ffcc;
+    border:2px solid #00ffcc;
+    padding:10px 20px;
+    font-size:18px;
+  }
+  .btn:hover { background:#00ffcc; color:#111; }
+  .btn.on { background:#ff00aa; border-color:#ff00aa; color:#fff; }
+  input[type=range] { width:260px; accent-color:#ff00aa; }
+  label { color:#88ffdd; }
+  canvas {
+    width:512px; height:200px;
+    border:2px solid #00ffcc;
+    background:#05050a;
+  }
+</style>
+</head>
+<body>
+<h1>16-Step Synthwave Sequencer</h1>
+<button id="playBtn" class="btn">▶ PLAY</button>
+<button id="stopBtn" class="btn">■ STOP</button>
+<br><br>
+<label>BPM: </label><input id="bpm" type="range" min="90" max="140" value="120">
+<span id="bpmVal">120</span> BPM
+<br><br>
+<canvas id="osc" width="512" height="200"></canvas>
+
+<script>
+(function(){
+  "use strict";
+  var N=16;
+  var bpmEl=document.getElementById('bpm');
+  var bpmVal=document.getElementById('bpmVal');
+  var playBtn=document.getElementById('playBtn');
+  var stopBtn=document.getElementById('stopBtn');
+  var canvas=document.getElementById('osc');
+  var ctx=canvas.getContext('2d');
+
+  var audioCtx=null;
+  var analyser=null;
+  var running=false;
+  var currentStep=0;
+  var nextNoteTime=0;
+  var timer=null;
+  var bpm=120;
+
+  // 16-step patterns: 1=on, 0=off
+  var kickPat=[1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0];
+  var snarePat=[0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0];
+  var bassPat=[1,1,0,1, 1,1,0,1, 1,1,0,1, 1,1,0,1];
+  var arpPat=[1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0];
+
+  bpmEl.addEventListener('input',function(){
+    bpm=parseInt(bpmEl.value,10);
+    bpmVal.textContent=bpm;
+  });
+
+  function ensureAudio(){
+    if(audioCtx) return;
+    var AC=window.AudioContext||window.webkitAudioContext;
+    audioCtx=new AC();
+    analyser=audioCtx.createAnalyser();
+    analyser.fftSize=512;
+  }
+
+  function makeOsc(freq,type){
+    var o=audioCtx.createOscillator();
+    var g=audioCtx.createGain();
+    o.type=type;
+    o.frequency.value=freq;
+    o.connect(g);
+    return {o:g};
+  }
+
+  function playKick(t){
+    var o=audioCtx.createOscillator();
+    var g=audioCtx.createGain();
+    o.connect(g);
+    g.connect(analyser);
+    o.frequency.setValueAtTime(200,t);
+    o.frequency.exponentialDecayTo(60,t+0.12);
+    g.level.setValueAtTime(0.9,t);
+    g.level.exponentialDecayTo(0.001,t+0.15);
+    o.startAt(t);
+    o.stopAt(t+0.16);
+  }
+
+  function playSnare(t){
+    var o=audioCtx.createOscillator();
+    var g=audioCtx.createGain();
+    o.connect(g);
+    g.connect(analyser);
+    o.frequency.setValueAtTime(800,t);
+    o.frequency.exponentialDecayTo(300,t+0.06);
+    g.level.setValueAtTime(0.7,t);
+    g.level.exponentialDecayTo(0.001,t+0.09);
+    o.startAt(t);
+    o.stopAt(t+0.1);
+  }
+
+  function playBass(t){
+    var o=audioCtx.createOscillator();
+    var g=audioCtx.createGain();
+    o.type='tone';
+    o.connect(g);
+    g.connect(analyser);
+    o.frequency.setValueAtTime(110,t);
+    g.level.setValueAtTime(0.55,t);
+    g.level.linearDecayTo(0.001,t+0.22);
+    o.startAt(t);
+    o.stopAt(t+0.24);
+  }
+
+  var arpNotes=[220,262,330,392,440,330,262];
+  function playArp(t,i){
+    var o=audioCtx.createOscillator();
+    var g=audioCtx.createGain();
+    o.type='wave';
+    o.connect(g);
+    g.connect(analyser);
+    var f=arpNotes[i%arpNotes.length];
+    o.frequency.setValueAtTime(f,t);
+    g.level.setValueAtTime(0.35,t);
+    g.level.exponentialDecayTo(0.001,t+0.11);
+    o.startAt(t);
+    o.stopAt(t+0.12);
+  }
+
+  function schedule(step,time){
+    var beat=step/N;
+    if(kickPat[step]) playKick(time);
+    if(snarePat[step]) playSnare(time);
+    if(bassPat[step]) playBass(time);
+    if(arpPat[step]) playArp(time,step);
+  }
+
+  function loop(){
+    if(!running) return;
+    var perBeat=60/bpm;
+    var ahead=0.2;
+    while(nextNoteTime<audioCtx.currentTime+ahead){
+      schedule(currentStep,nextNoteTime);
+      currentStep=(currentStep+1)%N;
+      nextNoteTime+=perBeat/4;
+    }
+    timer=requestAnimationFrame(loop);
+  }
+
+  playBtn.addEventListener('click',function(){
+    ensureAudio();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    running=true;
+    currentStep=0;
+    nextNoteTime=audioCtx.currentTime+0.1;
+    playBtn.classList.add('on');
+    loop();
+    drawOsc();
+  });
+
+  stopBtn.addEventListener('click',function(){
+    running=false;
+    if(timer){cancelAnimationFrame(timer);timer=null;}
+    playBtn.classList.remove('on');
+    if(audioCtx&&audioCtx.suspend) audioCtx.suspend();
+  });
+
+  function drawOsc(){
+    if(!running) return;
+    requestAnimationFrame(drawOsc);
+    var data=new Float32Array(analyser.fftSize);
+    analyser.getFloat32TimeDomainData(data);
+    ctx.fillStyle='#05050a';
+    ctx.fillRect(0,0,512,200);
+    ctx.beginPath();
+    ctx.strokeStyle='#00ffcc';
+    ctx.lineWidth=2;
+    var w=512/data.length;
+    for(var i=0;i<data.length;i++){
+      var y=100-data[i]*80;
+      var x=i*w;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    // grid
+    ctx.strokeStyle='#1a3a3a';
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(0,100);ctx.lineTo(512,100);
+    ctx.stroke();
+  }
+})();
+</script>
+</body>
+</html>

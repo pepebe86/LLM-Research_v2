@@ -1,0 +1,62 @@
+[
+  {
+    "model": "Qwen3.6-35B-A3B-oQ4e-mtp__no-think",
+    "case_id": "CS-05",
+    "score": "0/7 (leer)"
+  },
+  {
+    "model": "Qwen3.6-35B-A3B-oQ4e-mtp__no-think",
+    "case_id": "CS-07",
+    "score": "0/7 (GLSL-Whitespace)"
+  },
+  {
+    "model": "KAT-Coder-V2.5-Dev-oQ4e-mtp__no-think",
+    "case_id": "CS-07",
+    "score": "0/7 (leer / WebGL)"
+  },
+  {
+    "model": "Qwen3-Coder-Next-MLX-4bit",
+    "case_id": "CS-07",
+    "score": "0/7 (GLSL-Whitespace)"
+  },
+  {
+    "model": "Ornith-1.5-122B-oQ4e-mtp",
+    "case_id": "CS-07",
+    "score": "0/7 (leer / WebGL)"
+  },
+  {
+    "model": "Ornith-1.5-35B-A3B-oQ4e-mtp",
+    "case_id": "CS-07",
+    "score": "0/7 (leer / WebGL)"
+  },
+  {
+    "model": "Ornith-1.5-35B-A3B-oQ4e-mtp__no-think",
+    "case_id": "CS-07",
+    "score": "0/7 (leer / WebGL)"
+  },
+  {
+    "model": "Groot-19B-A3B-261023-oQ4e-fp16-mtp__no-think",
+    "case_id": "CS-07",
+    "score": "0/7 (kein Shader)"
+  },
+  {
+    "model": "Ornith-1.5-35B-A3B-oQ4e-mtp",
+    "case_id": "CS-04",
+    "score": "0/7 (nicht spielbar)"
+  },
+  {
+    "model": "Groot-19B-A3B-261023-oQ4e-fp16-mtp__no-think",
+    "case_id": "CS-04",
+    "score": "0/7 (nicht spielbar)"
+  },
+  {
+    "model": "Groot-19B-A3B-261023-oQ4e-fp16-mtp__no-think",
+    "case_id": "CS-06",
+    "score": "0/7 (kein Audio)"
+  },
+  {
+    "model": "Ornith-1.5-35B-A3B-oQ4e-mtp__no-think",
+    "case_id": "CS-06",
+    "score": "0/7 (Audio teils)"
+  }
+]

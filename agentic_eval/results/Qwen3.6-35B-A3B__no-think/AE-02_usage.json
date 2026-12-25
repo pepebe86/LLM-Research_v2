@@ -1,0 +1,37 @@
+{
+  "estimated_cost_usd": 0.0,
+  "cost_status": "unknown",
+  "cost_source": "none",
+  "input_tokens": 83419,
+  "output_tokens": 1866,
+  "cache_read_tokens": 75818,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 0,
+  "total_tokens": 85285,
+  "api_calls": 5,
+  "model": "Qwen3.6-35B-A3B-oQ4e-mtp",
+  "provider": "custom",
+  "session_id": "local-2109ed7ba2e3b863e105966f28124c7839b10938ae0075101a1402ec60c910ac",
+  "completed": true,
+  "partial": false,
+  "interrupted": false,
+  "turn_exit_reason": "text_response(finish_reason=stop)",
+  "failed": false,
+  "service_tier": null,
+  "auxiliary": {
+    "api_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "reasoning_tokens": 0,
+    "estimated_cost_usd": 0,
+    "total_tokens": 0,
+    "by_task": {}
+  },
+  "total_including_auxiliary": {
+    "estimated_cost_usd": 0.0,
+    "total_tokens": 85285,
+    "api_calls": 5
+  }
+}

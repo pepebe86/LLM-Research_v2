@@ -1,0 +1,13 @@
+# Launch-Text: Lokales LLM-Benchmark-Portal
+
+Das Portal stellt eine Infrastruktur bereit, die Leistung von Large Language Models unter reproduzierbaren Bedingungen misst und vergleichbar macht.
+
+Bewertungsgrundlage sind standardisierte Datensätze, die verschiedene Kompetenzbereiche abdecken: logisches Reasoning, Fachwissen in definierten Domänen, Sprachverständnis sowie die Handhabung von Kontextlängen. Jeder Testlauf wird mit dokumentierten Parametern ausgeführt — Modellversion, Hardware-Konfiguration, Inferenz-Einstellungen und Präprozessierungslogik sind protokolliert, sodass Ergebnisse nachvollziehbar und wiederholbar sind.
+
+Die Auswertung erfolgt quantitativ. Reported werden Metriken wie Genauigkeit, Latenz bei der Token-Generierung, Durchsatz und Speicherbedarf. Die Darstellung beschränkt sich auf diese messbaren Größen; qualitative oder subjektive Bewertungen finden keine Aufnahme.
+
+Das Portal richtet sich an Personen, die Modellauswahl auf empirischer Basis treffen müssen — unabhängig von Herstellerangaben. Die Daten werden lokal erhoben und gehalten, ohne dass Testdaten oder Anfragen externe Dienste berühren.
+
+Nutzung setzt eine funktionierende Laufzeitumgebung voraus. Die Schnittstellen sind dokumentiert. Wer ein Modell evaluieren möchte, lädt die Konfiguration, startet den Benchmark und erhält die Ergebnisse in einheitlichem Format zurück.
+
+Fundierte Entscheidungen erfordern belastbare Zahlen. Dieses Portal liefert die Grundlage dafür.

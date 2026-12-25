@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bubble-Diagramm – Modellvergleich</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 8px; color: #58a6ff; }
+  .subtitle { color: #8b949e; font-size: 0.85rem; margin-bottom: 20px; }
+  svg { display: block; }
+  #tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: #161b22;
+    border: 1px solid #388bfd55;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: #e6edf3;
+    box-shadow: 0 4px 20px #0008;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 10;
+    max-width: 220px;
+  }
+  #tooltip .tt-model { font-weight: 700; font-size: 1rem; color: #58a6ff; }
+  #tooltip .tt-row { display: flex; justify-content: space-between; gap: 16px; }
+  #tooltip .tt-label { color: #8b949e; }
+  #tooltip .tt-val { font-weight: 600; }
+  .legend {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: #8b949e;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .legend-line { width: 20px; height: 2px; border-radius: 1px; }
+</style>
+</head>
+<body>
+
+<h1>🤖 LLM-Modellvergleich</h1>
+<p class="subtitle">Speed (tok/s) vs. Score – Bubble-Größe = RAM (GB)</p>
+<svg id="chart" width="720" height="480"></svg>
+<div id="tooltip"></div>
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div> Modell-Bubble</div>
+  <div class="legend-item"><div class="legend-line" style="background:#f0883e"></div> Pareto-Front</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3fb950; border: 2px solid #3fb950; border-radius:2px"></div> Pareto-Optimum</div>
+</div>
+
+<script>
+const DATA = [
+  { model: "A", tok_s: 111, ram: 22, score: 90.7 },
+  { model: "B", tok_s: 118, ram: 34, score: 90.8 },
+  { model: "C", tok_s: 68,  ram: 74, score: 93.3 },
+  { model: "D", tok_s: 15,  ram: 21, score: 94.3 }
+];
+
+// ── Pareto-Optimum ──────────────────────────────────────────
+// Maximiere Score UND tok_s gleichzeitig (keine Dominanz)
+function paretoFront(points) {
+  return points.filter((p, i) => !points.some((q, j) =>
+    j !== i && q.tok_s >= p.tok_s && q.score >= p.score && (q.tok_s > p.tok_s || q.score > p.score)
+  ));
+}
+const paretoSet = new Set(paretoFront(DATA).map(p => p.model));
+
+// ── SVG Setup ───────────────────────────────────────────────
+const svg = document.getElementById('chart');
+const NS = 'http://www.w3.org/2000/svg';
+const W = 720, H = 480;
+const margin = { top: 30, right: 40, bottom: 60, left: 70 };
+const pw = W - margin.left - margin.right;
+const ph = H - margin.top - margin.bottom;
+
+function el(tag, attrs = {}, children = []) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  for (const c of children) if (c) e.appendChild(c);
+  return e;
+}
+
+// ── Scales ──────────────────────────────────────────────────
+const xMin = 0, xMax = 140;
+const yMin = 88, yMax = 96;
+const rMin = 10, rMax = 55;
+const ramMin = 15, ramMax = 80;
+
+function sx(v) { return margin.left + (v - xMin) / (xMax - xMin) * pw; }
+function sy(v) { return margin.top + ph - (v - yMin) / (yMax - yMin) * ph; }
+function sr(v) { return rMin + (v - ramMin) / (ramMax - ramMin) * (rMax - rMin); }
+
+// ── Defs: gradients ─────────────────────────────────────────
+const defs = el('defs');
+DATA.forEach((d, i) => {
+  const grad = el('radialGradient', { id: `grad${i}`, cx: '35%', cy: '30%', r: '65%' });
+  const colors = ['#58a6ff','#3fb950','#d2a8ff','#f0883e'];
+  const c = colors[i];
+  grad.appendChild(el('stop', { offset: '0%', 'stop-color': c, 'stop-opacity': '0.95' }));
+  grad.appendChild(el('stop', { offset: '100%', 'stop-color': c, 'stop-opacity': '0.4' }));
+  defs.appendChild(grad);
+});
+svg.appendChild(defs);
+
+// ── Grid lines ──────────────────────────────────────────────
+const gridG = el('g', { opacity: '0.15' });
+for (let x = 0; x <= 140; x += 20) {
+  gridG.appendChild(el('line', {
+    x1: sx(x), y1: margin.top, x2: sx(x), y2: margin.top + ph,
+    stroke: '#e6edf3', 'stroke-width': '1'
+  }));
+}
+for (let y = 88; y <= 96; y += 1) {
+  gridG.appendChild(el('line', {
+    x1: margin.left, y1: sy(y), x2: margin.left + pw, y2: sy(y),
+    stroke: '#e6edf3', 'stroke-width': '1'
+  }));
+}
+svg.appendChild(gridG);
+
+// ── Axes ────────────────────────────────────────────────────
+const axisG = el('g');
+// X axis
+axisG.appendChild(el('line', {
+  x1: margin.left, y1: margin.top + ph, x2: margin.left + pw, y2: margin.top + ph,
+  stroke: '#8b949e', 'stroke-width': '1.5'
+}));
+// Y axis
+axisG.appendChild(el('line', {
+  x1: margin.left, y1: margin.top, x2: margin.left, y2: margin.top + ph,
+  stroke: '#8b949e', 'stroke-width': '1.5'
+}));
+// X ticks
+for (let x = 0; x <= 140; x += 20) {
+  axisG.appendChild(el('line', {
+    x1: sx(x), y1: margin.top + ph, x2: sx(x), y2: margin.top + ph + 5,
+    stroke: '#8b949e', 'stroke-width': '1'
+  }));
+  const txt = el('text', {
+    x: sx(x), y: margin.top + ph + 20,
+    'text-anchor': 'middle', fill: '#8b949e', 'font-size': '11'
+  }, [document.createTextNode(x)]);
+  axisG.appendChild(txt);
+}
+// Y ticks
+for (let y = 88; y <= 96; y += 1) {
+  axisG.appendChild(el('line', {
+    x1: margin.left - 5, y1: sy(y), x2: margin.left, y2: sy(y),
+    stroke: '#8b949e', 'stroke-width': '1'
+  }));
+  const txt = el('text', {
+    x: margin.left - 10, y: sy(y) + 4,
+    'text-anchor': 'end', fill: '#8b949e', 'font-size': '11'
+  }, [document.createTextNode(y.toFixed(0))]);
+  axisG.appendChild(txt);
+}
+// Axis labels
+const xLabel = el('text', {
+  x: margin.left + pw / 2, y: H - 8,
+  'text-anchor': 'middle', fill: '#e6edf3', 'font-size': '13', 'font-weight': '600'
+}, [document.createTextNode('Speed (tok/s) →')]);
+const yLabel = el('text', {
+  x: 16, y: margin.top + ph / 2,
+  'text-anchor': 'middle', fill: '#e6edf3', 'font-size': '13', 'font-weight': '600',
+  transform: `rotate(-90, 16, ${margin.top + ph / 2})`
+}, [document.createTextNode('→ Score')]);
+axisG.appendChild(xLabel);
+axisG.appendChild(yLabel);
+svg.appendChild(axisG);
+
+// ── Pareto Front Line ───────────────────────────────────────
+const paretoModels = DATA.filter(d => paretoSet.has(d.model));
+paretoModels.sort((a, b) => a.tok_s - b.tok_s);
+if (paretoModels.length > 1) {
+  let dAttr = `M ${sx(paretoModels[0].tok_s)} ${sy(paretoModels[0].score)}`;
+  for (let i = 1; i < paretoModels.length; i++) {
+    dAttr += ` L ${sx(paretoModels[i].tok_s)} ${sy(paretoModels[i].score)}`;
+  }
+  svg.appendChild(el('path', {
+    d: dAttr, fill: 'none', stroke: '#f0883e', 'stroke-width': '2.5',
+    'stroke-dasharray': '8,4', opacity: '0.8'
+  }));
+}
+
+// ── Pareto Optimum marker (best score among pareto) ────────
+const bestPareto = paretoModels.reduce((a, b) => a.score > b.score ? a : b);
+svg.appendChild(el('circle', {
+  cx: sx(bestPareto.tok_s), cy: sy(bestPareto.score), r: 8,
+  fill: 'none', stroke: '#3fb950', 'stroke-width': '2', opacity: '0.9'
+}));
+svg.appendChild(el('circle', {
+  cx: sx(bestPareto.tok_s), cy: sy(bestPareto.score), r: 4,
+  fill: '#3fb950', opacity: '0.9'
+}));
+const poLabel = el('text', {
+  x: sx(bestPareto.tok_s), y: sy(bestPareto.score) - 16,
+  'text-anchor': 'middle', fill: '#3fb950', 'font-size': '11', 'font-weight': '700'
+}, [document.createTextNode('★ Pareto-Optimum')]);
+svg.appendChild(poLabel);
+
+// ── Bubbles ─────────────────────────────────────────────────
+const colors = ['#58a6ff', '#3fb950', '#d2a8ff', '#f0883e'];
+const tooltip = document.getElementById('tooltip');
+
+DATA.forEach((d, i) => {
+  const g = el('g', { class: 'bubble', cursor: 'pointer' });
+  const circle = el('circle', {
+    cx: sx(d.tok_s), cy: sy(d.score), r: sr(d.ram),
+    fill: `url(#grad${i})`, stroke: colors[i], 'stroke-width': '1.5',
+    opacity: '0.85', class: 'bubble-circle'
+  });
+
+  // Model label inside bubble
+  const label = el('text', {
+    x: sx(d.tok_s), y: sy(d.score) + 1,
+    'text-anchor': 'middle', 'dominant-baseline': 'middle',
+    fill: '#fff', 'font-size': '13', 'font-weight': '700',
+    'pointer-events': 'none'
+  }, [document.createTextNode(d.model)]);
+
+  g.appendChild(circle);
+  g.appendChild(label);
+  svg.appendChild(g);
+
+  // Hover
+  g.addEventListener('mouseenter', () => {
+    circle.setAttribute('stroke-width', '3');
+    circle.setAttribute('opacity', '1');
+    const isPareto = paretoSet.has(d.model);
+    tooltip.innerHTML = `
+      <div class="tt-model">${d.model} ${isPareto ? '★ Pareto-optimal' : ''}</div>
+      <div class="tt-row"><span class="tt-label">Speed:</span><span class="tt-val">${d.tok_s} tok/s</span></div>
+      <div class="tt-row"><span class="tt-label">Score:</span><span class="tt-val">${d.score}</span></div>
+      <div class="tt-row"><span class="tt-label">RAM:</span><span class="tt-val">${d.ram} GB</span></div>
+    `;
+    tooltip.style.opacity = '1';
+  });
+  g.addEventListener('mousemove', e => {
+    tooltip.style.left = (e.clientX + 14) + 'px';
+    tooltip.style.top = (e.clientY - 10) + 'px';
+  });
+  g.addEventListener('mouseleave', () => {
+    circle.setAttribute('stroke-width', '1.5');
+    circle.setAttribute('opacity', '0.85');
+    tooltip.style.opacity = '0';
+  });
+});
+
+// ── RAM legend on chart ─────────────────────────────────────
+const ramLegendG = el('g', { transform: `translate(${W - 110}, ${margin.top + 10})` });
+[22, 50, 74].forEach((r, i) => {
+  const cy = 10 + i * 30;
+  ramLegendG.appendChild(el('circle', {
+    cx: 10, cy, r: sr(r) * 0.55, fill: 'none', stroke: '#8b949e', 'stroke-width': '1', opacity: '0.6'
+  }));
+  ramLegendG.appendChild(el('text', {
+    x: 28, y: cy + 4, fill: '#8b949e', 'font-size': '10'
+  }, [document.createTextNode(`${r} GB`)]));
+});
+svg.appendChild(ramLegendG);
+const ramTitle = el('text', {
+  x: W - 110, y: margin.top, fill: '#8b949e', 'font-size': '10', 'text-anchor': 'middle'
+}, [document.createTextNode('RAM (GB) → Bubble-Größe')]);
+svg.appendChild(ramTitle);
+</script>
+</body>
+</html>

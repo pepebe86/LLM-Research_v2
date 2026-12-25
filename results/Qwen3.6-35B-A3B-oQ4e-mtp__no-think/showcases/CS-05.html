@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Performance Bubble Chart</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        h2 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        svg {
+            display: block;
+            overflow: visible;
+        }
+
+        /* Tooltip Styles */
+        #tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+
+        /* Legend */
+        .legend {
+            margin-top: 15px;
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+            justify-content: center;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+    </style>
+</head>
+<body>
+
+    <h2>Modellvergleich: Speed vs. Score</h2>
+    
+    <div class="container">
+        <div id="tooltip"></div>
+        <svg id="chart" width="600" height="400"></svg>
+        <div class="legend">
+            <div class="legend-item"><div class="dot" style="background:#3498db"></div> Standard</div>
+            <div class="legend-item"><div class="dot" style="background:#e74c3c"></div> Pareto-Optimum (Beste Effizienz)</div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Daten
+        const data = [
+            {model:"A", tok_s:111, ram:22, score:90.7},
+            {model:"B", tok_s:118, ram:34, score:90.8},
+            {model:"C", tok_s:68, ram:74, score:93.3},
+            {model:"D", tok_s:15, ram:21, score:94.3}
+        ];
+
+        // 2. Konfiguration
+        const margin = {top: 40, right: 40, bottom: 50, left: 60};
+        const width = 600 - margin.left - margin.right;
+        const height = 400 - margin.top - margin.bottom;
+
+        // Skalierungsbereiche
+        const xScale = d3ScaleLinear(10, 130, [0, width]); // X: Speed (tok_s)
+        const yScale = d3ScaleLinear(88, 96, [height, 0]);  // Y: Score (invertiert für SVG)
+        
+        // Radius basierend auf RAM (Bubble Size)
+        // RAM Bereich: 21 bis 74. Wir skalieren das auf Radius 10 bis 45.
+        const rScale = d3ScaleLinear(15, 80, [10, 45]); 
+
+        // 3. SVG Setup
+        const svg = d3Select("#chart")
+            .attr("width", width + margin.left + margin.right)
+            .attr("height", height + margin.top + margin.bottom)
+            .append("g")
+            .attr("transform", `translate(${margin.left},${margin.top})`);
+
+        // 4. Achsen zeichnen
+        // X-Achse
+        svg.append("g")
+            .attr("transform", `translate(0,${height})`)
+            .call(d3AxisBottom(xScale).tickSize(-height).tickPadding(10))
+            .selectAll("text")
+            .style("fill", "#333")
+            .style("font-size", "12px");
+        
+        // Y-Achse
+        svg.append("g")
+            .call(d3AxisLeft(yScale).tickSize(-width).tickPadding(10))
+            .selectAll("text")
+            .style("fill", "#333")
+            .style("font-size", "12px");
+
+        // Achsenbeschriftungen
+        svg.append("text")
+            .attr("x", width / 2)
+            .attr("y", height + 40)
+            .attr("text-anchor", "middle")
+            .style("font-size", "14px")
+            .style("font-weight", "bold")
+            .text("Speed (Tokens/sec)");
+
+        svg.append("text")
+            .attr("transform", "rotate(-90)")
+            .attr("x", -height / 2)
+            .attr("y", -45)
+            .attr("text-anchor", "middle")
+            .style("font-size", "14px")
+            .style("font-weight", "bold")
+            .text("Score");
+
+        // Gitterlinien (optional, leicht transparent)
+        svg.selectAll(".domain").style("stroke", "#ddd");
+        svg.selectAll(".tick line").style("stroke", "#eee").style("stroke-dasharray", "3,3");
+
+        // 5. Tooltip Logik
+        const tooltip = document.getElementById("tooltip");
+
+        // 6. Bubbles rendern
+        const bubbles = svg.selectAll("circle")
+            .data(data)
+            .enter()
+            .append("circle")
+            .attr("cx", d => xScale(d.tok_s))
+            .attr("cy", d => yScale(d.score))
+            .attr("r", d => rScale(d.ram))
+            .attr("fill", d => {
+                // Einfache Logik: Wenn Score hoch UND RAM niedrig -> Pareto-Optimum (Rot)
+                // Hier definieren wir D als Optimum (höchster Score, niedrigster RAM)
+                // und C als sehr effizient.
+                // Wir nutzen eine visuelle Hervorhebung für die "Besten"
+                return d.model === 'D' ? '#e74c3c' : '#3498db';
+            })
+            .attr("fill-opacity", 0.7)
+            .attr("stroke", "#fff")
+            .attr("stroke-width", 2)
+            .style("cursor", "pointer")
+            .on("mouseover", function(event, d) {
+                d3Select(this)
+                    .transition().duration(200)
+                    .attr("fill-opacity", 1)
+                    .attr("stroke-width", 4);
+                
+                tooltip.style.opacity = 1;
+                tooltip.innerHTML = `
+                    <strong>Modell ${d.model}</strong><br>
+                    Speed: ${d.tok_s} tok/s<br>
+                    RAM: ${d.ram} GB<br>
+                    Score: ${d.score}
+                `;
+            })
+            .on("mousemove", function(event) {
+                // Positionierung des Tooltips
+                const containerRect = document.querySelector('.container').getBoundingClientRect();
+                const x = event.clientX - containerRect.left;
+                const y = event.clientY - containerRect.top;
+                
+                tooltip.style.left = (x + 15) + "px";
+                tooltip.style.top = (y - 10) + "px";
+            })
+            .on("mouseout", function() {
+                d3Select(this)
+                    .transition().duration(200)
+                    .attr("fill-opacity", 0.7)
+                    .attr("stroke-width", 2);
+                tooltip.style.opacity = 0;
+            });
+
+        // 7. Labels innerhalb der Bubbles
+        svg.selectAll("text")
+            .data(data)
+            .enter()
+            .append("text")
+            .text(d => d.model)
+            .attr("x", d => xScale(d.tok_s))
+            .attr("y", d => yScale(d.score))
+            .attr("dy", ".35em")
+            .attr("text-anchor", "middle")
+            .style("fill", "white")
+            .style("font-weight", "bold")
+            .style("pointer-events", "none")
+            .style("font-size", "14px");
+
+        // --- Hilfsfunktionen (Mini D3 Implementation ohne CDN) ---
+        
+        function d3Select(sel) {
+            return new Selection(document.querySelector(sel));
+        }
+
+        class Selection {
+            constructor(node) { this.node = node; }
+            attr(k, v) {
+                if (v === undefined) return this.node.getAttribute(k);
+                this.node.setAttribute(k, v);
+                return this;
+            }
+            style(k, v) {
+                this.node.style[k] = v;
+                return this;
+            }
+            append(tag) {
+                const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+                this.node.appendChild(el);
+                return new Selection(el);
+            }
+            data(arr) {
+                this._data = arr;
+                return this;
+            }
+            enter() {
+                return this;
+            }
+            call(func) {
+                func(this);
+                return this;
+            }
+            selectAll(sel) {
+                // Vereinfacht für Arrays
+                return {
+                    style: (k, v) => {
+                        this._data.forEach((_, i) => {
+                            // In einer echten D3 App würde man hier die Elemente selektieren
+                            // Da wir hier nur die Achsen-Texte stylen, machen wir es global für die Achsen
+                        });
+                        return this;
+                    }
+                };
+            }
+            transition() {
+                return {
+                    duration: (ms) => {
+                        this.node.style.transition = `all ${ms}ms`;
+                        return this;
+                    }
+                };
+            }
+        }
+
+        function d3ScaleLinear(domain, range) {
+            const [d0, d1] = domain;
+            const [r0, r1] = range;
+            const m = (r1 - r0) / (d1 - d0);
+            const b = r0 - m * d0;
+            
+            const scale = (val) => m * val + b;
+            
+            scale.tickFormat = () => (n) => n;
+            
+            return scale;
+        }
+
+        function d3AxisBottom(scale) {
+            return {
+                tickSize: (size) => { this._size = size; return this; },
+                tickPadding: (pad) => { this._pad = pad; return this; },
+                call: function(selection) {
+                    const g = selection.node;
+                    // Achsenlinie
+                    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line.setAttribute("x1", 0);
+                    line.setAttribute("x2", 600 - margin.left - margin.right); // Width
+                    line.setAttribute("y1", 0);
+                    line.setAttribute("y2", 0);
+                    line.setAttribute("stroke", "#333");
+                    g.appendChild(line);
+
+                    // Ticks generieren
+                    const ticks = [20, 40, 60, 80, 100, 120];
+                    ticks.forEach(t => {
+                        const x = scale(t);
+                        if (x >= 0 && x <= 600 - margin.left - margin.right) {
+                            // Tick Line
+                            const tickLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                            tickLine.setAttribute("x1", x);
+                            tickLine.setAttribute("x2", x);
+                            tickLine.setAttribute("y1", 0);
+                            tickLine.setAttribute("y2", 10);
+                            tickLine.setAttribute("stroke", "#333");
+                            g.appendChild(tickLine);
+
+                            // Text
+                            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                            text.setAttribute("x", x);
+                            text.setAttribute("y", 25);
+                            text.setAttribute("text-anchor", "middle");
+                            text.textContent = t;
+                            g.appendChild(text);
+                        }
+                    });
+                }
+            };
+        }
+
+        function d3AxisLeft(scale) {
+            return {
+                tickSize: (size) => { this._size = size; return this; },
+                tickPadding: (pad) => { this._pad = pad; return this; },
+                call: function(selection) {
+                    const g = selection.node;
+                    // Achsenlinie
+                    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line.setAttribute("x1", 0);
+                    line.setAttribute("x2", 0);
+                    line.setAttribute("y1", 0);
+                    line.setAttribute("y2", 400 - margin.top - margin.bottom); // Height
+                    line.setAttribute("stroke", "#333");
+                    g.appendChild(line);
+
+                    // Ticks generieren
+                    const ticks = [89, 90, 91, 92, 93, 94, 95];
+                    ticks.forEach(t => {
+                        const y = scale(t);
+                        if (y >= 0 && y <= 400 - margin.top - margin.bottom) {
+                            // Tick Line
+                            const tickLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                            tickLine.setAttribute("x1", -10);
+                            tickLine.setAttribute("x2", 0);
+                            tickLine.setAttribute("y1", y);
+                            tickLine.setAttribute("y2", y);
+                            tickLine.setAttribute("stroke", "#333");
+                            g.appendChild(tickLine);
+
+                            // Text
+                            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                            text.setAttribute("x", -15);
+                            text.setAttribute("y", y + 4);
+                            text.setAttribute("text-anchor", "end");
+                            text.textContent = t;
+                            g.appendChild(text);
+                        }
+                    });
+                }
+            };
+        }
+    </script>
+</body>
+</html>

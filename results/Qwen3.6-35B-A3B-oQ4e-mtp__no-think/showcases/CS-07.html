@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emerald & Gold WebGL2 Plasma</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        #ui-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 20, 10, 0.7);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #00ff88;
+            color: #fff;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+            min-width: 250px;
+            user-select: none;
+        }
+        .control-group {
+            margin-bottom: 10px;
+        }
+        label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #aaffcc;
+            margin-bottom: 5px;
+        }
+        input[type=range] {
+            width: 100%;
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #ffd700;
+            cursor: pointer;
+            margin-top: -5px;
+            box-shadow: 0 0 5px #ffd700;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #004422;
+            border-radius: 2px;
+        }
+        #fps-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #ffd700;
+            font-family: monospace;
+            font-size: 14px;
+            text-shadow: 0 0 5px #ffd700;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui-container">
+        <div class="control-group">
+            <label>Fluss-Geschwindigkeit <span id="val-speed">1.0</span></label>
+            <input type="range" id="speed" min="0" max="3" step="0.1" value="1.0">
+        </div>
+        <div class="control-group">
+            <label>Organische Komplexität <span id="val-complex">1.0</span></label>
+            <input type="range" id="complexity" min="0.5" max="3.0" step="0.1" value="1.0">
+        </div>
+        <div class="control-group">
+            <label>Gold-Energie <span id="val-gold">0.5</span></label>
+            <input type="range" id="gold" min="0" max="1.0" step="0.05" value="0.5">
+        </div>
+    </div>
+
+    <div id="fps-counter">FPS: --</div>
+    <canvas id="glCanvas"></canvas>
+
+    <!-- VERTEX SHADER -->
+    <script id="vs" type="x-shader/x_vertex">
+        #version 300 es
+        in vec2 a_position;
+        void main() {
+            gl_Position = vec4(a_position, 0.0, 1.0);
+        }
+    </script>
+
+    <!-- FRAGMENT SHADER -->
+    <script id="fs" type="x-shader/x_fragment">
+        #version 300 es
+        precision highp float;
+
+        uniform vec2 u_resolution;
+        uniform float u_time;
+        uniform float u_speed;
+        uniform float u_complexity;
+        uniform float u_gold;
+
+        out vec4 outColor;
+
+        // Simplex 3D Noise
+        vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);}
+        vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
+
+        float snoise(vec3 v){
+            const vec2  C = vec2(1.0/6.0, 1.0/3.0) ;
+            const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
+
+            // First corner
+            vec3 i  = floor(v + dot(v, C.yyy) );
+            vec3 x0 = v - i + dot(i, C.xxx) ;
+
+            // Other corners
+            vec3 g = step(x0.yzx, x0.xyz);
+            vec3 l = 1.0 - g;
+            vec3 i1 = min( g.xyz, l.zxy );
+            vec3 i2 = max( g.xyz, l.zxy );
+
+            vec3 x1 = x0 - i1 + C.xxx;
+            vec3 x2 = x0 - i2 + C.yyy; // 2.0*C.x = 1/3 = C.y
+            vec3 x3 = x0 - D.yyy;      // -1.0+3.0*C.x = -0.5 = -D.y
+
+            // Permutations
+            i = mod(i, 289.0 );
+            vec4 p = permute( permute( permute(
+                        i.z + vec4(0.0, i1.z, i2.z, 1.0 ))
+                      + i.y + vec4(0.0, i1.y, i2.y, 1.0 ))
+                      + i.x + vec4(0.0, i1.x, i2.x, 1.0 ));
+
+            // Gradients: 7x7 points over a square, mapped onto an octahedron.
+            // The ring size 17*17 = 289 is close to a multiple of 49 (49*6 = 294)
+            float n_ = 0.142857142857; // 1.0/7.0
+            vec3  ns = n_ * D.wyz - D.xzx;
+
+            vec4 j = p - 49.0 * floor(p * ns.z * ns.z);  //  mod(p,7*7)
+
+            vec4 x_ = floor(j * ns.z);
+            vec4 y_ = floor(j - 7.0 * x_ );    // mod(j,N)
+
+            vec4 x = x_ *ns.x + ns.yyyy;
+            vec4 y = y_ *ns.x + ns.yyyy;
+            vec4 h = 1.0 - abs(x) - abs(y);
+
+            vec4 b0 = vec4( x.xy, y.xy );
+            vec4 b1 = vec4( x.zw, y.zw );
+
+            vec4 s0 = floor(b0)*2.0 + 1.0;
+            vec4 s1 = floor(b1)*2.0 + 1.0;
+            vec4 sh = -step(h, vec4(0.0));
+
+            vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy ;
+            vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww ;
+
+            vec3 p0 = vec3(a0.xy,h.x);
+            vec3 p1 = vec3(a0.zw,h.y);
+            vec3 p2 = vec3(a1.xy,h.z);
+            vec3 p3 = vec3(a1.zw,h.w);
+
+            //Normalise gradients
+            vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
+            p0 *= norm.x;
+            p1 *= norm.y;
+            p2 *= norm.z;
+            p3 *= norm.w;
+
+            // Mix final noise value
+            vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+            m = m * m;
+            return 42.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1),
+                                        dot(p2,x2), dot(p3,x3) ) );
+        }
+
+        void main() {
+            vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+            // Korrigiere Aspect Ratio
+            uv.x *= u_resolution.x / u_resolution.y;
+
+            float t = u_time * u_speed * 0.2;
+            float comp = u_complexity;
+
+            // Raymarching / Flowfield Hybrid
+            // Wir nutzen die UVs als Startpunkt und iterieren durch den Raum
+            vec2 p = uv * 2.0 - 1.0;
+            p.x *= u_resolution.x / u_resolution.y;
+
+            vec3 col = vec3(0.0);
+            
+            // Flowfield Parameter
+            float z = 0.0;
+            float z_step = 0.05;
+            float intensity = 0.0;
+            float goldIntensity = 0.0;
+            
+            // Iterationen für die "Tiefe" des Raymarchings
+            int steps = 64;
+            
+            for(int i = 0; i < 64; i++) {
+                if(float(i) > steps) break;
+                
+                // Erzeuge organische Verzerrung basierend auf Noise
+                // Wir variieren die Frequenz basierend auf der Komplexität
+                float freq = 1.5 * comp;
+                float amp = 0.4 / comp;
+                
+                // Noise-Felder für X und Y Verschiebung
+                float n1 = snoise(vec3(p * freq, z * 0.5 + t));
+                float n2 = snoise(vec3(p * freq + 5.2, z * 0.5 + t + 10.0));
+                
+                // Verschiebe den Pfad (Raymarching)
+                p += vec2(n1, n2) * amp;
+                
+                // Dichte/Akkumulation
+                // Wir nutzen den Noise-Wert selbst als Dichte
+                float density = abs(snoise(vec3(p * 2.0, z + t * 0.5)));
+                
+                // Emerald Base Color
+                // Gradient von Dunkelgrün zu Hellem Smaragd
+                vec3 emerald = vec3(0.0, 0.8, 0.4) * density;
+                vec3 deepEmerald = vec3(0.0, 0.2, 0.1) * density;
+                
+                // Gold Energy Color
+                // Gradient von Orange zu Hellem Gold
+                vec3 gold = vec3(1.0, 0.8, 0.2) * density * u_gold;
+                vec3 deepGold = vec3(0.5, 0.3, 0.0) * density * u_gold;
+                
+                // Mische basierend auf der Position im "Raum" (z) und Noise
+                float mixFactor = (sin(z * 3.0 + t) + 1.0) * 0.5;
+                
+                // Additive Blending für den "Plasma"-Effekt
+                col += mix(emerald, gold, mixFactor * u_gold) * density * 0.04;
+                
+                // Gold-Überlagerung für Glühen
+                col += gold * density * density * 0.02;
+
+                z += z_step;
+            }
+
+            // Vignette
+            vec2 uvCenter = gl_FragCoord.xy / u_resolution.xy;
+            float vig = 1.0 - dot(uvCenter - 0.5, uvCenter - 0.5) * 1.5;
+            vig = smoothstep(0.0, 1.0, vig);
+            col *= vig;
+
+            // Gamma Correction
+            col = pow(col, vec3(0.8));
+
+            outColor = vec4(col, 1.0);
+        }
+    </script>
+
+    <script>
+        const canvas = document.getElementById('glCanvas');
+        const gl = canvas.getContext('webgl2');
+
+        if (!gl) {
+            alert('WebGL2 wird von Ihrem Browser nicht unterstützt.');
+        }
+
+        // UI Elements
+        const speedInput = document.getElementById('speed');
+        const complexityInput = document.getElementById('complexity');
+        const goldInput = document.getElementById('gold');
+        const fpsDisplay = document.getElementById('fps-counter');
+        
+        // UI Value Displays
+        const valSpeed = document.getElementById('val-speed');
+        const valComplex = document.getElementById('val-complex');
+        const valGold = document.getElementById('val-gold');
+
+        // Shader Compilation Helper
+        function createShader(gl, type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                console.error('Shader Error:', gl.getShaderInfoLog(shader));
+                gl.deleteShader(shader);
+                return null;
+            }
+            return shader;
+        }
+
+        // Program Setup
+        const vsSource = document.getElementById('vs').text;
+        const fsSource = document.getElementById('fs').text;
+
+        const vertexShader = createShader(gl, gl.VERTEX_SHADER, vsSource);
+        const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
+
+        const program = gl.createProgram();
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            console.error('Program Link Error:', gl.getProgramInfoLog(program));
+        }
+
+        // Geometry (Full Screen Quad)
+        const positionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        const positions = [
+            -1.0, -1.0,
+             1.0, -1.0,
+            -1.0,  1.0,
+            -1.0,  1.0,
+             1.0, -1.0,
+             1.0,  1.0,
+        ];
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+        const positionLocation = gl.getAttribLocation(program, 'a_position');
+        gl.enableVertexAttribArray(positionLocation);
+        gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+
+        // Uniform Locations
+        const uResolution = gl.getUniformLocation(program, 'u_resolution');
+        const uTime = gl.getUniformLocation(program, 'u_time');
+        const uSpeed = gl.getUniformLocation(program, 'u_speed');
+        const uComplexity = gl.getUniformLocation(program, 'u_complexity');
+        const uGold = gl.getUniformLocation(program, 'u_gold');
+
+        // Resize Handler
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // FPS Calculation
+        let lastTime = performance.now();
+        let frames = 0;
+        let lastFpsTime = 0;
+
+        // Render Loop
+        function render(now) {
+            now *= 0.001; // convert to seconds
+
+            // FPS Update
+            frames++;
+            if (now - lastFpsTime >= 1.0) {
+                fpsDisplay.innerText = `FPS: ${frames}`;
+                frames = 0;
+                lastFpsTime = now;
+            }
+
+            // Update Uniforms
+            gl.useProgram(program);
+            gl.uniform2f(uResolution, canvas.width, canvas.height);
+            gl.uniform1f(uTime, now);
+            gl.uniform1f(uSpeed, parseFloat(speedInput.value));
+            gl.uniform1f(uComplexity, parseFloat(complexityInput.value));
+            gl.uniform1f(uGold, parseFloat(goldInput.value));
+
+            // Draw
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+            requestAnimationFrame(render);
+        }
+
+        // Event Listeners for UI
+        speedInput.addEventListener('input', (e) => valSpeed.innerText = e.target.value);
+        complexityInput.addEventListener('input', (e) => valComplex.innerText = e.target.value);
+        goldInput.addEventListener('input', (e) => valGold.innerText = e.target.value);
+
+        // Start
+        requestAnimationFrame(render);
+
+    </script>
+</body>
+</html>

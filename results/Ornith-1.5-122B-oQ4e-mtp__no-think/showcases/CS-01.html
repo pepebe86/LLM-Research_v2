@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalBench Studio — KI-Benchmark-Cockpit</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg-deep:#0d0f12;--bg-card:#161921;--bg-card-hover:#1c2030;
+    --bg-surface:#1a1d26;--bg-input:#12141a;
+    --amber:#f0a500;--amber-dim:#c48800;--amber-glow:rgba(240,165,0,.15);
+    --emerald:#10b981;--emerald-dim:#059669;--emerald-glow:rgba(16,185,129,.15);
+    --text-primary:#e8e6e3;--text-secondary:#9ca3af;--text-muted:#6b7280;
+    --border:#2a2d38;--border-light:#363a48;
+    --radius:10px;--radius-sm:6px;--radius-lg:16px;
+    --shadow:0 4px 24px rgba(0,0,0,.4);
+    --shadow-lg:0 8px 40px rgba(0,0,0,.5);
+    --transition:all .25s cubic-bezier(.4,0,.2,1);
+    --font-mono:'Courier New',Courier,monospace;
+    --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  html{scroll-behavior:smooth;font-size:16px}
+  body{
+    font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-primary);
+    line-height:1.6;min-height:100vh;overflow-x:hidden;
+  }
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:var(--bg-deep)}
+  ::-webkit-scrollbar-thumb{background:var(--border-light);border-radius:4px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
+
+  /* ─── NAV ─── */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    background:rgba(13,15,18,.85);backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;
+  }
+  .nav-brand{display:flex;align-items:center;gap:.75rem;font-weight:700;font-size:1.15rem;letter-spacing:-.02em}
+  .nav-brand .icon{
+    width:34px;height:34px;border-radius:8px;
+    background:linear-gradient(135deg,var(--amber),var(--amber-dim));
+    display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#0d0f12;font-weight:900;
+  }
+  .nav-brand span.accent{color:var(--amber)}
+  .nav-links{display:flex;gap:1.5rem;align-items:center}
+  .nav-links a{
+    color:var(--text-secondary);text-decoration:none;font-size:.875rem;font-weight:500;
+    transition:var(--transition);padding:.25rem 0;position:relative;
+  }
+  .nav-links a::after{
+    content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;
+    background:var(--amber);transition:var(--transition);border-radius:1px;
+  }
+  .nav-links a:hover{color:var(--text-primary)}
+  .nav-links a:hover::after{width:100%}
+  .nav-status{
+    display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--emerald);
+    background:rgba(16,185,129,.1);padding:.35rem .75rem;border-radius:20px;
+    border:1px solid rgba(16,185,129,.2);
+  }
+  .nav-status .dot{width:7px;height:7px;border-radius:50%;background:var(--emerald);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  /* ─── HERO ─── */
+  .hero{
+    padding:100px 2rem 60px;position:relative;overflow:hidden;
+    background:radial-gradient(ellipse at 30% 0%,rgba(240,165,0,.06) 0%,transparent 60%),
+               radial-gradient(ellipse at 70% 20%,rgba(16,185,129,.04) 0%,transparent 50%);
+  }
+  .hero-inner{max-width:1200px;margin:0 auto;text-align:center;position:relative;z-index:2}
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:.5rem;
+    background:var(--amber-glow);border:1px solid rgba(240,165,0,.25);
+    color:var(--amber);font-size:.75rem;font-weight:600;text-transform:uppercase;
+    letter-spacing:.08em;padding:.4rem 1rem;border-radius:20px;margin-bottom:1.5rem;
+  }
+  .hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:pulse 2s infinite}
+  .hero h1{
+    font-size:clamp(2.2rem,5vw,3.8rem);font-weight:800;letter-spacing:-.03em;
+    line-height:1.1;margin-bottom:1rem;
+  }
+  .hero h1 .gradient{
+    background:linear-gradient(135deg,var(--amber),#f7c948,var(--emerald));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .hero p{
+    font-size:clamp(1rem,2vw,1.2rem);color:var(--text-secondary);
+    max-width:640px;margin:0 auto 2rem;line-height:1.7;
+  }
+  .hero-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.5rem;
+    border-radius:var(--radius-sm);font-size:.9rem;font-weight:600;
+    text-decoration:none;cursor:pointer;border:none;transition:var(--transition);
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--amber),var(--amber-dim));color:#0d0f12;
+    box-shadow:0 4px 16px rgba(240,165,0,.25);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(240,165,0,.35)}
+  .btn-secondary{
+    background:var(--bg-card);color:var(--text-primary);
+    border:1px solid var(--border-light);
+  }
+  .btn-secondary:hover{background:var(--bg-card-hover);border-color:var(--amber)}
+  .hero-grid-bg{
+    position:absolute;inset:0;z-index:1;opacity:.04;
+    background-image:linear-gradient(var(--text-muted) 1px,transparent 1px),
+                     linear-gradient(90deg,var(--text-muted) 1px,transparent 1px);
+    background-size:60px 60px;
+  }
+
+  /* ─── SECTION ─── */
+  .section{max-width:1200px;margin:0 auto;padding:40px 2rem}
+  .section-header{margin-bottom:2rem}
+  .section-header h2{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.5rem}
+  .section-header p{color:var(--text-secondary);font-size:.95rem}
+
+  /* ─── KPI CARDS ─── */
+  .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:3rem}
+  .kpi-card{
+    background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);
+    padding:1.75rem;position:relative;overflow:hidden;transition:var(--transition);
+  }
+  .kpi-card:hover{border-color:var(--border-light);transform:translateY(-3px);box-shadow:var(--shadow)}
+  .kpi-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  }
+  .kpi-card.amber::before{background:linear-gradient(90deg,var(--amber),var(--amber-dim))}
+  .kpi-card.emerald::before{background:linear-gradient(90deg,var(--emerald),var(--emerald-dim))}
+  .kpi-card.mixed::before{background:linear-gradient(90deg,var(--amber),var(--emerald))}
+  .kpi-icon{
+    width:44px;height:44px;border-radius:var(--radius);display:flex;
+    align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1rem;
+  }
+  .kpi-card.amber .kpi-icon{background:var(--amber-glow);color:var(--amber)}
+  .kpi-card.emerald .kpi-icon{background:var(--emerald-glow);color:var(--emerald)}
+  .kpi-card.mixed .kpi-icon{background:rgba(240,165,0,.1);color:var(--emerald)}
+  .kpi-label{font-size:.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:.35rem}
+  .kpi-value{font-size:2.4rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:.5rem;font-family:var(--font-mono)}
+  .kpi-value .unit{font-size:1rem;color:var(--text-secondary);font-weight:400}
+  .kpi-delta{display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;font-weight:600;padding:.2rem .55rem;border-radius:4px}
+  .kpi-delta.up{color:var(--emerald);background:rgba(16,185,129,.1)}
+  .kpi-delta.down{color:var(--amber);background:var(--amber-glow)}
+  .kpi-sparkline{position:absolute;bottom:0;right:0;width:120px;height:50px;opacity:.2}
+
+  /* ─── TABLE SECTION ─── */
+  .table-section{
+    background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);
+    overflow:hidden;
+  }
+  .table-toolbar{
+    padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+  }
+  .table-toolbar h3{font-size:1.1rem;font-weight:700}
+  .toolbar-controls{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+  .search-box{
+    position:relative;display:flex;align-items:center;
+  }
+  .search-box svg{position:absolute;left:.7rem;width:16px;height:16px;color:var(--text-muted);pointer-events:none}
+  .search-box input{
+    background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);
+    color:var(--text-primary);padding:.5rem .75rem .5rem 2.2rem;font-size:.85rem;
+    width:240px;transition:var(--transition);font-family:var(--font-sans);
+  }
+  .search-box input::placeholder{color:var(--text-muted)}
+  .search-box input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-glow)}
+  .filter-select{
+    background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);
+    color:var(--text-primary);padding:.5rem .75rem;font-size:.85rem;cursor:pointer;
+    transition:var(--transition);font-family:var(--font-sans);appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right .6rem center;
+    padding-right:2rem;
+  }
+  .filter-select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-glow)}
+  .filter-select option{background:var(--bg-card);color:var(--text-primary)}
+  .table-count{font-size:.8rem;color:var(--text-muted);white-space:nowrap}
+
+  /* ─── TABLE ─── */
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  thead{background:var(--bg-surface)}
+  th{
+    padding:.85rem 1rem;text-align:left;font-size:.75rem;font-weight:700;
+    text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);
+    border-bottom:1px solid var(--border);cursor:pointer;user-select:none;
+    white-space:nowrap;transition:var(--transition);position:relative;
+  }
+  th:hover{color:var(--amber)}
+  th .sort-icon{
+    display:inline-block;margin-left:.35rem;font-size:.65rem;opacity:.3;
+    transition:var(--transition);vertical-align:middle;
+  }
+  th.sorted .sort-icon{opacity:1;color:var(--amber)}
+  th.sorted.asc .sort-icon::after{content:'▲'}
+  th.sorted.desc .sort-icon::after{content:'▼'}
+  th:not(.sorted) .sort-icon::after{content:'⇅'}
+  td{
+    padding:.85rem 1rem;border-bottom:1px solid var(--border);
+    font-size:.875rem;transition:var(--transition);
+  }
+  tbody tr{transition:var(--transition)}
+  tbody tr:hover{background:var(--bg-card-hover)}
+  tbody tr:last-child td{border-bottom:none}
+  .model-name{font-weight:600;color:var(--text-primary)}
+  .model-name small{display:block;font-weight:400;color:var(--text-muted);font-size:.75rem;margin-top:2px}
+  .badge{
+    display:inline-block;padding:.2rem .6rem;border-radius:4px;font-size:.72rem;font-weight:600;
+    text-transform:uppercase;letter-spacing:.04em;
+  }
+  .badge.open{background:rgba(16,185,129,.12);color:var(--emerald);border:1px solid rgba(16,185,129,.2)}
+  .badge.closed{background:rgba(240,165,0,.1);color:var(--amber);border:1px solid rgba(240,165,0,.2)}
+  .badge.hybrid{background:rgba(147,130,220,.12);color:#a78bfa;border:1px solid rgba(147,130,220,.2)}
+  .badge.new{background:rgba(236,72,153,.1);color:#f472b6;border:1px solid rgba(236,72,153,.2)}
+  .score-bar{display:flex;align-items:center;gap:.6rem}
+  .score-bar-track{flex:1;height:6px;background:var(--bg-deep);border-radius:3px;overflow:hidden;min-width:60px}
+  .score-bar-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+  .score-bar-fill.high{background:linear-gradient(90deg,var(--emerald),#34d399)}
+  .score-bar-fill.mid{background:linear-gradient(90deg,var(--amber),#f7c948)}
+  .score-bar-fill.low{background:linear-gradient(90deg,#ef4444,#f87171)}
+  .score-num{font-family:var(--font-mono);font-weight:700;font-size:.85rem;min-width:36px;text-align:right}
+  .mono{font-family:var(--font-mono)}
+  .tag{
+    display:inline-block;padding:.15rem .5rem;border-radius:3px;font-size:.7rem;
+    background:var(--bg-surface);color:var(--text-secondary);border:1px solid var(--border);
+    font-family:var(--font-mono);
+  }
+
+  /* ─── PAGINATION ─── */
+  .table-footer{
+    padding:.85rem 1.5rem;border-top:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;
+  }
+  .table-footer .info{font-size:.82rem;color:var(--text-muted)}
+  .pagination{display:flex;gap:.35rem}
+  .pagination button{
+    width:34px;height:34px;border-radius:var(--radius-sm);border:1px solid var(--border);
+    background:var(--bg-surface);color:var(--text-secondary);font-size:.82rem;font-weight:600;
+    cursor:pointer;transition:var(--transition);display:flex;align-items:center;justify-content:center;
+  }
+  .pagination button:hover{border-color:var(--amber);color:var(--amber)}
+  .pagination button.active{background:var(--amber);color:#0d0f12;border-color:var(--amber)}
+  .pagination button:disabled{opacity:.3;cursor:not-allowed}
+
+  /* ─── NO RESULTS ─── */
+  .no-results{padding:3rem;text-align:center;color:var(--text-muted)}
+  .no-results svg{width:48px;height:48px;margin-bottom:1rem;opacity:.3}
+  .no-results p{font-size:.95rem}
+
+  /* ─── FOOTER ─── */
+  .footer{
+    max-width:1200px;margin:2rem auto 0;padding:2rem;text-align:center;
+    border-top:1px solid var(--border);color:var(--text-muted);font-size:.82rem;
+  }
+  .footer a{color:var(--amber);text-decoration:none}
+  .footer a:hover{text-decoration:underline}
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:900px){
+    .kpi-grid{grid-template-columns:1fr;gap:1rem}
+    .nav-links{display:none}
+    .hero{padding:80px 1.25rem 40px}
+    .section{padding:30px 1rem}
+    .table-toolbar{padding:1rem;flex-direction:column;align-items:stretch}
+    .toolbar-controls{flex-direction:column}
+    .search-box input{width:100%}
+    .filter-select{width:100%}
+    .table-footer{padding:.75rem 1rem}
+  }
+  @media(max-width:600px){
+    .hero h1{font-size:1.9rem}
+    .kpi-value{font-size:2rem}
+    .hero-actions{flex-direction:column}
+    .hero-actions .btn{justify-content:center}
+    .nav{padding:0 1rem}
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .animate-in{animation:fadeInUp .5s ease forwards}
+  .delay-1{animation-delay:.1s}.delay-2{animation-delay:.2s}.delay-3{animation-delay:.3s}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="icon">⚡</div>
+    Local<span class="accent">Bench</span> Studio
+  </div>
+  <div class="nav-links">
+    <a href="#kpi">Kennzahlen</a>
+    <a href="#benchmarks">Benchmark-Daten</a>
+    <a href="#about">Über</a>
+  </div>
+  <div class="nav-status">
+    <span class="dot"></span>
+    System aktiv
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-badge"><span class="dot"></span> v2.4 — Lokales Benchmark-Cockpit</div>
+    <h1>Performance-Metriken<br><span class="gradient">deiner lokalen KI-Modelle</span></h1>
+    <p>Zentrale Übersicht für Inference-Latenz, Throughput und Qualitäts-Scores. Filtere, sortiere und vergleiche alle Modelle in Echtzeit — komplett lokal, ohne Cloud.</p>
+    <div class="hero-actions">
+      <a href="#benchmarks" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+        Benchmarks ansehen
+      </a>
+      <a href="#kpi" class="btn btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        KPIs prüfen
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- KPI SECTION -->
+<section class="section" id="kpi">
+  <div class="section-header">
+    <h2>⚡ Live-Kennzahlen</h2>
+    <p>Aggregierte Metriken aus allen durchgeführten Benchmarks</p>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card amber animate-in delay-1">
+      <div class="kpi-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      </div>
+      <div class="kpi-label">Ø Inference-Latenz</div>
+      <div class="kpi-value">42.7<span class="unit"> ms</span></div>
+      <span class="kpi-delta up">▼ 12.3% schneller</span>
+      <svg class="kpi-sparkline" viewBox="0 0 120 50"><polyline points="0,45 15,40 30,42 45,30 60,35 75,20 90,25 105,12 120,15" fill="none" stroke="#f0a500" stroke-width="2"/></svg>
+    </div>
+    <div class="kpi-card emerald animate-in delay-2">
+      <div class="kpi-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="kpi-label">Ø Throughput</div>
+      <div class="kpi-value">1,847<span class="unit"> tok/s</span></div>
+      <span class="kpi-delta up">▲ 8.7% mehr</span>
+      <svg class="kpi-sparkline" viewBox="0 0 120 50"><polyline points="0,40 15,38 30,30 45,32 60,22 75,25 90,15 105,18 120,8" fill="none" stroke="#10b981" stroke-width="2"/></svg>
+    </div>
+    <div class="kpi-card mixed animate-in delay-3">
+      <div class="kpi-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+      </div>
+      <div class="kpi-label">Ø Qualitäts-Score</div>
+      <div class="kpi-value">87.3<span class="unit"> / 100</span></div>
+      <span class="kpi-delta up">▲ 3.1 Punkte</span>
+      <svg class="kpi-sparkline" viewBox="0 0 120 50"><polyline points="0,35 15,30 30,33 45,28 60,25 75,22 90,20 105,18 120,14" fill="none" stroke="#10b981" stroke-width="2"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- BENCHMARK TABLE -->
+<section class="section" id="benchmarks">
+  <div class="section-header">
+    <h2>📊 Benchmark-Datensatz</h2>
+    <p>Interaktive Tabelle — klicke auf Spaltenüberschriften zum Sortieren, nutze Filter und Suche</p>
+  </div>
+  <div class="table-section">
+    <div class="table-toolbar">
+      <h3>Modell-Vergleich</h3>
+      <div class="toolbar-controls">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="searchInput" placeholder="Modell suchen…">
+        </div>
+        <select class="filter-select" id="licenseFilter">
+          <option value="">Alle Lizenzen</option>
+          <option value="Open">Open Source</option>
+          <option value="Closed">Proprietär</option>
+          <option value="Hybrid">Hybrid</option>
+        </select>
+        <select class="filter-select" id="archFilter">
+          <option value="">Alle Architekturen</option>
+          <option value="Transformer">Transformer</option>
+          <option value="Mamba">Mamba / SSM</option>
+          <option value="Hybrid">Hybrid</option>
+        </select>
+        <select class="filter-select" id="sortSelect">
+          <option value="score-desc">Score ↓</option>
+          <option value="score-asc">Score ↑</option>
+          <option value="latency-asc">Latenz ↑</option>
+          <option value="latency-desc">Latenz ↓</option>
+          <option value="throughput-desc">Throughput ↓</option>
+          <option value="params-asc">Parameter ↑</option>
+          <option value="params-desc">Parameter ↓</option>
+          <option value="name-asc">Name A–Z</option>
+          <option value="name-desc">Name Z–A</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="benchTable">
+        <thead>
+          <tr>
+            <th data-key="name" class="sorted desc">Modell <span class="sort-icon"></span></th>
+            <th data-key="params" class="">Parameter <span class="sort-icon"></span></th>
+            <th data-key="license" class="">Lizenz <span class="sort-icon"></span></th>
+            <th data-key="arch" class="">Architektur <span class="sort-icon"></span></th>
+            <th data-key="latency" class="">Latenz (ms) <span class="sort-icon"></span></th>
+            <th data-key="throughput" class="">Throughput (tok/s) <span class="sort-icon"></span></th>
+            <th data-key="score" class="">Score <span class="sort-icon"></span></th>
+            <th data-key="status" class="">Status <span class="sort-icon"></span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="no-results" id="noResults" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <p>Keine Modelle gefunden. Passe deine Filter oder Suche an.</p>
+    </div>
+    <div class="table-footer">
+      <div class="info" id="tableInfo">Zeigt 1–10 von 15 Modellen</div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer" id="about">
+  <p><strong>LocalBench Studio</strong> — Lokales KI-Benchmark-Cockpit · Alle Daten werden lokal verarbeitet · Keine externe Kommunikation</p>
+  <p style="margin-top:.5rem">Erstellt mit reinem HTML, CSS & JavaScript — keine externen Abhängigkeiten.</p>
+</footer>
+
+<script>
+(function(){
+  // ─── DATA ───
+  var DATA=[
+    {name:"Llama 3.1 8B",params:8,license:"Open",arch:"Transformer",latency:28.4,throughput:2140,score:91.2,status:"Stabil",tag:"v3.1"},
+    {name:"Llama 3.1 70B",params:70,license:"Open",arch:"Transformer",latency:142.7,throughput:410,score:96.8,status:"Stabil",tag:"v3.1"},
+    {name:"Mistral 7B v0.3",params:7.3,license:"Open",arch:"Transformer",latency:31.2,throughput:1980,score:87.5,status:"Stabil",tag:"v0.3"},
+    {name:"Mixtral 8x7B",params:46.7,license:"Open",arch:"Transformer",latency:98.6,throughput:680,score:93.1,status:"Beta",tag:"MoE"},
+    {name:"Phi-3 Mini",params:3.8,license:"Hybrid",arch:"Transformer",latency:19.8,throughput:2890,score:82.4,status:"Stabil",tag:"v3"},
+    {name:"Phi-3 Medium",params:14,license:"Hybrid",arch:"Transformer",latency:52.3,throughput:1120,score:86.9,status:"Stabil",tag:"v3"},
+    {name:"Gemma 2 9B",params:9.2,license:"Open",arch:"Transformer",latency:35.1,throughput:1760,score:88.7,status:"Stabil",tag:"v2"},
+    {name:"Gemma 2 27B",params:27,license:"Open",arch:"Transformer",latency:89.4,throughput:590,score:92.3,status:"Beta",tag:"v2"},
+    {name:"Qwen2 7B",params:7.6,license:"Open",arch:"Transformer",latency:33.8,throughput:1850,score:89.1,status:"Stabil",tag:"v2"},
+    {name:"Qwen2 72B",params:72.8,license:"Open",arch:"Transformer",latency:156.2,throughput:340,score:97.1,status:"Beta",tag:"v2"},
+    {name:"DeepSeek Coder V2 Lite",params:16.1,license:"Open",arch:"Hybrid",latency:58.7,throughput:920,score:85.3,status:"Stabil",tag:"V2"},
+    {name:"Jamba 1.5 Mini",params:5.3,license:"Open",arch:"Mamba",latency:22.6,throughput:2560,score:84.8,status:"Neu",tag:"SSM"},
+    {name:"Jamba 1.5 Large",params:39.4,license:"Open",arch:"Mamba",latency:105.3,throughput:510,score:93.6,status:"Neu",tag:"SSM"},
+    {name:"Falcon 180B",params:180,license:"Open",arch:"Transformer",latency:420.5,throughput:85,score:95.4,status:"Beta",tag:"v1"},
+    {name:"StableLM 2 12B",params:12.2,license:"Open",arch:"Transformer",latency:47.9,throughput:1340,score:83.9,status:"Stabil",tag:"v2"}
+  ];
+
+  var PER_PAGE=8;
+  var state={search:"",license:"",arch:"",sortKey:"name",sortDir:"desc",page:1};
+
+  // ─── ELEMENTS ───
+  var tbody=document.getElementById("tableBody");
+  var searchInput=document.getElementById("searchInput");
+  var licenseFilter=document.getElementById("licenseFilter");
+  var archFilter=document.getElementById("archFilter");
+  var sortSelect=document.getElementById("sortSelect");
+  var noResults=document.getElementById("noResults");
+  var tableInfo=document.getElementById("tableInfo");
+  var pagination=document.getElementById("pagination");
+  var headers=document.querySelectorAll("th[data-key]");
+
+  // ─── FILTER + SORT ───
+  function getFiltered(){
+    var d=DATA.filter(function(r){
+      if(state.search){
+        var s=state.search.toLowerCase();
+        if(r.name.toLowerCase().indexOf(s)<0&&r.tag.toLowerCase().indexOf(s)<0) return false;
+      }
+      if(state.license&&r.license!==state.license) return false;
+      if(state.arch&&r.arch!==state.arch) return false;
+      return true;
+    });
+    var k=state.sortKey,dir=state.sortDir==="asc"?1:-1;
+    d.sort(function(a,b){
+      var va,vb;
+      if(k==="name"){va=a.name.toLowerCase();vb=b.name.toLowerCase();}
+      else{va=a[k];vb=b[k];}
+      if(va<vb)return -1*dir;if(va>vb)return 1*dir;return 0;
+    });
+    return d;
+  }
+
+  // ─── RENDER ───
+  function scoreClass(s){return s>=90?"high":s>=80?"mid":"low";}
+  function badgeClass(l){return l==="Open"?"open":l==="Closed"?"closed":"hybrid";}
+
+  function render(){
+    var filtered=getFiltered();
+    var totalPages=Math.max(1,Math.ceil(filtered.length/PER_PAGE));
+    if(state.page>totalPages)state.page=totalPages;
+    var start=(state.page-1)*PER_PAGE;
+    var pageData=filtered.slice(start,start+PER_PAGE);
+
+    if(filtered.length===0){
+      tbody.innerHTML="";
+      noResults.style.display="block";
+    }else{
+      noResults.style.display="none";
+      var html="";
+      pageData.forEach(function(r){
+        var sc=scoreClass(r.score);
+        var bc=badgeClass(r.license);
+        var statusBadge=r.status==="Neu"?'<span class="badge new">'+r.status+'</span>':
+          r.status==="Beta"?'<span class="badge closed">'+r.status+'</span>':
+          '<span class="badge open">'+r.status+'</span>';
+        html+='<tr>'+
+          '<td><span class="model-name">'+r.name+'<small>'+r.tag+'</small></span></td>'+
+          '<td class="mono">'+r.params+'B</td>'+
+          '<td><span class="badge '+bc+'">'+r.license+'</span></td>'+
+          '<td><span class="tag">'+r.arch+'</span></td>'+
+          '<td class="mono">'+r.latency.toFixed(1)+'</td>'+
+          '<td class="mono">'+r.throughput.toLocaleString()+'</td>'+
+          '<td><div class="score-bar"><div class="score-bar-track"><div class="score-bar-fill '+sc+'" style="width:'+r.score+'%"></div></div><span class="score-num">'+r.score.toFixed(1)+'</span></div></td>'+
+          '<td>'+statusBadge+'</td>'+
+        '</tr>';
+      });
+      tbody.innerHTML=html;
+    }
+
+    // info
+    var showing=filtered.length===0?"0":(start+1)+"–"+Math.min(start+PER_PAGE,filtered.length)+" von "+filtered.length;
+    tableInfo.textContent="Zeigt "+showing+" Modelle · Seite "+state.page+"/"+totalPages;
+
+    // pagination
+    var phtml="";
+    phtml+='<button '+(state.page<=1?"disabled":"")+' onclick="LB.page(1)">«</button>';
+    phtml+='<button '+(state.page<=1?"disabled":"")+' onclick="LB.page('+(state.page-1)+')">‹</button>';
+    for(var i=1;i<=totalPages;i++){
+      if(totalPages>7&&i>2&&i<totalPages-1&&Math.abs(i-state.page)>1){
+        if(i===3||i===totalPages-2)phtml+='<button disabled>…</button>';
+        continue;
+      }
+      phtml+='<button class="'+(i===state.page?"active":"")+'" onclick="LB.page('+i+')">'+i+'</button>';
+    }
+    phtml+='<button '+(state.page>=totalPages?"disabled":"")+' onclick="LB.page('+(state.page+1)+')">›</button>';
+    phtml+='<button '+(state.page>=totalPages?"disabled":"")+' onclick="LB.page('+totalPages+')">»</button>';
+    pagination.innerHTML=phtml;
+
+    // header sort indicators
+    headers.forEach(function(th){
+      var key=th.getAttribute("data-key");
+      th.classList.remove("sorted","asc","desc");
+      if(key===state.sortKey){
+        th.classList.add("sorted",state.sortDir);
+      }
+    });
+  }
+
+  // expose
+  window.LB={
+    page:function(p){state.page=p;render();document.getElementById("benchmarks").scrollIntoView({behavior:"smooth",block:"start"});}
+  };
+
+  // ─── EVENTS ───
+  searchInput.addEventListener("input",function(){state.search=this.value;state.page=1;render();});
+  licenseFilter.addEventListener("change",function(){state.license=this.value;state.page=1;render();});
+  archFilter.addEventListener("change",function(){state.arch=this.value;state.page=1;render();});
+  sortSelect.addEventListener("change",function(){
+    var parts=this.value.split("-");
+    state.sortKey=parts[0];state.sortDir=parts[1];state.page=1;render();
+  });
+
+  headers.forEach(function(th){
+    th.addEventListener("click",function(){
+      var key=this.getAttribute("data-key");
+      if(state.sortKey===key){
+        state.sortDir=state.sortDir==="asc"?"desc":"asc";
+      }else{
+        state.sortKey=key;
+        state.sortDir=key==="name"?"asc":"desc";
+      }
+      // sync sortSelect
+      var val=state.sortKey+"-"+state.sortDir;
+      var opts=sortSelect.options;
+      for(var i=0;i<opts.length;i++){if(opts[i].value===val)sortSelect.selectedIndex=i;}
+      state.page=1;
+      render();
+    });
+  });
+
+  // ─── INIT ───
+  render();
+})();
+</script>
+</body>
+</html>

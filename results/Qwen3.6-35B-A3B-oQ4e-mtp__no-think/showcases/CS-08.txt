@@ -1,0 +1,9 @@
+Wir stellen heute das neue lokale Benchmarking-Portal für Large Language Models (LLMs) vor. Dieses Tool wurde entwickelt, um die Leistungsfähigkeit von Modellen unter kontrollierten, reproduzierbaren Bedingungen objiv zu messen. Im Gegensatz zu proprietären, cloudbasierten Lösungen liegt der Fokus auf Transparenz, Datenschutz und lokaler Ausführung.
+
+Das System unterstützt eine Vielzahl gängiger Architekturen, darunter Llama, Mistral und Qwen. Die Evaluierungsmetriken umfassen Latenz, Durchsatz, Token-Genauigkeit sowie Ressourcenverbrauch (CPU, GPU, RAM). Alle Benchmarks sind open-source und vollständig dokumentiert, sodass Entwickler ihre eigenen Test-Suiten integrieren oder bestehende Ergebnisse validieren können.
+
+Ein zentrales Merkmal ist die Isolation der Testumgebung. Keine Daten verlassen den lokalen Rechner, was die Einhaltung strenger Compliance-Richtlinien in sensiblen Umgebungen gewährleistet. Die Ausgabe erfolgt in strukturierten JSON-Formaten, die sich nahtlos in CI/CD-Pipelines und Monitoring-Tools einfügen lassen.
+
+Ziel ist es, eine verlässliche Grundlage für die Modellauswahl zu schaffen. Statt auf Marketingversprechen zu vertrauen, basieren Entscheidungen auf harten Leistungsdaten. Das Portal bietet zudem Vergleichsfunktionen, um Hardware-Engpässe frühzeitig zu identifizieren und die Effizienz verschiedener Quantisierungsmethoden zu bewerten.
+
+Die Software ist ab sofort unter unserer GitHub-Repository verfügbar. Dokumentation und Installationsanleitungen finden Sie im Wiki. Wir freuen uns auf Feedback und Contributions aus der Community, um die Testabdeckung kontinuierlich zu erweitern.

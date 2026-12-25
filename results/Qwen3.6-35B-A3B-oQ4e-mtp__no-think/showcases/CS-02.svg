@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="100%" height="100%">
+  <defs>
+    <!-- Hintergrund-Verlauf (Nacht-Himmel) -->
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#050510" />
+      <stop offset="40%" stop-color="#0b0b2a" />
+      <stop offset="100%" stop-color="#1a1a40" />
+    </linearGradient>
+
+    <!-- Hologramm-Verlauf (Cyan zu Transparent) -->
+    <linearGradient id="holoGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#00ffff" stop-opacity="0.8" />
+      <stop offset="50%" stop-color="#0088ff" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#00ffff" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Lichtkegel-Verlauf -->
+    <linearGradient id="beamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00ffff" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#00ffff" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Filter für Lichtscheine (Glow) -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- ================= BACKGROUND LAYER ================= -->
+  <g id="background">
+    <!-- Fenster-Rahmen (Außen) -->
+    <rect x="150" y="50" width="900" height="500" fill="#0a0a12" stroke="#1a1a24" stroke-width="10" />
+    
+    <!-- Nachthimmel -->
+    <rect x="160" y="60" width="880" height="480" fill="url(#skyGrad)" />
+
+    <!-- Sterne -->
+    <g fill="#ffffff" opacity="0.8">
+      <circle cx="200" cy="100" r="1.5" />
+      <circle cx="350" cy="150" r="1" />
+      <circle cx="500" cy="80" r="2" filter="url(#softGlow)" />
+      <circle cx="700" cy="120" r="1.5" />
+      <circle cx="850" cy="90" r="1" />
+      <circle cx="950" cy="200" r="2" />
+      <circle cx="250" cy="250" r="1" />
+      <circle cx="800" cy="300" r="1.5" />
+      <circle cx="400" cy="350" r="1" />
+    </g>
+
+    <!-- Skyline (Hintergrund) -->
+    <path d="M160,540 L160,400 L200,400 L200,350 L240,350 L240,420 L280,420 L280,300 L320,300 L320,380 L360,380 L360,250 L400,250 L400,320 L450,320 L450,450 L500,450 L500,280 L550,280 L550,360 L600,360 L600,220 L650,220 L650,340 L700,340 L700,260 L750,260 L750,400 L800,400 L800,310 L850,310 L850,380 L900,380 L900,290 L940,290 L940,450 L1040,450 L1040,540 Z" fill="#080815" />
+
+    <!-- Skyline (Mittlere Ebene) -->
+    <path d="M160,540 L160,450 L220,450 L220,380 L260,380 L260,480 L300,480 L300,400 L340,400 L340,460 L420,460 L420,350 L460,350 L460,490 L520,490 L520,380 L580,380 L580,440 L640,440 L640,320 L680,320 L680,470 L740,470 L740,390 L780,390 L780,450 L860,450 L860,360 L900,360 L900,480 L960,480 L960,400 L1040,400 L1040,540 Z" fill="#0c0c1e" />
+
+    <!-- Fenster-Scheibenreflexionen (Leicht) -->
+    <path d="M160,60 L500,60 L300,540 L160,540 Z" fill="#ffffff" opacity="0.02" />
+    <path d="M550,60 L1040,60 L840,540 L550,540 Z" fill="#ffffff" opacity="0.01" />
+  </g>
+
+  <!-- ================= MIDGROUND LAYER (Room & Desk) ================= -->
+  <g id="midground">
+    <!-- Raum-Wände -->
+    <rect x="0" y="0" width="1200" height="750" fill="#0d0d14" />
+    
+    <!-- Tisch-Oberfläche -->
+    <polygon points="0,550 1200,550 1200,750 0,750" fill="#15151e" />
+    <!-- Tisch-Kante -->
+    <rect x="0" y="550" width="1200" height="15" fill="#0a0a0f" />
+
+    <!-- Linker Monitor -->
+    <g transform="translate(100, 350)">
+      <!-- Ständer -->
+      <rect x="100" y="150" width="20" height="50" fill="#222" />
+      <rect x="60" y="200" width="100" height="10" fill="#333" rx="2" />
+      <!-- Bildschirm -->
+      <rect x="0" y="0" width="200" height="150" fill="#000" stroke="#444" stroke-width="4" rx="5" />
+      <!-- Display Content (Code/Data) -->
+      <rect x="10" y="10" width="180" height="130" fill="#051015" />
+      <g stroke="#00ffaa" stroke-width="1" opacity="0.6">
+        <line x1="20" y1="30" x2="100" y2="30" />
+        <line x1="20" y1="45" x2="140" y2="45" />
+        <line x1="20" y1="60" x2="80" y2="60" />
+        <line x1="20" y1="75" x2="160" y2="75" />
+        <line x1="20" y1="90" x2="120" y2="90" />
+        <line x1="20" y1="105" x2="150" y2="105" />
+        <line x1="20" y1="120" x2="90" y2="120" />
+      </g>
+    </g>
+
+    <!-- Rechter Monitor -->
+    <g transform="translate(850, 320)">
+      <!-- Ständer -->
+      <rect x="100" y="180" width="20" height="50" fill="#222" />
+      <rect x="60" y="230" width="100" height="10" fill="#333" rx="2" />
+      <!-- Bildschirm -->
+      <rect x="0" y="0" width="220" height="180" fill="#000" stroke="#444" stroke-width="4" rx="5" />
+      <!-- Display Content (Visuals) -->
+      <rect x="10" y="10" width="200" height="160" fill="#020510" />
+      <circle cx="110" cy="90" r="40" fill="none" stroke="#00aaff" stroke-width="2" stroke-dasharray="5,5" />
+      <circle cx="110" cy="90" r="25" fill="none" stroke="#00aaff" stroke-width="1" />
+      <path d="M10,90 L210,90 M110,10 L110,170" stroke="#00aaff" stroke-width="1" opacity="0.3" />
+    </g>
+
+    <!-- Zentrale Workstation Basis -->
+    <g transform="translate(450, 480)">
+      <!-- Basisplatte -->
+      <rect x="0" y="0" width="300" height="70" fill="#1a1a24" rx="5" />
+      <rect x="10" y="10" width="280" height="50" fill="#111" />
+      <!-- Server-Lichter -->
+      <circle cx="30" cy="35" r="3" fill="#00ff00" filter="url(#softGlow)" />
+      <circle cx="50" cy="35" r="3" fill="#00ff00" filter="url(#softGlow)" />
+      <circle cx="70" cy="35" r="3" fill="#ffaa00" />
+      <rect x="100" y="25" width="100" height="20" fill="#000" stroke="#333" />
+      <line x1="110" y1="35" x2="190" y2="35" stroke="#00ffff" stroke-width="2" stroke-dasharray="4,2" />
+    </g>
+  </g>
+
+  <!-- ================= FOREGROUND LAYER (Robot & Hologram) ================= -->
+  <g id="foreground">
+    
+    <!-- Kabelverbindungen (Hinter dem Roboter) -->
+    <path d="M450,550 Q350,600 250,550" fill="none" stroke="#222" stroke-width="4" />
+    <path d="M750,550 Q850,620 950,550" fill="none" stroke="#222" stroke-width="4" />
+    <path d="M500,550 Q550,650 600,550" fill="none" stroke="#111" stroke-width="3" />
+
+    <!-- Der Autonome Labor-Roboter -->
+    <g transform="translate(550, 380)">
+      <!-- Roboter-Arm (Gelenkt) -->
+      <!-- Basis-Arm -->
+      <path d="M50,170 L-20,100 L-80,120" fill="none" stroke="#333" stroke-width="12" stroke-linejoin="round" />
+      <!-- Unterarm -->
+      <path d="M-80,120 L-40,40 L-100,10" fill="none" stroke="#444" stroke-width="10" stroke-linejoin="round" />
+      <!-- Gelenke -->
+      <circle cx="-20" cy="100" r="8" fill="#222" stroke="#555" />
+      <circle cx="-80" cy="120" r="8" fill="#222" stroke="#555" />
+      <circle cx="-40" cy="40" r="6" fill="#222" stroke="#555" />
+      
+      <!-- Roboter-Kopf / Sensor-Kopf -->
+      <g transform="translate(-100, 10)">
+        <path d="M-15,0 L15,0 L10,25 L-10,25 Z" fill="#2a2a35" />
+        <circle cx="0" cy="10" r="4" fill="#ff0055" filter="url(#softGlow)" />
+        <path d="M-20,5 L20,5" stroke="#555" stroke-width="2" />
+      </g>
+
+      <!-- Roboter-Basis (Unten) -->
+      <path d="M40,170 L60,170 L70,200 L30,200 Z" fill="#222" />
+      <rect x="20" y="200" width="60" height="20" fill="#111" rx="2" />
+    </g>
+
+    <!-- Holografischer Rechenkern (Schwebend über dem Tisch) -->
+    <g transform="translate(600, 250)">
+      <!-- Lichtkegel nach unten -->
+      <polygon points="-40,150 40,150 100,0 -100,0" fill="url(#beamGrad)" />
+      
+      <!-- Hologramm-Kern (Wireframe Sphere) -->
+      <g stroke="#00ffff" stroke-width="1.5" fill="none" filter="url(#glow)">
+        <!-- Äußerer Kreis -->
+        <circle cx="0" cy="0" r="60" />
+        <!-- Äquator -->
+        <ellipse cx="0" cy="0" rx="60" ry="20" />
+        <!-- Meridian 1 -->
+        <ellipse cx="0" cy="0" rx="20" ry="60" />
+        <!-- Meridian 2 -->
+        <ellipse cx="0" cy="0" rx="40" ry="60" />
+        <!-- Horizontale Ringe -->
+        <ellipse cx="0" cy="-30" rx="52" ry="15" />
+        <ellipse cx="0" cy="30" rx="52" ry="15" />
+      </g>
+
+      <!-- Datenpartikel (Schwebende Punkte) -->
+      <g fill="#00ffff" filter="url(#softGlow)">
+        <circle cx="-70" cy="-40" r="2" />
+        <circle cx="80" cy="20" r="1.5" />
+        <circle cx="-30" cy="80" r="2" />
+        <circle cx="50" cy="-70" r="1" />
+        <circle cx="0" cy="-90" r="2" />
+        <circle cx="-80" cy="50" r="1.5" />
+      </g>
+
+      <!-- Datenströme (Linien zum Roboter) -->
+      <path d="M0,60 Q-50,100 -50,150" fill="none" stroke="#00ffff" stroke-width="1" stroke-dasharray="4,4" opacity="0.6" />
+      <path d="M0,60 Q50,100 50,150" fill="none" stroke="#00ffff" stroke-width="1" stroke-dasharray="2,4" opacity="0.6" />
+    </g>
+
+    <!-- Kleine Details auf dem Tisch -->
+    <!-- Kaffeetasse -->
+    <g transform="translate(380, 520)">
+      <path d="M0,0 L20,0 L15,30 L5,30 Z" fill="#ddd" />
+      <path d="M20,5 C30,5 30,20 20,20" fill="none" stroke="#ddd" stroke-width="3" />
+      <!-- Dampf -->
+      <path d="M5,-5 Q10,-15 5,-25" fill="none" stroke="#fff" stroke-width="1" opacity="0.4" />
+      <path d="M15,-2 Q20,-12 15,-22" fill="none" stroke="#fff" stroke-width="1" opacity="0.4" />
+    </g>
+
+    <!-- Werkzeug / Schraubenzieher -->
+    <g transform="translate(750, 540) rotate(15)">
+      <rect x="0" y="0" width="40" height="6" fill="#888" />
+      <rect x="40" y="-2" width="15" height="10" fill="#333" />
+    </g>
+
+  </g>
+
+  <!-- ================= LIGHTING & ATMOSPHERE ================= -->
+  <g id="lighting">
+    <!-- Hologramm-Lichtreflex auf dem Tisch -->
+    <ellipse cx="600" cy="550" rx="120" ry="20" fill="#00ffff" opacity="0.1" filter="url(#glow)" />
+    
+    <!-- Monitor-Lichtreflexe -->
+    <rect x="100" y="550" width="200" height="10" fill="#00ffaa" opacity="0.05" />
+    <rect x="850" y="550" width="220" height="10" fill="#00aaff" opacity="0.05" />
+
+    <!-- Vignette (Abdunklung der Ecken) -->
+    <rect x="0" y="0" width="1200" height="750" fill="none" stroke="#000" stroke-width="100" opacity="0.6" />
+  </g>
+
+</svg>

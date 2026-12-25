@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Bubble Scatter Diagram</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  svg { background: #ffffff; }
+  .tip {
+    position: absolute;
+    background: rgba(0,0,0,0.9);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    visibility: hidden;
+  }
+</style>
+</head>
+<body>
+<div class="tip" id="tip"></div>
+<script>
+(function(){
+  const data = [
+    {model:"A", tok_s:111, ram:22, score:90.7},
+    {model:"B", tok_s:118, ram:34, score:90.8},
+    {model:"C", tok_s:68,  ram:74, score:93.3},
+    {model:"D", tok_s:15,  ram:21, score:94.3}
+  ];
+
+  // Pareto optimum: high score, low tok_s, low ram
+  const pareto = new Set();
+  for(let i=0;i<data.length;i++){
+    let dom = false;
+    for(let j=0;j<data.length;j++){
+      if(i===j) continue;
+      const a=data[i], b=data[j];
+      if(b.score>=a.score && b.tok_s<=a.tok_s && b.ram<=a.ram &&
+        (b.score>a.score || b.tok_s<a.tok_s || b.ram<a.ram)){ dom=true; break; }
+    }
+    if(!dom) pareto.add(data[i].model);
+  }
+
+  const W=720, H=520, M={t:50,r:30,b:60,l:70};
+  const iW=W-M.l-M.r, iH=H-M.t-M.b;
+  const xMin=0, xMax=130;
+  const yMin=89, yMax=96;
+
+  const sx = x => M.l + (x-xMin)/(xMax-xMin)*iW;
+  const sy = y => M.t + iH - (y-yMin)/(yMax-yMin)*iH;
+  const r  = ram => 8 + Math.sqrt(ram)*1.6;
+
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  svg += `<rect width="${W}" height="${H}" fill="#ffffff"/>`;
+
+  // grid & axes
+  svg += `<line x1="${M.l}" y1="${M.t}" x2="${M.l}" y2="${H-M.b}" stroke="#cccccc" stroke-width="1"/>`;
+  svg += `<line x1="${M.l}" y1="${H-M.b}" x2="${W-M.r}" y2="${H-M.b}" stroke="#cccccc" stroke-width="1"/>`;
+
+  const xTicks=[0,25,50,75,100,125];
+  xTicks.forEach(x=>{
+    svg += `<line x1="${sx(x)}" y1="${M.t}" x2="${sx(x)}" y2="${H-M.b}" stroke="#eeeeee" stroke-width="1"/>`;
+    svg += `<text x="${sx(x)}" y="${H-M.b+18}" font-size="12" fill="#555555" text-anchor="middle">${x}</text>`;
+  });
+  const yTicks=[89,90,91,92,93,94,95,96];
+  yTicks.forEach(y=>{
+    svg += `<line x1="${M.l}" y1="${sy(y)}" x2="${W-M.r}" y2="${sy(y)}" stroke="#eeeeee" stroke-width="1"/>`;
+    svg += `<text x="${M.l-10}" y="${sy(y)+4}" font-size="12" fill="#555555" text-anchor="end">${y.toFixed(1)}</text>`;
+  });
+
+  svg += `<text x="${M.l+iW/2}" y="${H-15}" font-size="14" fill="#333333" text-anchor="middle">Tokens/sec (tok_s)</text>`;
+  svg += `<text x="18" y="${M.t+iH/2}" font-size="14" fill="#333333" text-anchor="middle" transform="rotate(-90 18 ${M.t+iH/2})">Score</text>`;
+
+  // pareto highlight lines
+  pareto.forEach(m=>{
+    const d=data.find(x=>x.model===m);
+    svg += `<line x1="${sx(d.tok_s)}" y1="${sy(d.score)}" x2="${sx(d.tok_s)}" y2="${H-M.b}" stroke="#ff8800" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.6"/>`;
+    svg += `<line x1="${M.l}" y1="${sy(d.score)}" x2="${sx(d.tok_s)}" y2="${sy(d.score)}" stroke="#ff8800" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.6"/>`;
+  });
+
+  // bubbles
+  data.forEach(d=>{
+    const isP = pareto.has(d.model);
+    const rad = r(d.ram);
+    const fill = isP ? "#ff8800" : "#3aa8d8";
+    const op = isP ? "1" : "0.75";
+    svg += `<circle cx="${sx(d.tok_s)}" cy="${sy(d.score)}" r="${rad}" fill="${fill}" fill-opacity="${op}" stroke="#ffffff" stroke-width="2" data-model="${d.model}" data-tok="${d.tok_s}" data-ram="${d.ram}" data-score="${d.score}"/>`;
+    svg += `<text x="${sx(d.tok_s)}" y="${sy(d.score)-rad-6}" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">${d.model}</text>`;
+  });
+
+  svg += `</svg>`;
+  document.querySelector('body').innerHTML = svg + document.querySelector('.tip').outerHTML || document.querySelector('.tip').outerHTML;
+
+  const tip = document.getElementById('tip');
+  const circles = document.querySelectorAll('circle');
+  circles.forEach(c=>{
+    c.addEventListener('mousemove', e=>{
+      const m=c.getAttribute('data-model'), tok=c.getAttribute('data-tok'), ram=c.getAttribute('data-ram'), sc=c.getAttribute('data-score');
+      tip.innerHTML = `<b>Model ${m}</b><br>tok_s: ${tok}<br>RAM: ${ram}GB<br>Score: ${sc}`;
+      tip.style.visibility='visible';
+      tip.style.left = (e.pageX+12)+'px';
+      tip.style.top  = (e.pageY+12)+'px';
+      c.setAttribute('stroke-width','4');
+    });
+    c.addEventListener('mouseleave', ()=>{
+      tip.style.visibility='hidden';
+      c.setAttribute('stroke-width','2');
+    });
+  });
+})();
+</script>
+</body>
+</html>

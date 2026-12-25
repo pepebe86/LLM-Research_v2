@@ -1,0 +1,5 @@
+Refactor the `billing` package as follows:
+1. Add a frozen dataclass `InvoiceItem(sku: str, qty: int, unit_price: float, currency: str = "EUR")` in `billing/models.py` and re-export it from `billing/__init__.py`.
+2. Update `format_invoice_line` so it accepts EITHER an `InvoiceItem` as the first argument OR the legacy `(sku, qty, unit_price, currency="EUR")` positional/keyword form. Format output as `"{sku}: {qty} x {unit_price:.2f} = {total:.2f} {currency}"`.
+3. Update `billing/export_csv.py` (`render_csv`) and `billing/export_md.py` (`render_markdown`) so each accepts lists of `InvoiceItem` OR legacy 3-tuples `(sku, qty, unit_price)`.
+Run `pytest -q` to verify your changes. Do not modify files outside this repository.

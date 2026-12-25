@@ -1,0 +1,440 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#05051a"/>
+      <stop offset="55%" stop-color="#0c1530"/>
+      <stop offset="100%" stop-color="#162040"/>
+    </linearGradient>
+    <radialGradient id="holoGlow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#00ffee" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#0088cc" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#003355" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="screenGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00ccff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#00ccff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lampGlow" cx="50%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="#ffcc66" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#ffcc66" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#aaccff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="deskGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a3828"/>
+      <stop offset="100%" stop-color="#2a1a0e"/>
+    </linearGradient>
+    <linearGradient id="beamGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#00ffee" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#00ffee" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#12121f"/>
+    </linearGradient>
+    <linearGradient id="robotBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a3a4a"/>
+      <stop offset="100%" stop-color="#1a1a28"/>
+    </linearGradient>
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6"/>
+    </filter>
+    <filter id="tinyGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2"/>
+    </filter>
+  </defs>
+
+  <!-- ===== LAYER: BACKGROUND — Room Walls & Ceiling ===== -->
+  <g id="layer-background">
+    <rect x="0" y="0" width="1200" height="750" fill="#111120"/>
+    <rect x="0" y="0" width="1200" height="530" fill="url(#wallGrad)"/>
+    <!-- Ceiling edge -->
+    <rect x="0" y="0" width="1200" height="18" fill="#0d0d1a"/>
+    <!-- Left wall panel lines -->
+    <line x1="0" y1="180" x2="170" y2="180" stroke="#1e1e32" stroke-width="1"/>
+    <line x1="0" y1="360" x2="170" y2="360" stroke="#1e1e32" stroke-width="1"/>
+    <!-- Right wall panel lines -->
+    <line x1="1030" y1="180" x2="1200" y2="180" stroke="#1e1e32" stroke-width="1"/>
+    <line x1="1030" y1="360" x2="1200" y2="360" stroke="#1e1e32" stroke-width="1"/>
+    <!-- Floor -->
+    <rect x="0" y="530" width="1200" height="220" fill="#161625"/>
+    <!-- Floor reflection strip -->
+    <rect x="0" y="530" width="1200" height="3" fill="#1e1e30"/>
+  </g>
+
+  <!-- ===== LAYER: WINDOW — Night Sky & Cityscape ===== -->
+  <g id="layer-window">
+    <!-- Window opening -->
+    <rect x="185" y="55" width="830" height="385" rx="2" fill="url(#skyGrad)"/>
+
+    <!-- Stars -->
+    <circle cx="230" cy="90" r="1.5" fill="#ffffff" opacity="0.9"/>
+    <circle cx="310" cy="130" r="1" fill="#ddeeff" opacity="0.7"/>
+    <circle cx="420" cy="75" r="1.8" fill="#ffffff" opacity="0.8"/>
+    <circle cx="500" cy="115" r="1" fill="#ccddff" opacity="0.6"/>
+    <circle cx="580" cy="85" r="1.3" fill="#ffffff" opacity="0.85"/>
+    <circle cx="670" cy="140" r="1" fill="#ddeeff" opacity="0.65"/>
+    <circle cx="750" cy="70" r="1.6" fill="#ffffff" opacity="0.9"/>
+    <circle cx="830" cy="105" r="1.2" fill="#ccddff" opacity="0.7"/>
+    <circle cx="920" cy="80" r="1.4" fill="#ffffff" opacity="0.8"/>
+    <circle cx="980" cy="130" r="1" fill="#ddeeff" opacity="0.6"/>
+    <circle cx="260" cy="170" r="1" fill="#ffffff" opacity="0.5"/>
+    <circle cx="450" cy="160" r="0.8" fill="#ddeeff" opacity="0.5"/>
+    <circle cx="700" cy="175" r="1.1" fill="#ffffff" opacity="0.55"/>
+    <circle cx="870" cy="155" r="0.9" fill="#ccddff" opacity="0.5"/>
+    <circle cx="350" cy="100" r="1.2" fill="#ffffff" opacity="0.75"/>
+    <circle cx="620" cy="55" r="1" fill="#ddeeff" opacity="0.7"/>
+    <circle cx="790" cy="145" r="0.8" fill="#ffffff" opacity="0.6"/>
+    <!-- Bright star with glow -->
+    <circle cx="520" cy="95" r="6" fill="url(#starGlow)" opacity="0.6"/>
+    <circle cx="520" cy="95" r="2" fill="#ffffff" opacity="1"/>
+    <!-- Moon -->
+    <circle cx="880" cy="110" r="22" fill="#e8e0d0" opacity="0.9"/>
+    <circle cx="892" cy="104" r="18" fill="#0c1530"/>
+    <circle cx="880" cy="110" r="22" fill="none" stroke="#f0e8d8" stroke-width="0.5" opacity="0.3"/>
+
+    <!-- City skyline buildings -->
+    <rect x="200" y="310" width="45" height="130" fill="#0a0f1e"/>
+    <rect x="255" y="280" width="35" height="160" fill="#0d1225"/>
+    <rect x="300" y="320" width="55" height="120" fill="#0a0f1e"/>
+    <rect x="365" y="260" width="30" height="180" fill="#0e1428"/>
+    <rect x="405" y="300" width="50" height="140" fill="#0a0f1e"/>
+    <rect x="465" y="240" width="25" height="200" fill="#0d1225"/>
+    <!-- Tall tower with antenna -->
+    <rect x="465" y="240" width="25" height="200" fill="#0d1225"/>
+    <line x1="477" y1="240" x2="477" y2="200" stroke="#1a2040" stroke-width="2"/>
+    <circle cx="477" cy="198" r="3" fill="#ff3333" opacity="0.8"/>
+    <circle cx="477" cy="198" r="6" fill="#ff3333" opacity="0.2" filter="url(#tinyGlow)"/>
+
+    <rect x="500" y="290" width="60" height="150" fill="#0a0f1e"/>
+    <rect x="570" y="270" width="40" height="170" fill="#0d1225"/>
+    <rect x="620" y="310" width="55" height="130" fill="#0a0f1e"/>
+    <rect x="685" y="250" width="30" height="190" fill="#0e1428"/>
+    <rect x="725" y="295" width="50" height="145" fill="#0a0f1e"/>
+    <rect x="785" y="275" width="35" height="165" fill="#0d1225"/>
+    <rect x="830" y="310" width="60" height="130" fill="#0a0f1e"/>
+    <rect x="900" y="285" width="40" height="155" fill="#0d1225"/>
+    <rect x="950" y="320" width="55" height="120" fill="#0a0f1e"/>
+
+    <!-- Building windows (lit) -->
+    <rect x="210" y="320" width="5" height="5" fill="#ffcc44" opacity="0.6"/>
+    <rect x="225" y="340" width="5" height="5" fill="#4488ff" opacity="0.5"/>
+    <rect x="210" y="360" width="5" height="5" fill="#ffcc44" opacity="0.4"/>
+    <rect x="270" y="295" width="4" height="4" fill="#4488ff" opacity="0.6"/>
+    <rect x="280" y="320" width="4" height="4" fill="#ffcc44" opacity="0.5"/>
+    <rect x="270" y="350" width="4" height="4" fill="#ffcc44" opacity="0.4"/>
+    <rect x="375" y="275" width="4" height="4" fill="#4488ff" opacity="0.5"/>
+    <rect x="380" y="300" width="4" height="4" fill="#ffcc44" opacity="0.6"/>
+    <rect x="472" y="260" width="4" height="4" fill="#ff3333" opacity="0.7"/>
+    <rect x="472" y="280" width="4" height="4" fill="#4488ff" opacity="0.5"/>
+    <rect x="515" y="305" width="5" height="5" fill="#ffcc44" opacity="0.5"/>
+    <rect x="535" y="330" width="5" height="5" fill="#4488ff" opacity="0.4"/>
+    <rect x="580" y="285" width="4" height="4" fill="#ffcc44" opacity="0.6"/>
+    <rect x="590" y="310" width="4" height="4" fill="#4488ff" opacity="0.5"/>
+    <rect x="695" y="265" width="4" height="4" fill="#4488ff" opacity="0.6"/>
+    <rect x="695" y="290" width="4" height="4" fill="#ffcc44" opacity="0.5"/>
+    <rect x="735" y="310" width="5" height="5" fill="#ffcc44" opacity="0.4"/>
+    <rect x="755" y="335" width="5" height="5" fill="#4488ff" opacity="0.5"/>
+    <rect x="795" y="290" width="4" height="4" fill="#ffcc44" opacity="0.5"/>
+    <rect x="845" y="325" width="5" height="5" fill="#4488ff" opacity="0.5"/>
+    <rect x="870" y="350" width="5" height="5" fill="#ffcc44" opacity="0.4"/>
+    <rect x="910" y="300" width="4" height="4" fill="#ffcc44" opacity="0.6"/>
+    <rect x="965" y="335" width="5" height="5" fill="#4488ff" opacity="0.4"/>
+
+    <!-- Window frame -->
+    <rect x="178" y="48" width="844" height="398" rx="3" fill="none" stroke="#2a2a40" stroke-width="10"/>
+    <!-- Window cross bars -->
+    <line x1="600" y1="55" x2="600" y2="435" stroke="#2a2a40" stroke-width="6"/>
+    <line x1="185" y1="248" x2="1015" y2="248" stroke="#2a2a40" stroke-width="6"/>
+    <!-- Window sill -->
+    <rect x="168" y="440" width="864" height="16" rx="2" fill="#222238"/>
+    <rect x="168" y="440" width="864" height="3" fill="#2e2e48"/>
+  </g>
+
+  <!-- ===== LAYER: MIDGROUND — Desk, Equipment, Robot ===== -->
+  <g id="layer-midground">
+    <!-- Desk surface -->
+    <polygon points="80,470 1120,470 1150,490 50,490" fill="url(#deskGrad)"/>
+    <!-- Desk front face -->
+    <polygon points="50,490 1150,490 1150,530 50,530" fill="#221508"/>
+    <!-- Desk edge highlight -->
+    <line x1="50" y1="490" x2="1150" y2="490" stroke="#5a4830" stroke-width="1.5"/>
+    <!-- Desk legs -->
+    <rect x="100" y="530" width="18" height="120" fill="#1e1206"/>
+    <rect x="1082" y="530" width="18" height="120" fill="#1e1206"/>
+    <!-- Desk cross bar -->
+    <rect x="100" y="600" width="1000" height="8" fill="#1a0e04"/>
+
+    <!-- === Monitor on desk === -->
+    <!-- Monitor stand base -->
+    <ellipse cx="420" cy="468" rx="40" ry="6" fill="#1a1a28"/>
+    <!-- Monitor stand neck -->
+    <rect x="414" y="410" width="12" height="58" fill="#222238"/>
+    <!-- Monitor body -->
+    <rect x="330" y="310" width="180" height="105" rx="4" fill="#1a1a28"/>
+    <!-- Monitor screen -->
+    <rect x="338" y="316" width="164" height="88" rx="2" fill="#0a1520"/>
+    <!-- Screen content — code lines -->
+    <line x1="348" y1="330" x2="400" y2="330" stroke="#00cc88" stroke-width="1.5" opacity="0.8"/>
+    <line x1="348" y1="340" x2="430" y2="340" stroke="#4488ff" stroke-width="1.5" opacity="0.7"/>
+    <line x1="358" y1="350" x2="410" y2="350" stroke="#ff8844" stroke-width="1.5" opacity="0.6"/>
+    <line x1="358" y1="360" x2="445" y2="360" stroke="#00cc88" stroke-width="1.5" opacity="0.7"/>
+    <line x1="348" y1="370" x2="395" y2="370" stroke="#cc44ff" stroke-width="1.5" opacity="0.6"/>
+    <line x1="358" y1="380" x2="440" y2="380" stroke="#4488ff" stroke-width="1.5" opacity="0.7"/>
+    <line x1="348" y1="390" x2="420" y2="390" stroke="#00cc88" stroke-width="1.5" opacity="0.5"/>
+    <!-- Screen glow on desk -->
+    <ellipse cx="420" cy="472" rx="80" ry="10" fill="#00cc88" opacity="0.04"/>
+
+    <!-- === Keyboard === -->
+    <polygon points="350,462 490,462 495,478 345,478" fill="#1a1a28"/>
+    <!-- Key rows -->
+    <g opacity="0.5">
+      <rect x="355" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="364" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="373" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="382" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="391" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="400" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="409" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="418" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="427" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="436" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="445" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="454" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="463" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="472" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="481" y="464" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="358" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="367" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="376" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="385" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="394" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="403" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="412" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="421" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="430" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="439" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="448" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="457" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="466" y="470" width="6" height="3" rx="0.5" fill="#2a2a3a"/>
+      <rect x="475" y="470" width="10" height="3" rx="0.5" fill="#2a2a3a"/>
+    </g>
+
+    <!-- === Coffee mug === -->
+    <ellipse cx="560" cy="460" rx="14" ry="5" fill="#cc4444"/>
+    <path d="M546,460 L548,445 Q554,440 572,440 Q576,440 574,460" fill="#cc4444"/>
+    <ellipse cx="560" cy="442" rx="13" ry="4" fill="#aa3333"/>
+    <ellipse cx="560" cy="442" rx="10" ry="3" fill="#3a2010"/>
+    <!-- Mug handle -->
+    <path d="M574,448 Q584,448 584,455 Q584,462 574,460" fill="none" stroke="#cc4444" stroke-width="2.5"/>
+    <!-- Steam -->
+    <path d="M555,436 Q553,428 557,420" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.15"/>
+    <path d="M562,434 Q565,425 561,418" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.12"/>
+
+    <!-- === Autonomous Lab Robot === -->
+    <!-- Robot treads / base -->
+    <rect x="640" y="450" width="100" height="18" rx="9" fill="#1a1a28"/>
+    <circle cx="655" cy="459" r="7" fill="#222238" stroke="#333350" stroke-width="1"/>
+    <circle cx="725" cy="459" r="7" fill="#222238" stroke="#333350" stroke-width="1"/>
+    <circle cx="655" cy="459" r="3" fill="#333350"/>
+    <circle cx="725" cy="459" r="3" fill="#333350"/>
+    <!-- Tread detail -->
+    <line x1="648" y1="453" x2="648" y2="465" stroke="#2a2a3e" stroke-width="1"/>
+    <line x1="658" y1="452" x2="658" y2="466" stroke="#2a2a3e" stroke-width="1"/>
+    <line x1="668" y1="452" x2="668" y2="466" stroke="#2a2a3e" stroke-width="1"/>
+    <line x1="678" y1="452" x2="678" y2="466" stroke="#2a2a3e" stroke-width="1"/>
+    <line x1="688" y1="452" x2="688" y2="466" stroke="#2a2a3e" stroke-width="1"/>
+    <line x1="698" y1="452" x2="698" y2="466" stroke="#2a2a3e" stroke-width="1"/>
+    <line x1="708" y1="452" x2="708" y2="466" stroke="#2a2a3e" stroke-width="1"/>
+    <line x1="718" y1="452" x2="718" y2="466" stroke="#2a2a3e" stroke-width="1"/>
+    <line x1="728" y1="453" x2="728" y2="465" stroke="#2a2a3e" stroke-width="1"/>
+
+    <!-- Robot body -->
+    <rect x="655" y="395" width="70" height="58" rx="6" fill="url(#robotBody)"/>
+    <!-- Robot body panel lines -->
+    <line x1="660" y1="415" x2="720" y2="415" stroke="#2a2a3e" stroke-width="0.8"/>
+    <line x1="660" y1="430" x2="720" y2="430" stroke="#2a2a3e" stroke-width="0.8"/>
+    <!-- Robot status LEDs -->
+    <circle cx="668" cy="405" r="2.5" fill="#00ff88" opacity="0.9"/>
+    <circle cx="668" cy="405" r="5" fill="#00ff88" opacity="0.15" filter="url(#tinyGlow)"/>
+    <circle cx="678" cy="405" r="2.5" fill="#ff4444" opacity="0.7"/>
+    <circle cx="688" cy="405" r="2.5" fill="#ffaa00" opacity="0.6"/>
+    <!-- Robot "face" / sensor array -->
+    <rect x="662" y="398" width="56" height="12" rx="3" fill="#0a0a18"/>
+    <!-- Robot eye sensors -->
+    <circle cx="675" cy="404" r="4" fill="#0066aa" opacity="0.8"/>
+    <circle cx="675" cy="404" r="2" fill="#00ccff"/>
+    <circle cx="675" cy="404" r="6" fill="#00ccff" opacity="0.1" filter="url(#tinyGlow)"/>
+    <circle cx="695" cy="404" r="4" fill="#0066aa" opacity="0.8"/>
+    <circle cx="695" cy="404" r="2" fill="#00ccff"/>
+    <circle cx="695" cy="404" r="6" fill="#00ccff" opacity="0.1" filter="url(#tinyGlow)"/>
+    <!-- Robot antenna -->
+    <line x1="700" y1="395" x2="705" y2="375" stroke="#3a3a4a" stroke-width="2"/>
+    <circle cx="705" cy="373" r="3" fill="#ff4444" opacity="0.8"/>
+    <circle cx="705" cy="373" r="6" fill="#ff4444" opacity="0.15" filter="url(#tinyGlow)"/>
+    <!-- Robot arm -->
+    <path d="M725,410 L750,400 L755,415" fill="none" stroke="#3a3a4a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="755" cy="415" r="4" fill="#3a3a4a"/>
+    <circle cx="755" cy="415" r="2" fill="#00ccff" opacity="0.6"/>
+
+    <!-- === Holographic Projection Beam === -->
+    <polygon points="680,395 620,180 740,180" fill="url(#beamGrad)"/>
+
+    <!-- === Holographic AI Core === -->
+    <!-- Outer glow -->
+    <circle cx="680" cy="250" r="65" fill="url(#holoGlow)" opacity="0.5" filter="url(#softGlow)"/>
+    <!-- Hologram rings -->
+    <ellipse cx="680" cy="250" rx="45" ry="12" fill="none" stroke="#00ffee" stroke-width="1" opacity="0.5"/>
+    <ellipse cx="680" cy="250" rx="35" ry="35" fill="none" stroke="#00ffee" stroke-width="0.8" opacity="0.4"/>
+    <ellipse cx="680" cy="250" rx="12" ry="45" fill="none" stroke="#00ffee" stroke-width="0.8" opacity="0.3"/>
+    <!-- Core icosahedron shape -->
+    <polygon points="680,220 698,240 692,265 668,265 662,240" fill="#00ffee" opacity="0.15" stroke="#00ffee" stroke-width="1"/>
+    <polygon points="680,220 698,240 680,250" fill="#00ffee" opacity="0.1"/>
+    <polygon points="680,220 662,240 680,250" fill="#00ffee" opacity="0.1"/>
+    <polygon points="698,240 692,265 680,250" fill="#00ccdd" opacity="0.1"/>
+    <polygon points="662,240 668,265 680,250" fill="#00ccdd" opacity="0.1"/>
+    <polygon points="668,265 692,265 680,250" fill="#00aacc" opacity="0.1"/>
+    <!-- Inner bright core -->
+    <circle cx="680" cy="248" r="8" fill="#00ffee" opacity="0.4"/>
+    <circle cx="680" cy="248" r="4" fill="#ffffff" opacity="0.6"/>
+    <!-- Hologram data particles -->
+    <circle cx="660" cy="230" r="1.5" fill="#00ffee" opacity="0.6"/>
+    <circle cx="700" cy="240" r="1" fill="#00ffee" opacity="0.5"/>
+    <circle cx="670" cy="270" r="1.2" fill="#00ffee" opacity="0.4"/>
+    <circle cx="695" cy="260" r="0.8" fill="#00ffee" opacity="0.5"/>
+    <circle cx="655" cy="255" r="1" fill="#00ffee" opacity="0.3"/>
+    <circle cx="705" cy="225" r="1.3" fill="#00ffee" opacity="0.4"/>
+
+    <!-- === Cables and Data Connections === -->
+    <!-- Cable 1: Monitor to robot -->
+    <path d="M510,430 Q550,445 580,450 Q610,455 640,450" fill="none" stroke="#222240" stroke-width="3" stroke-linecap="round"/>
+    <path d="M510,430 Q550,445 580,450 Q610,455 640,450" fill="none" stroke="#333360" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Cable 2: Desk edge dangling -->
+    <path d="M300,478 Q295,500 290,530 Q285,560 295,580" fill="none" stroke="#222240" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M300,478 Q295,500 290,530 Q285,560 295,580" fill="none" stroke="#333360" stroke-width="1" stroke-linecap="round"/>
+    <!-- Cable 3: Robot to wall -->
+    <path d="M740,440 Q770,445 800,450 Q850,458 900,460 Q950,462 1000,465" fill="none" stroke="#222240" stroke-width="2" stroke-linecap="round"/>
+    <!-- Cable 4: thin data cable -->
+    <path d="M520,425 Q540,430 555,440 Q565,448 560,458" fill="none" stroke="#1a3355" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Cable connector plugs -->
+    <rect x="507" y="427" width="8" height="6" rx="1" fill="#333360"/>
+    <rect x="637" y="447" width="8" height="6" rx="1" fill="#333360"/>
+
+    <!-- === Small equipment on desk === -->
+    <!-- Circuit board -->
+    <rect x="810" y="452" width="40" height="16" rx="1" fill="#0a4422"/>
+    <line x1="815" y1="456" x2="825" y2="456" stroke="#44aa66" stroke-width="0.8"/>
+    <line x1="830" y1="460" x2="845" y2="460" stroke="#44aa66" stroke-width="0.8"/>
+    <line x1="815" y1="463" x2="835" y2="463" stroke="#44aa66" stroke-width="0.8"/>
+    <circle cx="820" cy="458" r="1.5" fill="#ffaa00" opacity="0.6"/>
+    <circle cx="838" cy="455" r="1" fill="#ff4444" opacity="0.5"/>
+    <!-- Chip on board -->
+    <rect x="825" y="457" width="8" height="6" rx="0.5" fill="#1a1a1a"/>
+
+    <!-- Small screwdriver -->
+    <line x1="900" y1="455" x2="940" y2="470" stroke="#888899" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="900" y1="455" x2="895" y2="452" stroke="#ff8844" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Small wrench -->
+    <line x1="950" y1="458" x2="980" y2="468" stroke="#778899" stroke-width="2"/>
+    <circle cx="950" cy="457" r="4" fill="none" stroke="#778899" stroke-width="2"/>
+
+    <!-- === Wall shelf with items === -->
+    <rect x="1040" y="280" width="140" height="6" rx="1" fill="#222238"/>
+    <!-- Shelf bracket -->
+    <polygon points="1050,286 1050,310 1045,310" fill="#1e1e32"/>
+    <polygon points="1170,286 1170,310 1175,310" fill="#1e1e32"/>
+    <!-- Items on shelf: books -->
+    <rect x="1050" y="255" width="10" height="25" rx="1" fill="#4455aa"/>
+    <rect x="1062" y="260" width="8" height="20" rx="1" fill="#aa4455"/>
+    <rect x="1072" y="258" width="12" height="22" rx="1" fill="#44aa55"/>
+    <!-- Small container -->
+    <rect x="1100" y="265" width="18" height="15" rx="2" fill="#334466"/>
+    <ellipse cx="1109" cy="265" rx="9" ry="3" fill="#445577"/>
+    <!-- Small plant -->
+    <rect x="1140" y="268" width="12" height="12" rx="1" fill="#554433"/>
+    <path d="M1146,268 Q1140,255 1146,248 Q1152,255 1146,268" fill="#228844" opacity="0.8"/>
+    <path d="M1146,265 Q1138,258 1142,250" fill="none" stroke="#228844" stroke-width="1" opacity="0.6"/>
+    <path d="M1146,265 Q1154,258 1150,250" fill="none" stroke="#228844" stroke-width="1" opacity="0.6"/>
+  </g>
+
+  <!-- ===== LAYER: FOREGROUND — Desk Lamp, Chair, Details ===== -->
+  <g id="layer-foreground">
+    <!-- Desk lamp -->
+    <!-- Lamp base -->
+    <ellipse cx="160" cy="468" rx="25" ry="6" fill="#2a2a3a"/>
+    <!-- Lamp arm -->
+    <line x1="160" y1="462" x2="145" y2="390" stroke="#3a3a4a" stroke-width="4" stroke-linecap="round"/>
+    <line x1="145" y1="390" x2="185" y2="350" stroke="#3a3a4a" stroke-width="4" stroke-linecap="round"/>
+    <!-- Lamp joint -->
+    <circle cx="145" cy="390" r="4" fill="#4a4a5a"/>
+    <!-- Lamp head -->
+    <path d="M175,345 L200,340 L195,360 L170,358 Z" fill="#3a3a4a"/>
+    <!-- Lamp bulb glow -->
+    <ellipse cx="185" cy="355" rx="8" ry="5" fill="#ffcc66" opacity="0.6"/>
+    <ellipse cx="185" cy="355" rx="20" ry="15" fill="#ffcc66" opacity="0.08" filter="url(#softGlow)"/>
+    <!-- Lamp light cone -->
+    <polygon points="185,358 140,470 240,470" fill="#ffcc66" opacity="0.03"/>
+
+    <!-- Chair back visible -->
+    <rect x="400" y="490" width="120" height="160" rx="8" fill="#1a1a28"/>
+    <rect x="405" y="495" width="110" height="150" rx="6" fill="#222238"/>
+    <!-- Chair cushion detail -->
+    <line x1="415" y1="530" x2="505" y2="530" stroke="#2a2a40" stroke-width="1"/>
+    <line x1="415" y1="570" x2="505" y2="570" stroke="#2a2a40" stroke-width="1"/>
+    <!-- Chair armrest -->
+    <rect x="395" y="520" width="10" height="60" rx="3" fill="#1e1e30"/>
+    <rect x="515" y="520" width="10" height="60" rx="3" fill="#1e1e30"/>
+
+    <!-- Notebook / notepad on desk -->
+    <rect x="850" y="455" width="35" height="14" rx="1" fill="#e8e0d0" opacity="0.8"/>
+    <line x1="855" y1="459" x2="878" y2="459" stroke="#888" stroke-width="0.5" opacity="0.5"/>
+    <line x1="855" y1="462" x2="875" y2="462" stroke="#888" stroke-width="0.5" opacity="0.5"/>
+    <line x1="855" y1="465" x2="870" y2="465" stroke="#888" stroke-width="0.5" opacity="0.5"/>
+
+    <!-- Pen -->
+    <line x1="890" y1="456" x2="910" y2="472" stroke="#2244aa" stroke-width="2" stroke-linecap="round"/>
+    <line x1="890" y1="456" x2="888" y2="454" stroke="#cccccc" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- ===== LAYER: LIGHTING ATMOSPHERE ===== -->
+  <g id="layer-lighting">
+    <!-- Screen ambient glow on wall -->
+    <ellipse cx="420" cy="370" rx="150" ry="100" fill="url(#screenGlow)" opacity="0.5"/>
+
+    <!-- Hologram ambient glow on ceiling -->
+    <ellipse cx="680" cy="180" rx="80" ry="40" fill="#00ffee" opacity="0.04" filter="url(#softGlow)"/>
+
+    <!-- Robot eye glow on desk -->
+    <ellipse cx="680" cy="460" rx="30" ry="8" fill="#00ccff" opacity="0.06"/>
+
+    <!-- Lamp warm pool on desk -->
+    <ellipse cx="185" cy="468" rx="60" ry="12" fill="#ffcc66" opacity="0.06"/>
+
+    <!-- Window light spill on floor -->
+    <polygon points="250,530 950,530 1000,650 200,650" fill="#152040" opacity="0.15"/>
+
+    <!-- Subtle vignette overlay -->
+    <rect x="0" y="0" width="1200" height="750" fill="url(#skyGrad)" opacity="0.08"/>
+
+    <!-- Floating data particles near hologram -->
+    <circle cx="640" cy="200" r="1" fill="#00ffee" opacity="0.3"/>
+    <circle cx="720" cy="210" r="0.8" fill="#00ffee" opacity="0.25"/>
+    <circle cx="660" cy="180" r="1.2" fill="#00ffee" opacity="0.2"/>
+    <circle cx="700" cy="190" r="0.6" fill="#00ffee" opacity="0.35"/>
+    <circle cx="650" cy="300" r="0.8" fill="#00ffee" opacity="0.2"/>
+    <circle cx="710" cy="290" r="1" fill="#00ffee" opacity="0.15"/>
+
+    <!-- Thin scan line on hologram -->
+    <line x1="645" y1="240" x2="715" y2="240" stroke="#00ffee" stroke-width="0.5" opacity="0.4"/>
+    <line x1="650" y1="255" x2="710" y2="255" stroke="#00ffee" stroke-width="0.3" opacity="0.3"/>
+
+    <!-- Small status display on desk (mini screen) -->
+    <rect x="240" y="448" width="50" height="22" rx="2" fill="#0a0a18"/>
+    <rect x="243" y="451" width="44" height="16" rx="1" fill="#0a1a10"/>
+    <!-- Waveform on mini screen -->
+    <polyline points="246,460 252,455 258,462 264,453 270,458 276,454 282,460 285,457" fill="none" stroke="#00cc66" stroke-width="0.8" opacity="0.7"/>
+  </g>
+</svg>

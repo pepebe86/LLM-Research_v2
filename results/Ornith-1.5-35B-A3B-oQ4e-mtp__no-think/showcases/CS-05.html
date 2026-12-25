@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Performance Bubble-Diagramm</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px;
+  }
+  h1 {
+    font-size: clamp(20px, 4vw, 30px);
+    font-weight: 700;
+    margin-bottom: 4px;
+    text-align: center;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle { color: #94a3b8; font-size: 14px; margin-bottom: 20px; text-align: center; }
+  .chart-wrap {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    width: 100%;
+    max-width: 920px;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .axis-line { stroke: #475569; stroke-width: 1.5; }
+  .grid-line { stroke: #334155; stroke-width: 0.6; stroke-dasharray: 4 4; }
+  .tick-label { fill: #94a3b8; font-size: 12px; font-family: inherit; }
+  .axis-title { fill: #cbd5e1; font-size: 14px; font-weight: 600; font-family: inherit; }
+  .bubble { cursor: pointer; transition: filter 0.2s ease; }
+  .bubble-label { fill: #f1f5f9; font-size: 13px; font-weight: 700; pointer-events: none; font-family: inherit; }
+  .bubble-sub { fill: #cbd5e1; font-size: 10px; pointer-events: none; font-family: inherit; }
+  .pareto-ring { fill: none; stroke: #fbbf24; stroke-width: 3; opacity: 0.9; }
+  #tooltip {
+    position: fixed; pointer-events: none; background: rgba(15, 23, 42, 0.97);
+    border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 10px; padding: 12px 15px;
+    color: #e2e8f0; font-size: 13px; line-height: 1.7; opacity: 0; transition: opacity 0.12s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 100; max-width: 240px;
+  }
+  #tooltip .tt-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; color: #38bdf8; }
+  #tooltip .tt-badge {
+    display: inline-block; background: #fbbf24; color: #1e293b; font-size: 10px;
+    font-weight: 700; padding: 1px 7px; border-radius: 20px; margin-left: 6px; vertical-align: middle;
+  }
+  #tooltip .tt-row { display: flex; justify-content: space-between; gap: 18px; }
+  #tooltip .tt-row span:last-child { font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px; justify-content: center; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #cbd5e1; }
+  .legend-swatch { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+  .legend-line { width: 22px; height: 0; border-top: 3px dashed #fbbf24; flex-shrink: 0; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fbbf24; flex-shrink: 0; background: transparent; }
+</style>
+</head>
+<body>
+  <h1>LLM Performance-Bubble-Diagramm</h1>
+  <div class="subtitle">X = Tokens/Sekunde (Speed) · Y = Score · Bubble-Größe = RAM (GB)</div>
+
+  <div class="chart-wrap">
+    <svg id="chart" viewBox="0 0 900 560" role="img" aria-label="Bubble-Diagramm: Geschwindigkeit vs. Score"></svg>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-swatch" style="background:#38bdf8"></div>Modell</div>
+    <div class="legend-item"><div class="legend-dot"></div>Pareto-Optimum (nicht dominiert)</div>
+    <div class="legend-item"><div class="legend-line"></div>Pareto-Front</div>
+  </div>
+
+  <div id="tooltip"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var data = [
+    { model: "A", tok_s: 111, ram: 22, score: 90.7 },
+    { model: "B", tok_s: 118, ram: 34, score: 90.8 },
+    { model: "C", tok_s:  68, ram: 74, score: 93.3 },
+    { model: "D", tok_s:  15, ram: 21, score: 94.3 }
+  ];
+
+  // ---- Pareto-Optimum: Maximiere score UND tok_s (niedriger RAM ist hier Nebeneffekt) ----
+  function isParetoOptimal(d) {
+    for (var i = 0; i < data.length; i++) {
+      var o = data[i];
+      if (o === d) continue;
+      // o dominiert d, wenn o in beiden Zielen >= ist und in mindestens einem strikt besser
+      if (o.score >= d.score && o.tok_s >= d.tok_s && (o.score > d.score || o.tok_s > d.tok_s)) {
+        return false;
+      }
+    }
+    return true;
+  }
+  data.forEach(function (d) { d.pareto = isParetoOptimal(d); });
+
+  // ---- Pareto-Front sortieren (nach Score absteigend) für Verbindungslinie ----
+  var paretoPoints = data.filter(function (d) { return d.pareto; })
+                         .sort(function (a, b) { return b.score - a.score; });
+
+  // ---- Skalierungen ----
+  var W = 900, H = 560;
+  var M = { top: 40, right: 40, bottom: 70, left: 75 };
+  var pw = W - M.left - M.right;   // Plotbreite
+  var ph = H - M.top - M.bottom;   // Plothöhe
+
+  var xMin = 0, xMax = 130;
+  var yMin = 85, yMax = 100;
+  var rMin = 12, rMax = 40;
+
+  function sx(v) { return M.left + (v - xMin) / (xMax - xMin) * pw; }
+  function sy(v) { return M.top + ph - (v - yMin) / (yMax - yMin) * ph; }
+  function sr(v) { return rMin + (v - 0) / 100 * (rMax - rMin); }
+
+  var svg = document.getElementById("chart");
+  var NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) { if (attrs.hasOwnProperty(k)) n.setAttribute(k, attrs[k]); }
+    return n;
+  }
+  function txt(parent, tag, attrs, text) {
+    var n = el(tag, attrs); n.textContent = text; parent.appendChild(n); return n;
+  }
+
+  // ---- Gitterlinien ----
+  var xTicks = [0, 25, 50, 75, 100, 125];
+  var yTicks = [85, 88, 91, 94, 97, 100];
+  xTicks.forEach(function (t) {
+    txt(svg, "line", { class: "grid-line", x1: sx(t), y1: M.top, x2: sx(t), y2: M.top + ph });
+  });
+  yTicks.forEach(function (t) {
+    txt(svg, "line", { class: "grid-line", x1: M.left, y1: sy(t), x2: M.left + pw, y2: sy(t) });
+  });
+
+  // ---- Achsen ----
+  txt(svg, "line", { class: "axis-line", x1: M.left, y1: M.top, x2: M.left, y2: M.top + ph });
+  txt(svg, "line", { class: "axis-line", x1: M.left, y1: M.top + ph, x2: M.left + pw, y2: M.top + ph });
+
+  // X-Ticks
+  xTicks.forEach(function (t) {
+    txt(svg, "text", { class: "tick-label", x: sx(t), y: M.top + ph + 20, "text-anchor": "middle" }, t);
+    txt(svg, "line", { x1: sx(t), y1: M.top + ph, x2: sx(t), y2: M.top + ph + 5, stroke: "#475569", "stroke-width": 1 });
+  });
+  txt(svg, "text", { class: "axis-title", x: M.left + pw / 2, y: H - 14, "text-anchor": "middle" }, "Geschwindigkeit (Tokens/Sekunde) ↑");
+
+  // Y-Ticks
+  yTicks.forEach(function (t) {
+    txt(svg, "text", { class: "tick-label", x: M.left - 12, y: sy(t) + 4, "text-anchor": "end" }, t);
+    txt(svg, "line", { x1: M.left - 5, y1: sy(t), x2: M.left, y2: sy(t), stroke: "#475569", "stroke-width": 1 });
+  });
+  var yTitle = txt(svg, "text", { class: "axis-title", x: 18, y: M.top + ph / 2, "text-anchor": "middle", transform: "rotate(-90, 18, " + (M.top + ph / 2) + ")" }, "Score ↑");
+
+  // ---- Pareto-Front-Linie ----
+  if (paretoPoints.length >= 2) {
+    var pathD = paretoPoints.map(function (p, i) {
+      return (i === 0 ? "M" : "L") + sx(p.tok_s).toFixed(1) + "," + sy(p.score).toFixed(1);
+    }).join(" ");
+    txt(svg, "path", { d: pathD, stroke: "#fbbf24", "stroke-width": 2.5, "stroke-dasharray": "8 6", fill: "none", opacity: 0.75 });
+  }
+
+  // ---- Bubbles ----
+  var tooltip = document.getElementById("tooltip");
+
+  data.forEach(function (d) {
+    var cx = sx(d.tok_s), cy = sy(d.score), r = sr(d.ram);
+    var g = el("g", {});
+
+    if (d.pareto) {
+      g.appendChild(el("circle", { cx: cx, cy: cy, r: r + 6, class: "pareto-ring" }));
+    }
+
+    var fill = d.pareto ? "#34d399" : "#475569";
+    var stroke = d.pareto ? "#10b981" : "#64748b";
+    var bubble = el("circle", {
+      cx: cx, cy: cy, r: r, fill: fill, "fill-opacity": 0.72,
+      stroke: stroke, "stroke-width": 2.5, class: "bubble"
+    });
+    g.appendChild(bubble);
+
+    // Label (Modell-Name über Bubble, Score darunter)
+    var labelY = cy - r - 6;
+    if (labelY < M.top + 12) labelY = cy + r + 18;
+    txt(g, "text", { class: "bubble-label", x: cx, y: labelY, "text-anchor": "middle" }, d.model);
+    txt(g, "text", { class: "bubble-sub", x: cx, y: labelY + 13, "text-anchor": "middle" }, d.score.toFixed(1));
+
+    svg.appendChild(g);
+
+    // ---- Hover-Interaktion ----
+    function showTip(e) {
+      bubble.setAttribute("fill-opacity", 0.95);
+      bubble.setAttribute("filter", "brightness(1.2)");
+      g.setAttribute("transform", "scale(1.08)");
+      // einfacher Zoom via Transforms um Bubble-Zentrum
+      g.setAttribute("transform-origin", cx + " " + cy);
+      var rank = data.slice().sort(function (a, b) { return b.score - a.score; }).indexOf(d) + 1;
+      tooltip.innerHTML =
+        '<div class="tt-title">Modell ' + d.model + (d.pareto ? '<span class="tt-badge">Pareto-Optimum</span>' : '') + '</div>' +
+        '<div class="tt-row"><span>⚡ Geschwindigkeit</span><span>' + d.tok_s + ' tok/s</span></div>' +
+        '<div class="tt-row"><span>📊 Score</span><span>' + d.score.toFixed(1) + '</span></div>' +
+        '<div class="tt-row"><span>💾 RAM</span><span>' + d.ram + ' GB</span></div>' +
+        '<div class="tt-row"><span>🏅 Score-Rang</span><span>#' + rank + ' von ' + data.length + '</span></div>';
+      tooltip.style.opacity = "1";
+      moveTip(e);
+    }
+    function moveTip(e) {
+      var pad = 16;
+      var x = e.clientX + pad, y = e.clientY + pad;
+      if (x + tooltip.offsetWidth + pad > window.innerWidth) x = e.clientX - tooltip.offsetWidth - pad;
+      if (y + tooltip.offsetHeight + pad > window.innerHeight) y = e.clientY - tooltip.offsetHeight - pad;
+      tooltip.style.left = x + "px";
+      tooltip.style.top = y + "px";
+    }
+    function hideTip() {
+      bubble.setAttribute("fill-opacity", 0.72);
+      bubble.removeAttribute("filter");
+      g.removeAttribute("transform");
+      tooltip.style.opacity = "0";
+    }
+
+    bubble.addEventListener("mouseenter", showTip);
+    bubble.addEventListener("mousemove", moveTip);
+    bubble.addEventListener("mouseleave", hideTip);
+    bubble.addEventListener("touchstart", function (e) { showTip(e.touches[0]); hideTipTimeout(); }, { passive: true });
+    var ht;
+    function hideTipTimeout() { ht = setTimeout(hideTip, 1500); }
+  });
+
+  // ---- Achsen-Titel zusätzlich als Pfeilspitzen andeuten (kleine Pfeile) ----
+})();
+</script>
+</body>
+</html>

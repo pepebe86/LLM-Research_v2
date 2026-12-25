@@ -1,0 +1,9 @@
+Welcome to the local LLM benchmark portal. This platform provides a deterministic, reproducible environment for evaluating language models running entirely on local hardware. All metrics are computed from actual inference runs, not estimates or synthetic data.
+
+The core design follows a system-architect approach: modular evaluation pipelines, clear input/output schemas, and versioned test suites. Each benchmark measures concrete performance indicators—latency, throughput, token generation rate, and resource utilization under controlled conditions. Results are stored in a normalized format for cross-comparison and regression tracking.
+
+We prioritize transparency and reproducibility. Every test run logs its configuration, model weights, and hardware context. This allows engineers to validate findings independently and integrate benchmarking into their CI/CD workflows without external dependencies.
+
+The portal supports standard evaluation protocols and accepts custom test cases through a documented API. Model outputs are validated against expected behavior, focusing on factual accuracy and structural consistency rather than subjective quality.
+
+Use this tool to measure real-world performance, identify bottlenecks, and make informed decisions about model deployment in constrained environments. All data remains local, ensuring privacy and control over your evaluation process.

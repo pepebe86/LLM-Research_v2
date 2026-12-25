@@ -1,0 +1,37 @@
+{
+  "estimated_cost_usd": 0.0,
+  "cost_status": "unknown",
+  "cost_source": "none",
+  "input_tokens": 309306,
+  "output_tokens": 2671,
+  "cache_read_tokens": 289475,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 0,
+  "total_tokens": 311977,
+  "api_calls": 17,
+  "model": "Qwen3-Coder-Next-MLX-4bit",
+  "provider": "custom",
+  "session_id": "local-782745804fa84d5781fe01c3ff685c5ef8a55cc430ac162799dc54ecf90dd69a",
+  "completed": true,
+  "partial": false,
+  "interrupted": false,
+  "turn_exit_reason": "text_response(finish_reason=stop)",
+  "failed": false,
+  "service_tier": null,
+  "auxiliary": {
+    "api_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "reasoning_tokens": 0,
+    "estimated_cost_usd": 0,
+    "total_tokens": 0,
+    "by_task": {}
+  },
+  "total_including_auxiliary": {
+    "estimated_cost_usd": 0.0,
+    "total_tokens": 311977,
+    "api_calls": 17
+  }
+}

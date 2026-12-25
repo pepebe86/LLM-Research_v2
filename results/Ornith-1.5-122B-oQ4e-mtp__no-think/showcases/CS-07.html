@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emerald &amp; Gold — Plasma Flowfield</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+canvas{display:block;width:100vw;height:100vh}
+#ui{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  display:flex;gap:28px;align-items:center;
+  padding:14px 30px;
+  background:rgba(0,10,6,0.72);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(0,220,120,0.18);
+  border-radius:14px;
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  color:#c0f0d8;font-size:13px;z-index:10;
+  user-select:none;
+}
+.cg{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:130px}
+.cg label{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;opacity:.6}
+.cg .v{font-size:11px;color:#ffd700;opacity:.85;font-variant-numeric:tabular-nums}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:130px;height:3px;
+  background:linear-gradient(90deg,rgba(0,180,100,.35),rgba(255,215,0,.55));
+  border-radius:2px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle,#ffd700,#b8960f);
+  box-shadow:0 0 8px rgba(255,215,0,.5);cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:14px;height:14px;border:none;border-radius:50%;
+  background:radial-gradient(circle,#ffd700,#b8960f);
+  box-shadow:0 0 8px rgba(255,215,0,.5);cursor:pointer;
+}
+#fps{
+  position:fixed;top:14px;right:16px;
+  font-family:'SF Mono',Consolas,'Courier New',monospace;
+  font-size:12px;color:#ffd700;opacity:.55;z-index:10;
+  background:rgba(0,10,6,.45);padding:4px 10px;border-radius:6px;
+  letter-spacing:1px;
+}
+@media(max-width:600px){
+  #ui{gap:16px;padding:10px 18px;bottom:12px}
+  .cg{min-width:90px}
+  input[type=range]{width:90px}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="fps">-- FPS</div>
+<div id="ui">
+  <div class="cg">
+    <label for="rSpeed">Geschwindigkeit</label>
+    <input type="range" id="rSpeed" min="1" max="100" value="35">
+    <span class="v" id="vSpeed">0.35</span>
+  </div>
+  <div class="cg">
+    <label for="rComplex">Komplexität</label>
+    <input type="range" id="rComplex" min="1" max="100" value="55">
+    <span class="v" id="vComplex">5.5</span>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ── Canvas & GL ─────────────────────────────────────── */
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', {antialias:false, alpha:false, preserveDrawingBuffer:false});
+if(!gl){document.body.innerHTML='<p style="color:#c0f0d8;font-family:sans-serif;padding:40px">WebGL 2 wird von diesem Browser nicht unterstützt.</p>';throw'no gl'}
+
+/* ── Shaders ─────────────────────────────────────────── */
+const VERT = `#version 300 es
+in vec2 a_pos;
+out vec2 v_uv;
+void main(){
+  v_uv = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}`;
+
+const FRAG = `#version 300 es
+precision highp float;
+
+in vec2 v_uv;
+out vec4 fragColor;
+
+uniform float u_time;
+uniform vec2  u_res;
+uniform float u_speed;
+uniform float u_complex;
+
+/* ── hash / noise ── */
+float hash21(vec2 p){
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float noise(vec2 p){
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash21(i + vec2(0,0)), hash21(i + vec2(1,0)), u.x),
+    mix(hash21(i + vec2(0,1)), hash21(i + vec2(1,1)), u.x),
+    u.y);
+}
+
+float fbm(vec2 p, float oct){
+  float v = 0.0, a = 0.5;
+  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for(int i = 0; i < 8; i++){
+    if(float(i) >= oct) break;
+    v += a * noise(p);
+    p = m * p * 2.0 + 11.3;
+    a *= 0.5;
+  }
+  return v;
+}
+
+/* domain-warped fbm for liquid look */
+float warpedFbm(vec2 p, float t, float oct){
+  vec2 q = vec2(
+    fbm(p + 0.0 * t, oct),
+    fbm(p + vec2(5.2, 1.3) + 0.8 * t, oct)
+  );
+  vec2 r = vec2(
+    fbm(p + 4.0 * q + vec2(1.7, 9.2) + 1.6 * t, oct),
+    fbm(p + 4.0 * q + vec2(8.3, 2.8) + 1.2 * t, oct)
+  );
+  return fbm(p + 3.5 * r, oct);
+}
+
+/* palette: emerald ↔ gold */
+vec3 palette(float t){
+  // emerald:  (0.0, 0.55, 0.35)  → deep (0.0, 0.18, 0.10)
+  // gold:     (1.0, 0.84, 0.0)   → bright (1.0, 0.95, 0.55)
+  vec3 emeraldDeep = vec3(0.0, 0.10, 0.055);
+  vec3 emerald     = vec3(0.0, 0.55, 0.35);
+  vec3 emeraldLite = vec3(0.2, 0.85, 0.55);
+  vec3 goldDark    = vec3(0.65, 0.48, 0.0);
+  vec3 gold        = vec3(1.0, 0.80, 0.08);
+  vec3 goldBright  = vec3(1.0, 0.96, 0.6);
+
+  t = clamp(t, 0.0, 1.0);
+  vec3 c;
+  if(t < 0.25)       c = mix(emeraldDeep, emerald, t / 0.25);
+  else if(t < 0.5)   c = mix(emerald, emeraldLite, (t - 0.25) / 0.25);
+  else if(t < 0.65)  c = mix(emeraldLite, goldDark, (t - 0.5) / 0.15);
+  else if(t < 0.82)  c = mix(goldDark, gold, (t - 0.65) / 0.17);
+  else               c = mix(gold, goldBright, (t - 0.82) / 0.18);
+  return c;
+}
+
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+  float t = u_time;
+  float oct = u_complex;
+
+  // subtle camera drift
+  vec2 cam = 0.25 * vec2(sin(t * 0.07), cos(t * 0.11));
+  vec2 p = uv * 3.5 + cam;
+
+  // layered domain-warped flow
+  float f1 = warpedFbm(p, t * 0.15, oct);
+  float f2 = warpedFbm(p * 1.7 + 3.1, t * 0.22 + 1.5, oct);
+  float f3 = warpedFbm(p * 0.6 - 2.7, t * 0.10 + 3.0, oct);
+
+  // flow-field displacement
+  float flowAngle = f1 * 6.2832 + t * 0.3;
+  vec2 flow = vec2(cos(flowAngle), sin(flowAngle));
+  p += flow * 0.35 * f2;
+
+  // re-sample
+  float field = warpedFbm(p * 1.2, t * 0.18 + 5.0, oct);
+
+  // combine layers
+  float val = 0.45 * f1 + 0.35 * f2 + 0.20 * f3;
+  val = mix(val, field, 0.45);
+
+  // flowing plasma stripes
+  float plasma = 0.5 + 0.5 * sin(val * 14.0 * u_complex - t * 1.8);
+  plasma = pow(plasma, 1.8);
+
+  // bright filaments
+  float fil = fbm(p * 2.5 + t * 0.25, oct);
+  fil = pow(abs(sin(fil * 18.0 + t * 0.7)), 6.0) * 0.6;
+
+  // combine
+  float intensity = val * 0.55 + plasma * 0.30 + fil * 0.25;
+  intensity += 0.08 * sin(val * 30.0 + t) * 0.5 + 0.08;
+  intensity = clamp(intensity, 0.0, 1.3);
+
+  vec3 col = palette(intensity);
+
+  // glow boost on bright areas
+  float glow = pow(intensity, 3.0) * 0.5;
+  col += glow * vec3(0.6, 0.85, 0.4);
+
+  // vignette
+  float vig = 1.0 - 0.35 * dot(uv * 0.7, uv * 0.7);
+  col *= vig;
+
+  // subtle scanline-ish grain for organic feel
+  float grain = hash21(gl_FragCoord.xy + fract(t)) * 0.04 - 0.02;
+  col += grain;
+
+  // tone map
+  col = col / (col + vec3(0.85, 0.75, 0.6)) * 1.1;
+  col = pow(col, vec3(0.92, 0.95, 0.9));
+
+  fragColor = vec4(col, 1.0);
+}`;
+
+/* ── Compile ─────────────────────────────────────────── */
+function compile(type, src){
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+    console.error(gl.getShaderInfoLog(s));
+  return s;
+}
+
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog, gl.LINK_STATUS))
+  console.error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+
+/* ── Fullscreen triangle ── */
+const vao = gl.createVertexArray();
+gl.bindVertexArray(vao);
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'a_pos');
+gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+/* ── Uniforms ── */
+const uTime    = gl.getUniformLocation(prog, 'u_time');
+const uRes     = gl.getUniformLocation(prog, 'u_res');
+const uSpeed   = gl.getUniformLocation(prog, 'u_speed');
+const uComplex = gl.getUniformLocation(prog, 'u_complex');
+
+/* ── Resize ── */
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width  = Math.floor(canvas.clientWidth  * dpr);
+  canvas.height = Math.floor(canvas.clientHeight * dpr);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+window.addEventListener('resize', resize);
+
+/* ── UI ── */
+const rSpeed   = document.getElementById('rSpeed');
+const rComplex = document.getElementById('rComplex');
+const vSpeed   = document.getElementById('vSpeed');
+const vComplex = document.getElementById('vComplex');
+const fpsEl    = document.getElementById('fps');
+
+let speed   = 0.35;
+let complex = 5.5;
+
+rSpeed.addEventListener('input',   () => { speed   = rSpeed.value   / 100; vSpeed.textContent   = speed.toFixed(2); });
+rComplex.addEventListener('input', () => { complex = rComplex.value / 10;  vComplex.textContent = complex.toFixed(1); });
+speed   = rSpeed.value   / 100;
+complex = rComplex.value / 10;
+
+/* ── Render loop ── */
+let start = performance.now();
+let frames = 0, fpsTime = 0, currentFps = 0;
+
+resize();
+
+function render(now){
+  const t = (now - start) / 1000;
+
+  gl.uniform1f(uTime,   t);
+  gl.uniform2f(uRes,    canvas.width, canvas.height);
+  gl.uniform1f(uSpeed,  speed);
+  gl.uniform1f(uComplex, complex);
+
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  /* FPS */
+  frames++;
+  if(now - fpsTime >= 1000){
+    currentFps = frames;
+    frames = 0;
+    fpsTime = now;
+    fpsEl.textContent = currentFps + ' FPS';
+  }
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

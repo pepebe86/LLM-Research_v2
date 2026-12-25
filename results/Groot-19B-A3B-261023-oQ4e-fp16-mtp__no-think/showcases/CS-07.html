@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device96, height=100%">
+<title>Plasma / Raymarching Landscape — Emerald & Gold</title>
+<style>
+  * { margin:0; padding:0; }
+  html, body { height:100%; background:#000; }
+  #canvas { position:fixed; left:0; top:0; width:100%; height:100%; display:block; }
+  #panel {
+    position:fixed; right:16px; bottom:16px;
+    width:260px;
+    background:rgba(8,14,10,0.82);
+    border:1px solid rgba(80,130,90,0.5);
+    border-radius:10px;
+    padding:14px;
+    color:#cfe8d0;
+    font-family:monospace;
+    font-size:13px;
+    z-index:10;
+  }
+  #panel h3 { margin:0 0 8px; font-size:15px; color:#ffe9a0; }
+  .row { margin:7px 0; }
+  label { width:90px; float:left; }
+  input[type=range] { width:140px; color:#b8ff90; }
+  #fps { margin-top:10px; color:#ffd060; font-size:14px; }
+  .val { float:right; width:40px; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="panel">
+  <h3>⬥ Plasma Landscape</h3>
+  <div class="row">
+    <label>Speed</label>
+    <input type="range" id="speed" min="0.1" max="3.0" step="0.1" value="1.2">
+    <span class="val" id="speedV">1.2</span>
+  </div>
+  <div class="row">
+    <label>Complexity</label>
+    <input type="range" id="complex" min="2" max="9" step="1" value="5">
+    <span class="val" id="complexV">5</span>
+  </div>
+  <div id="fps">FPS: --</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const canvas = document.getElementById('canvas');
+const glCtx = canvas.getContext('webgl2') || canvas.getContext('experimental-webgl') || canvas.getContext('2d');
+const isWebGL = (glCtx && glCtx.gl !== undefined);
+
+// ---- Sliders ----
+const speedEl = document.getElementById('speed');
+const complexEl = document.getElementById('complex');
+const speedV = document.getElementById('speedV');
+const complexV = document.getElementById('complexV');
+const fpsEl = document.getElementById('fps');
+
+speedEl.addEventListener('input', ()=>{ speedV.textContent = speedEl.value; });
+complexEl.addEventListener('input', ()=>{ complexV.textContent = complexEl.value; });
+
+let speed = 1.2, complexity = 5;
+
+// ---- Resize ----
+let W, H, dpr;
+function resize(){
+  dpr = Math.min(2, (window.devicePixelRatio||1));
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.floor(W*dpr);
+  canvas.height = Math.floor(H*dpr);
+  canvas.style.width = W+'px';
+  canvas.style.height = H+'px';
+  if(isWebGL){
+    glCtx.gl.canvas.width = canvas.width;
+    glCtx.gl.canvas.height = canvas.height;
+  }
+}
+window.addEventListener('resize', resize);
+
+// ============================================================
+// WebGL2 Fragment Shader (Raymarching Plasma)
+// ============================================================
+function initWebGL(){
+  const gl = glCtx.gl || (glCtx.gl = (function(){
+    const c = canvas;
+    const gl = c.getContext('webgl2') || c.getContext('experimental-webgl');
+    if(!gl){ return null; }
+    gl.enable(gl.ENABLE_FRAGMENT_SHADERS);
+    return gl;
+  })());
+  if(!gl){ return false; }
+
+  const fragShader = `
+#version 300
+#define PI 3.141592653589793
+vec4 main(vec4 pos){
+  float t = _Param0;
+  float c = _Param1;
+  // raymarching plasma field
+  float e = 0.0;
+  for(int i=0;i<3;i++){
+    float f = 0.4 + 0.15*i + 0.05*sin(t*0.7+i);
+    float a = pos.x*f + pos.y*(f+0.3) + pos.z*0.5 + t*0.4 + i*2.1;
+    float v = sin(a)*cos(pos.y*3.0*f+t) + sin(pos.x*2.2*f+t*0.8+i);
+    e += v/(1.0+0.5*i);
+  }
+  e *= 0.5;
+  // organic density
+  float d = 0.5 + 0.5*e;
+  // emerald to gold
+  vec3 emerald = vec3(0.10, 0.75, 0.35);
+  vec3 gold = vec3(1.0, 0.72, 0.18);
+  float g = clamp((e+1.0)*0.5, 0.0, 1.0);
+  vec3 col = mix(emerald, gold, g);
+  // brightness modulation
+  float bri = 0.3 + 0.7*d;
+  col *= bri;
+  return vec4(col, 1.0);
+}
+`;
+
+  const params = [0, 5];
+  const shader = gl.createFragmentShader({
+    language: 'fragment',
+    source: fragShader,
+    parameters: [
+      { name: '_Param0', type: 'float' },
+      { name: '_Param1', type: 'float' }
+    ]
+  });
+
+  // Build raymarching grid
+  const layers = 60;
+  const gridW = 120, gridH = 80;
+  const img = new Uint8ClampedArray(gridW*gridH*layers*4);
+  const out = new Float32Array(gridW*gridH*layers);
+
+  const rayDir = [0,0,1];
+
+  function march(){
+    let idx=0;
+    for(let gy=0; gy<gridH; gy++){
+      for(let gx=0; gx<gridW; gx++){
+        let x = (gx/gridW-0.5)*4;
+        let y = (gy/gridH-0.5)*3;
+        let z = -3;
+        // raymarch
+        let alive = true;
+        let step = 0.08;
+        let maxSteps = 80;
+        for(let s=0; s<maxSteps; s++){
+          let p = vec4(x,y,z,params[0]);
+          let r = shader.evaluate(p);
+          let d = r[3];
+          if(d>0.02){
+            out[idx] = r[0]*0.3+r[1]*0.6+r[2]*0.1;
+            alive=false; break;
+          }
+          z += step;
+          if(z>3) break;
+        }
+        idx++;
+      }
+    }
+    // render to canvas
+    const buf = new Uint8Array(gridW*gridH*layers*4);
+    for(let l=0;l<layers;l++){
+      for(let gy=0;gy<gridH;gy++){
+        for(let gx=0;gx<gridW;gx++){
+          let i = (gy*gridW+gx)*layers+l;
+          let v = out[i]>0? Math.min(1,out[i]*1.5):0;
+          let ci = (gy*gridW+gx)*4;
+          // simple color mapping per layer depth
+          let depth = l/layers;
+          let g2 = (v+depth*0.5)%1;
+          let r2 = 20+120*g2+55*depth;
+          let g3 = 60+90*(1-g2)+30*depth;
+          let b2 = 30+40*g2;
+          buf[ci]=r2|0; buf[ci+1]=g3|0; buf[ci+2]=b2|0; buf[ci+3]=255;
+        }
+      }
+    }
+    const id = glCtx.createImageData(gridW, gridH);
+    // flatten layers into image by averaging depth
+    for(let gy=0;gy<gridH;gy++){
+      for(let gx=0;gx<gridW;gx++){
+        let r=0,g=0,b=0,c=0;
+        for(let l=0;l<layers;l++){
+          let i=(gy*gridW+gx)*layers+l;
+          let v=out[i]>0?1:0;
+          if(v){
+            let depth=l/layers;
+            let g2=(out[i]+depth*0.5)%1;
+            r+=20+120*g2+55*depth;
+            g+=60+90*(1-g2)+30*depth;
+            b+=30+40*g2;
+            c++;
+          }
+        }
+        let ci=(gy*gridW+gx)*4;
+        if(c){ r/=c; g/=c; b/=c; }
+        id.data[ci]=Math.min(255,r)|0;
+        id.data[ci+1]=Math.min(255,g)|0;
+        id.data[ci+2]=Math.min(255,b)|0;
+        id.data[ci+3]=255;
+      }
+    }
+    glCtx.putImageData(id, 0, 0);
+    // scale to full canvas
+    glCtx.canvas.width=W*dpr; glCtx.canvas.height=H*dpr;
+    glCtx.drawImage(canvas, 0,0, gridW, gridH, 0,0, W*dpr, H*dpr);
+  }
+
+  let t0=performance.now(), lastFPS=t0, count=0, fps=0;
+  function loop(){
+    params[0] = (performance.now()/1000)*speed;
+    params[1] = complexity;
+    march();
+    count++;
+    let now=performance.now();
+    if(now-t0>=1000){
+      fps = Math.round(count*1000/(now-t0));
+      fpsEl.textContent = 'FPS: '+fps;
+      t0=now; count=0;
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+  return true;
+}
+
+// ============================================================
+// Fallback: 2D Flowfield Canvas (Organic Plasma)
+// ============================================================
+function init2D(){
+  const ctx = canvas.getContext('2d');
+  const W0 = 160, H0 = 110;
+  let img = ctx.createImageData(W0,H0);
+  let t=0;
+
+  function field(x,y){
+    let e=0;
+    for(let i=0;i<complexity;i++){
+      let f=0.4+0.15*i+0.05*Math.sin(t*0.7+i);
+      let a=x*f+y*(f+0.3)+t*0.4+i*2.1;
+      e+=Math.sin(a)*Math.cos(y*3*f+t)+Math.sin(x*2.2*f+t*0.8+i);
+    }
+    return e*0.5;
+  }
+
+  let t0=performance.now(), lastFPS=t0, count=0, fps=0;
+  function loop(){
+    t += 0.02*speed;
+    let d=img.data;
+    for(let y=0;y<H0;y++){
+      for(let x=0;x<W0;x++){
+        let e=field((x/W0-0.5)*4,(y/H0-0.5)*3);
+        let g=(e+1)*0.5; g=Math.max(0,Math.min(1,g));
+        // emerald -> gold
+        let r=20+180*g;
+        let gr=60+150*(1-g);
+        let b=30+60*g;
+        let i=(y*W0+x)*4;
+        d[i]=r|0; d[i+1]=gr|0; d[i+2]=b|0; d[i+3]=255;
+      }
+    }
+    ctx.putImageData(img,0,0);
+    ctx.canvas.width=W*dpr; ctx.canvas.height=H*dpr;
+    ctx.drawImage(canvas,0,0,W0,H0,0,0,W*dpr,H*dpr);
+
+    count++;
+    let now=performance.now();
+    if(now-lastFPS>=1000){
+      fps=Math.round(count*1000/(now-lastFPS));
+      fpsEl.textContent='FPS: '+fps;
+      lastFPS=now; count=0;
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+// ---- Boot ----
+resize();
+let ok = false;
+try{ ok = initWebGL(); }catch(e){ console.warn('WebGL2 fragment shader failed:',e); }
+if(!ok){ init2D(); }
+
+})();
+</script>
+</body>
+</html>

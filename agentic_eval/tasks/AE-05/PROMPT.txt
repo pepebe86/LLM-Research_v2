@@ -1,0 +1,4 @@
+Fix the two concurrency bugs in `cache/async_cache.py` (`AsyncSingleflightCache`):
+1. **Singleflight coalescing:** Concurrent `get_or_load(key, loader)` calls for the same uncached `key` must invoke `loader` only once and share the result (and propagate exceptions cleanly without leaving dead in-flight entries).
+2. **Stale-write protection:** If `invalidate(key)` is called while a loader for `key` is in flight, the stale result must NOT be stored back into the cache after completion. A subsequent `get_or_load(key, ...)` must trigger a fresh load.
+Run `pytest -q` to verify your changes. Do not modify files outside this repository.

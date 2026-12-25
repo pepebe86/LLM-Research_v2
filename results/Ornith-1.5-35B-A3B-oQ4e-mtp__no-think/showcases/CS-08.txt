@@ -1,0 +1,24 @@
+# Launch: Lokales LLM-Benchmark-Portal
+
+Wir betreiben ab heute ein internes Benchmark-Portal zur systematischen Bewertung lokaler Sprachmodelle. Das Ziel ist reproduzierbare Messung, keine Meinung.
+
+## Was das Portal leistet
+
+Das System führt standardisierte Tests auf definierten Datensätzen aus und dokumentiert die Ergebnisse strukturiert. Erfasst werden:
+
+- **Latenz** in Millisekunden pro Token
+- **Throughput** (Tokens pro Sekunde)
+- **Genauigkeit** gegen festgelegte Referenzlösungen
+- **Ressourcennutzung** (Speicher, Auslastung)
+
+Alle Messungen laufen auf fester Hardware. Änderungen an Modell, Prompt oder Hardware werden protokolliert, damit Vergleiche valide bleiben.
+
+## Warum das existiert
+
+Modellentscheidungen sollten auf Daten beruhen, nicht auf Eindrücken. Wer ein Modell auswählt, braucht vergleichbare Zahlen unter gleichen Bedingungen. Das Portal liefert diese Basis.
+
+## Nächste Schritte
+
+Die Auswertung ist für registrierte Mitglieder zugänglich. Modelle werden über ein einfaches Formular angemeldet, danach läuft die Messung automatisiert. Details zur Anmeldung und den aktuellen Datensätzen finden Sie im internen Wiki.
+
+Fragen zur Methodik oder zu Messfehlern richten Sie bitte an das Plattform-Team.

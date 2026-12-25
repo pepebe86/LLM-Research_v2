@@ -1,0 +1,5 @@
+Fix the broken `cfg` package migration and circular import:
+1. Resolve the circular import so `import cfg.schema`, `import cfg.migrate`, and `import cfg.loader` all work in ANY order.
+2. In `migrate_v1_to_v2`, convert v1 key `retry_ms` (which may be a numeric string or int) into integer `timeout_ms`, remove `retry_ms`, and set `version` to `2`. Do not mutate the caller's input dict.
+3. Preserve validation rules in `schema.validate` (required keys `host`, `port`, `timeout_ms`, valid port 1..65535, positive int `timeout_ms`).
+Run `pytest -q` to verify your changes. Do not modify files outside this repository.

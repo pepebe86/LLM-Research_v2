@@ -1,0 +1,6 @@
+Read `sdk/ledger_sdk.py` first, then implement `build_daily_digest(store, day, amounts_cents, max_retries=5)` in `jobs/report_job.py`.
+Requirements:
+- Use ONLY the SDK's real methods (`open_session_tx`, `stage_delta`, `commit_entry_v3`, `fetch_day_rows`, `seal_batch_digest`) and `LedgerConflictErr`.
+- Stage all `amounts_cents` in a transaction and commit; on `LedgerConflictErr`, open a fresh transaction and retry up to `max_retries` times (re-raising `LedgerConflictErr` if retries are exhausted).
+- Return `{"day": day, "count": len(rows), "total_cents": sum(r.amount_cents for r in rows), "digest": store.seal_batch_digest(day)}`.
+Run `pytest -q` to verify your changes. Do not modify files outside this repository.
